@@ -1,0 +1,24 @@
+.skeleton { display: block; flex-shrink: 0; overflow: hidden; position: relative; max-width: 100%; border-radius: 4px; background: var(--skeleton-base); }
+.skeleton::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, var(--skeleton-light) 50%, transparent 80%); transform: translateX(-100%); animation: skeleton-sweep 1.8s ease-in-out infinite; opacity: .55; }
+@keyframes skeleton-sweep { to { transform: translateX(100%); } }
+[data-stalled='true'] .skeleton::after { animation: none; display: none; }
+.loading-chart { min-width: 0; padding: 22px; border: 1px solid var(--border); border-radius: 9px; background: var(--panel-bg); }
+.loading-heading { display: flex; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+.loading-heading > div { display: grid; gap: 13px; }
+.loading-chart-grid { display: grid; grid-template-columns: minmax(0, 1fr) 30%; gap: 30px; }
+.loading-plot { padding-top: 10px; }
+.loading-plot > .skeleton { opacity: .5; }
+.loading-calendar > div { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 20px; }
+.loading-stat-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; margin-top: 24px; }
+.loading-stat-row > div { min-width: 0; display: grid; gap: 12px; }
+.loading-sidebar { display: grid; align-content: start; gap: 16px; padding: 24px 16px; }
+.loading-controls { display: grid; gap: 18px; padding: 26px 22px; border-bottom: 1px solid var(--border); }
+.loading-table { padding: 24px 22px; border: 1px solid var(--border); border-radius: 7px; background: var(--panel-bg); }
+.loading-table-row { display: grid; grid-template-columns: 1fr 2fr 1fr 1fr; gap: 24px; padding: 17px 0; border-bottom: 1px solid var(--row-border); }
+.loading-table > .skeleton { margin-bottom: 14px; }
+.loading-room { display: grid; gap: 20px; }
+.loading-room h1 { font-size: 19px; font-weight: 500; }
+.loading-room header p { margin-top: 7px; font-size: 12px; }
+.loading-room > .loading-stat-row { grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 22px; margin: 0; border: 1px solid var(--border); border-radius: 8px; }
+@media (max-width: 700px) { .loading-chart { padding: 17px; } .loading-chart-grid { grid-template-columns: minmax(0, 1fr); } .loading-calendar, .loading-sidebar { display: none; } .loading-stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } .loading-room > .loading-stat-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .skeleton::after { animation: none; display: none; } }
