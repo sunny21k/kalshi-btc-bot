@@ -6,6 +6,7 @@ import { PopupCard } from '../layout/PopupCard';
 import { tradeEntryExplanation } from '../../lib/decisionReasons';
 import { OrderExecution } from './OrderExecution';
 import { DecisionReason } from './DecisionReason';
+import { ChartSkeleton } from '../loading/Skeleton';
 const TradeReplay = React.lazy(() => import('./TradeReplay').then(module => ({ default: module.TradeReplay })));
 
 export function TradeDetails({ row, live = false, botId, onClose }: { row: TradeRow; live?: boolean; botId?: string; onClose: () => void }) {
@@ -24,7 +25,7 @@ export function TradeDetails({ row, live = false, botId, onClose }: { row: Trade
           <button type="button" aria-pressed={view === 'replay'} disabled={!replayBot || !row.trade_id}
             title={!replayBot || !row.trade_id ? 'A bot and saved trade ID are required for replay' : 'Replay the full market or two minutes around entry'} onClick={() => setView('replay')}>Replay</button>
         </div>
-        {view === 'replay' && replayBot ? <React.Suspense fallback={<p role="status" className="muted-text">Loading replay…</p>}><TradeReplay botId={replayBot} tradeId={row.trade_id} /></React.Suspense> : <>
+        {view === 'replay' && replayBot ? <React.Suspense fallback={<ChartSkeleton label="Loading replay" />}><TradeReplay botId={replayBot} tradeId={row.trade_id} /></React.Suspense> : <>
         {live && <OrderExecution row={row} />}
         <DecisionReason explanation={tradeEntryExplanation(row)} label={row.event === 'CLOSE' ? 'Why the position closed' : live ? 'Why the bot requested an entry' : 'Why the bot entered'} />
         <dl className="trade-detail-facts">

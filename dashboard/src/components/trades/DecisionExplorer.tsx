@@ -1,4 +1,5 @@
 import React from 'react';
+import { TableSkeleton } from '../loading/Skeleton';
 import { Search, RefreshCw, ChevronLeft, ChevronRight, ListFilter } from 'lucide-react';
 import { fetchDecisions, fetchDecisionDetail, checkDecisionSettlement } from '../../api/dashboard';
 import { BOT_NAMES } from '../../content/bots';
@@ -62,6 +63,7 @@ export function DecisionExplorer() {
     {error && <p role="alert" className="money-negative">{error}</p>}
     {data?.error && <p role="alert" className="money-negative">Index update: {data.error}</p>}
     {(!data || !data.ready) && <p role="status" className="explorer-progress">{error || data?.error ? 'Decision history is unavailable.' : `Preparing decision history${data?.progress?.observations ? ` · ${data.progress.observations.toLocaleString()} observations read` : '…'}`}</p>}
+    {(!data || !data.ready) && !error && !data?.error && <TableSkeleton label="Loading decision history" />}
     {data?.ready && <>
       <div className="explorer-summary"><span>{data.total.toLocaleString()} matching bot/market records</span><span>{(data.counts.skipped || 0).toLocaleString()} no entry · {(data.counts.traded || 0).toLocaleString()} traded · {((data.counts.unfilled || 0) + (data.counts.rejected || 0)).toLocaleString()} unfilled / rejected{data.loading ? ' · Updating…' : ''}</span></div>
       <DecisionMarketTable rows={data.rows} onSelect={setSelected} />
@@ -118,7 +120,7 @@ function DecisionMarketDetails({ market, onClose }: { market: DecisionMarket; on
     {checkNotice && <p className="explorer-coverage" role="status">{checkNotice}</p>}
     {market.source === 'legacy' && <p className="explorer-coverage">This shared historical log identifies paper/live mode, but not the bot. It cannot establish whether another bot entered this market.</p>}
     {error && <p role="alert" className="money-negative">{error}</p>}
-    {!data && !error && <p role="status">Loading recorded reasons…</p>}
+    {!data && !error && <TableSkeleton label="Loading recorded reasons" rows={3} />}
     {data?.trades?.map(row => <div className="explorer-order" key={row.trade_id}><button className="surface-button" type="button" onClick={() => setTrade(row)}>Open {market.botId.includes('live') ? 'order' : 'trade'} {row.trade_id.replace(/^(live|paper|scalp)-/, '').slice(0, 8)}</button>{market.botId.includes('live') && <DecisionReason explanation={orderExplanation(row)} label="Order execution" />}</div>)}
     {data?.groups?.map((group, index) => <section className="explorer-observation" key={index}>
       <div className="explorer-observation-heading"><strong>{group.sample.decision || 'Observation'}</strong><span>{group.count} observations · {date(group.firstAt)} – {date(group.lastAt)}</span></div>

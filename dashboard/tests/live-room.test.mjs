@@ -101,7 +101,8 @@ test('disconnected and empty rooms show their actual state without invented pric
   const html = render(LiveRoomView, { data: null, now: start, error: 'Server unavailable' });
   assert.match(html, /Market data delayed/);
   assert.match(html, /Server unavailable/);
-  assert.match(html, /Collecting BTC prices/);
+  assert.match(html, /Loading market chart/);
+  assert.match(html, /aria-busy="true"/);
   assert.doesNotMatch(html, /\$82,000/);
 });
 

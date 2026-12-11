@@ -9,6 +9,7 @@ import { MarketDepth } from './MarketDepth';
 import { RoomBotActivity } from './RoomBotActivity';
 import { RoomTrades } from './RoomTrades';
 import { TradeDetails } from '../trades/TradeDetails';
+import { LiveRoomSkeleton } from '../loading/Skeleton';
 
 export function LiveRoom() {
   const state = useLiveRoom();
@@ -27,6 +28,7 @@ export function LiveRoomView({ data, now, error = '' }: { data: LiveRoomData | n
   const btcFresh = !!data?.btc && now - data.btc.at <= 15000;
   const trades = (data?.trades ?? []).filter(item => !mode || item.mode === mode);
   const current = selected ? (data?.trades ?? []).find(item => item.botId === selected.botId && item.row.trade_id === selected.row.trade_id && item.row.event === selected.row.event) ?? selected : null;
+  if (!data) return <LiveRoomSkeleton error={error} />;
   return <div className="live-room">
     <header className="room-title-row"><div><Radio size={17} /><h1>Live trading room</h1><span className={`room-feed-state room-state-${state}`} role="status"><i />{labels[state]}</span></div><div className="room-clock">{roomClock(now)} <span>New York</span></div></header>
     <section className="room-market-strip room-panel" aria-label="Current BTC market prices"><div className="room-instrument"><Bitcoin size={24} /><div><strong>Bitcoin <span>15m</span></strong><small title={market?.ticker}>{market?.ticker || 'Finding an open market…'}</small></div></div>

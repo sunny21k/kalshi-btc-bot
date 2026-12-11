@@ -13,6 +13,7 @@ import { useResultSync } from './hooks/useResultSync';
 import { useTheme } from './hooks/useTheme';
 import { useAppNavigation } from './hooks/useAppNavigation';
 import type { TabId } from './types/bots';
+import { DashboardSkeleton, LiveRoomSkeleton } from './components/loading/Skeleton';
 const LiveRoom = React.lazy(() => import('./components/live/LiveRoom').then(module => ({ default: module.LiveRoom })));
 
 export function App() {
@@ -37,7 +38,7 @@ export function App() {
         onUpdateResults={updateResults}
         onStopRefresh={stopResultsRefresh}
       />
-      {location.page === 'live' && <main className="live-room-frame"><React.Suspense fallback={<p className="live-room-loading" role="status">Opening live room…</p>}><LiveRoom /></React.Suspense><DashboardFooter updated="" showUpdates={false} /></main>}
+      {location.page === 'live' && <main className="live-room-frame"><React.Suspense fallback={<LiveRoomSkeleton />}><LiveRoom /></React.Suspense><DashboardFooter updated="" showUpdates={false} /></main>}
       {location.page === 'info' && (
         <main className="info-frame mx-auto max-w-[1180px]">
           <InfoPage section={location.section} />
@@ -55,17 +56,15 @@ export function App() {
               </div>
             )}
             <ResultSyncStatus sync={data.resultSync} pending={syncRequestPending} error={refreshError} />
-            <BotWorkspace active={activeTab} data={data} onAction={botAction} onSettingsSaved={load} />
+            <BotWorkspace key={activeTab} active={activeTab} data={data} onAction={botAction} onSettingsSaved={load} />
             <DashboardFooter updated={updated} />
           </section>
         </main>
       )}
       {location.page === 'bots' && !data && (
-        <main id="bots" className="dashboard-loading mx-auto max-w-[1180px]">
-          <h2>{loadError ? 'Waiting for the bot server' : 'Connecting to the dashboard'}</h2>
-          <p>{loadError || 'Loading bot activity and trade results...'}</p>
-          <p>Info & FAQ is available while the dashboard connects.</p>
-          <AppLink className="info-text-link" href="/info">Open Info & FAQ</AppLink>
+        <main id="bots">
+          {loadError && <div className="dashboard-loading mx-auto max-w-[1180px]" role="alert"><h2>Waiting for the bot server</h2><p>{loadError}</p><AppLink className="info-text-link" href="/info">Open Info & FAQ</AppLink></div>}
+          <DashboardSkeleton stalled={!!loadError} />
         </main>
       )}
     </div>
