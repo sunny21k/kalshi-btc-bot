@@ -17,6 +17,7 @@ from urllib.parse import urlparse, parse_qs
 from trade_replay import ReplayService
 from decision_history import DecisionService
 from live_room import LiveRoomService
+from day_trades import read_day_trades
 
 from live_execution import (
     DUAL_LIVE_BOT_ID,
@@ -756,6 +757,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/results/status":
             json_response(self, result_sync_status())
+            return
+        if path == '/api/trades/day':
+            query = parse_qs(urlparse(self.path).query)
+            try:
+                payload = read_day_trades(ROOT, query.get('botId', [''])[0], query.get('date', [''])[0])
+                json_response(self, payload)
+            except ValueError as exc:
+                json_response(self, {'error': str(exc)}, status=400)
+            except (OSError, csv.Error) as exc:
+                json_response(self, {'error': f'Could not read daily trades: {exc}'}, status=500)
             return
         if path == '/api/trades/replay':
             payload, status = replay_response(parse_qs(urlparse(self.path).query))
