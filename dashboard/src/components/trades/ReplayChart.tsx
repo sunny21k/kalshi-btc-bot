@@ -41,7 +41,7 @@ export function ReplayChart({ data, cursorSeconds, interval, onSeek }: {
         {candles.map(candle => { const center = x(candle.time + interval * 500); return <g key={candle.time} className={candle.close > candle.open ? 'replay-candle-up' : candle.close < candle.open ? 'replay-candle-down' : 'replay-candle-flat'} onMouseEnter={() => setHover(candle.time)} onMouseLeave={() => setHover(null)}>
           <title>{`${new Date(candle.time).toISOString()} · sampled open ${candle.open}, high ${candle.high}, low ${candle.low}, close ${candle.close}; ${candle.count} observations`}</title>
           <line x1={center} x2={center} y1={y(candle.high)} y2={y(candle.low)} />
-          <rect x={center - candleWidth / 2} width={candleWidth} y={Math.min(y(candle.open), y(candle.close))} height={Math.max(1.5, Math.abs(y(candle.open) - y(candle.close)))} />
+          <rect rx={1.2} x={center - candleWidth / 2} width={candleWidth} y={Math.min(y(candle.open), y(candle.close))} height={Math.max(1.5, Math.abs(y(candle.open) - y(candle.close)))} />
         </g>; })}
         {entryVisible && <line x1={entryX} x2={entryX} y1={top} y2={height - bottom} className="replay-entry-line" />}
         <line x1={x(cursor)} x2={x(cursor)} y1={top} y2={height - bottom} className="replay-cursor-line" />

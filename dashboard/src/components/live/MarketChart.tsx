@@ -49,7 +49,7 @@ export function MarketChart({ data, now, trades, onTrade }: { data: LiveRoomData
         {now < end && <rect x={x(Math.max(now, start))} y={top} width={Math.max(0, x(end) - x(Math.max(now, start)))} height={height - top - bottom} className="room-future" />}
         {view === 'btc' && target !== null && values.length > 0 && <g><line x1={left} x2={width - right} y1={y(target)} y2={y(target)} className="room-target" /><text x={left + 8} y={y(target) - 7} className="room-target-label">TARGET {roomMoney(target)}</text></g>}
         {view === 'btc' ? candles.map(candle => { const center = x(candle.time + interval * 500); return <g key={candle.time} className={candle.close >= candle.open ? 'room-candle-up' : 'room-candle-down'} onMouseEnter={() => setHover(candle.time)} onMouseLeave={() => setHover(null)}>
-          <title>{`${roomClock(candle.time)} New York · O ${candle.open} H ${candle.high} L ${candle.low} C ${candle.close} · ${candle.count} sampled prices`}</title><line x1={center} x2={center} y1={y(candle.high)} y2={y(candle.low)} /><rect x={center - bodyWidth / 2} width={bodyWidth} y={Math.min(y(candle.open), y(candle.close))} height={Math.max(1.8, Math.abs(y(candle.open) - y(candle.close)))} />
+          <title>{`${roomClock(candle.time)} New York · O ${candle.open} H ${candle.high} L ${candle.low} C ${candle.close} · ${candle.count} sampled prices`}</title><line x1={center} x2={center} y1={y(candle.high)} y2={y(candle.low)} /><rect rx={1.5} x={center - bodyWidth / 2} width={bodyWidth} y={Math.min(y(candle.open), y(candle.close))} height={Math.max(1.8, Math.abs(y(candle.open) - y(candle.close)))} />
         </g>; }) : <><path d={roomQuotePath(points, bidField, Math.min(now, end), x, y)} className="room-bid-line" /><path d={roomQuotePath(points, askField, Math.min(now, end), x, y)} className="room-ask-line" /></>}
         {visibleTrades.map((marker, index) => {
           const { item, filled, time: at, exit } = marker;
@@ -64,6 +64,7 @@ export function MarketChart({ data, now, trades, onTrade }: { data: LiveRoomData
           </g>;
         })}
         {now >= start && now <= end && <line x1={x(now)} x2={x(now)} y1={top} y2={height - bottom} className="room-now-line" />}
+        {view === 'btc' && candles.length > 0 && <g aria-label="Latest sampled BTC close"><line x1={left} x2={width - right} y1={y(candles[candles.length - 1].close)} y2={y(candles[candles.length - 1].close)} className="room-last-price" /><circle cx={x(candles[candles.length - 1].time + interval * 500)} cy={y(candles[candles.length - 1].close)} r={4} className="room-last-price-dot" /></g>}
       </g>
       {Array.from({ length: 6 }, (_, index) => { const at = start + (end - start) * index / 5; return <text key={index} x={x(at)} y={height - 13} className="room-axis" textAnchor={index === 0 ? 'start' : index === 5 ? 'end' : 'middle'}>{roomClock(at).slice(0, 5)}</text>; })}
       {(view === 'btc' ? !candles.length : !quotePresent) && <text x={width / 2} y={height / 2} textAnchor="middle" className="room-axis">{view === 'btc' ? 'Collecting BTC prices for this market…' : 'Collecting live contract quotes…'}</text>}

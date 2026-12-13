@@ -1,0 +1,10 @@
+.room-market-chart, .replay-candle-chart, .replay-quote-chart { border-radius: 5px; }
+.room-grid, .replay-grid { stroke-dasharray: 2 6; opacity: .7; }
+.room-candle-up rect, .room-candle-down rect, .replay-candle-up rect, .replay-candle-down rect { fill-opacity: .78; stroke: none; }
+.room-candle-up line, .room-candle-down line, .replay-candle-up line, .replay-candle-down line { stroke-linecap: round; opacity: .85; }
+.room-bid-line, .room-ask-line, .replay-bid-line, .replay-ask-line { stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.room-ask-line { stroke: var(--chart-line); }
+.room-now-line, .replay-cursor-line { opacity: .5; }
+.room-target, .replay-target { opacity: .8; }
+.room-last-price { stroke: var(--chart-line); stroke-dasharray: 2 5; opacity: .45; }
+.room-last-price-dot { fill: var(--chart-line); stroke: var(--panel-bg); stroke-width: 2.5; }
