@@ -1,6 +1,7 @@
+import { useId } from 'react';
 import { ChartColumn, TrendingUp } from 'lucide-react';
 import {
-  Bar, CartesianGrid, Cell, ComposedChart, Line, ReferenceLine,
+  Area, Bar, CartesianGrid, Cell, ComposedChart, ReferenceLine,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import { formatDay, formatProfit } from '../../lib/performance';
@@ -33,6 +34,8 @@ type Props = {
 
 export function PerformanceChart({ points, mode, onModeChange, bounds, stats, selectedDate, pending, excluded }: Props) {
   const omitted = Object.values(excluded).reduce((sum, count) => sum + count, 0);
+  const fillId = useId();
+  const color = stats.net >= 0 ? 'var(--chart-positive)' : 'var(--chart-negative)';
   return (
     <div className="performance-chart-column">
       <div className="performance-chart-heading">
@@ -52,21 +55,22 @@ export function PerformanceChart({ points, mode, onModeChange, bounds, stats, se
         {points.length ? (
           <ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 600, height: 242 }}>
             <ComposedChart data={points} margin={{ top: 12, right: 10, left: 0, bottom: 0 }} accessibilityLayer>
-              <CartesianGrid stroke="var(--row-border)" vertical={false} />
+              <defs><linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={color} stopOpacity={.2} /><stop offset="100%" stopColor={color} stopOpacity={.015} /></linearGradient></defs>
+              <CartesianGrid stroke="var(--row-border)" vertical={false} strokeDasharray="2 6" />
               <XAxis dataKey="time" type="number" scale="time" domain={['dataMin', 'dataMax']} tickCount={5}
                 tickFormatter={(value: number) => formatDay(new Date(value).toISOString().slice(0, 10))}
                 tick={{ fill: 'var(--muted)', fontSize: 10 }} axisLine={false} tickLine={false} minTickGap={28} />
               <YAxis width={62} tickCount={5} tickFormatter={(value: number) => formatProfit(value, true)}
                 tick={{ fill: 'var(--muted)', fontSize: 10 }} axisLine={false} tickLine={false} />
-              <ReferenceLine y={0} stroke="var(--muted)" strokeOpacity={0.5} />
+              <ReferenceLine y={0} stroke="var(--muted)" strokeOpacity={0.28} />
               {selectedDate && <ReferenceLine x={new Date(`${selectedDate}T00:00:00Z`).getTime()} stroke="var(--muted)" strokeDasharray="3 3" />}
-              <Tooltip cursor={{ stroke: 'var(--muted)', strokeDasharray: '3 3' }}
+              <Tooltip cursor={mode === 'daily' ? { fill: 'var(--soft-bg)', radius: 5 } : { stroke: 'var(--muted)', strokeOpacity: .4, strokeDasharray: '3 4' }}
                 content={(props) => <PnlTooltip active={props.active} point={props.payload?.[0]?.payload as ChartPoint | undefined} mode={mode} />} />
               {mode === 'daily' ? (
-                <Bar dataKey="daily" name="Daily P/L" maxBarSize={26} isAnimationActive={false}>
-                  {points.map((point) => <Cell key={point.date} fill={point.daily > 0 ? 'var(--chart-positive)' : point.daily < 0 ? 'var(--chart-negative)' : 'var(--muted)'} />)}
+                <Bar dataKey="daily" name="Daily P/L" maxBarSize={24} radius={[4, 4, 4, 4]} isAnimationActive={false}>
+                  {points.map((point) => <Cell key={point.date} fill={point.daily > 0 ? 'var(--chart-positive)' : point.daily < 0 ? 'var(--chart-negative)' : 'var(--muted)'} fillOpacity={selectedDate && point.date !== selectedDate ? .35 : .85} />)}
                 </Bar>
-              ) : <Line type="stepAfter" dataKey="cumulative" name="Cumulative P/L" stroke={stats.net >= 0 ? 'var(--chart-positive)' : 'var(--chart-negative)'} strokeWidth={2} dot={points.length === 1} activeDot={{ r: 4 }} isAnimationActive={false} />}
+              ) : <Area type="linear" dataKey="cumulative" name="Cumulative P/L" stroke={color} fill={`url(#${fillId})`} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" dot={points.length === 1 ? { r: 3 } : false} activeDot={{ r: 4, stroke: 'var(--panel-bg)', strokeWidth: 3 }} isAnimationActive={false} />}
             </ComposedChart>
           </ResponsiveContainer>
         ) : <div className="performance-empty">No completed trades in this period.</div>}

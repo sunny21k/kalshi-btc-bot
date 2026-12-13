@@ -1,0 +1,21 @@
+.performance-section { border: 1px solid var(--border); border-radius: 9px; background: var(--panel-bg); padding: 0 20px; }
+.performance-toolbar { padding: 19px 0 15px; }
+.performance-toolbar h2 { font-weight: 500; letter-spacing: -.025em; }
+.performance-net { font-size: clamp(26px, 3vw, 35px); font-weight: 500; letter-spacing: -.05em; }
+.performance-chart-column { padding: 22px 23px 15px 0; }
+.performance-plot { margin-top: 17px; }
+.performance-calendar { padding-top: 19px; padding-bottom: 16px; }
+.performance-ranges button, .performance-modes button { border-radius: 5px; font-size: 10px; }
+.performance-ranges button[aria-pressed='true'], .performance-modes button[aria-pressed='true'] { border-color: transparent; background: var(--soft-bg); box-shadow: inset 0 0 0 1px var(--row-border); }
+.performance-footnote { font-size: 10px; padding-top: 8px; }
+.performance-statistics { padding: 17px 0; }
+.performance-stat dt { font-size: 10px; }
+.performance-stat dd { font-size: 15px; font-weight: 500; letter-spacing: -.025em; }
+.performance-day { border-radius: 5px; }
+.performance-day[aria-pressed='true'] { box-shadow: inset 0 0 0 1px var(--primary); }
+.performance-day .day-number { font-weight: 400; }
+.performance-day .day-profit { font-size: 9px; font-weight: 500; }
+.pnl-tooltip { border-radius: 7px; border: 1px solid var(--border); box-shadow: 0 8px 28px var(--tooltip-shadow); background: var(--header-bg); padding: 13px 15px; }
+.recharts-cartesian-axis-tick-value { font-variant-numeric: tabular-nums; }
+@container performance (max-width: 650px) { .performance-chart-column { padding-right: 0; } }
+@media (max-width: 540px) { .performance-section { padding: 0 14px; } .performance-chart-column { padding-top: 17px; } .performance-net { font-size: 29px; } }
