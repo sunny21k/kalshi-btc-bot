@@ -28,6 +28,7 @@ class BotTelemetry:
             "staleAfterSeconds": max(45, float(poll_seconds) * 5),
             "stage": "Starting", "price": None, "market": {},
             "decision": None, "lastError": None, "lastApiError": None,
+            "ruleEvaluation": None,
             "settings": dict(settings or {}),
         }
         try:
@@ -73,15 +74,19 @@ class BotTelemetry:
         self.save()
 
     def market(self, **values):
+        if values.get('ticker') != self.data['market'].get('ticker'):
+            self.data['ruleEvaluation'] = None
         self.data["market"] = {**values, "at": timestamp()}
         self.recovered("Kalshi")
         self.save()
 
-    def decide(self, action, reason, *, side="", strategy=""):
+    def decide(self, action, reason, *, side="", strategy="", rule_evaluation=None):
         self.data["decision"] = {
             "action": action, "reason": reason, "side": side,
             "strategy": strategy, "at": timestamp(),
         }
+        if rule_evaluation is not None:
+            self.data['ruleEvaluation'] = {**rule_evaluation, 'at': self.data['decision']['at'], 'ticker': self.data['market'].get('ticker')}
         if self.data["lastError"] and self.data["lastError"]["source"] not in ("Kalshi", "BTC feed"):
             self.data["lastError"].update(active=False, recoveredAt=timestamp())
         self.data.update(heartbeatAt=timestamp(), stage="Watching market")
@@ -132,7 +137,7 @@ def read_snapshot(bot_id):
             data = json.load(file)
         if not isinstance(data, dict) or data.get("botId") != bot_id:
             return None
-        for key in ("price", "market", "decision", "lastError", "lastApiError", "settings"):
+        for key in ("price", "market", "decision", "lastError", "lastApiError", "settings", "ruleEvaluation"):
             if data.get(key) is not None and not isinstance(data[key], dict):
                 return None
         return data

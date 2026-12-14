@@ -1,4 +1,10 @@
 type ErrorDetail = { message: string; type: string; source: string; at: string; active: boolean; recoveredAt?: string | null };
+export type RuleCheck = { key: string; label: string; state: 'pass' | 'fail' | 'unknown' | 'skip'; actual: string; expected: string };
+export type RuleEvaluation = {
+  at: string; ticker?: string | null; rules: EntryRule[];
+  rows: Array<{ ruleId: string; selected: boolean; matched: boolean; checks: RuleCheck[] }>;
+  checks: RuleCheck[]; selectedRuleId: string | null; decision: string; reason: string;
+};
 export type BotRules = {
   schemaVersion: number;
   botId: string;
@@ -17,6 +23,7 @@ export type BotRuntime = {
   stage?: string;
   heartbeatAt?: string;
   heartbeatAgeSeconds?: number | null;
+  staleAfterSeconds?: number;
   priceAgeSeconds?: number | null;
   price?: { value: string; at: string } | null;
   market?: {
@@ -25,6 +32,8 @@ export type BotRuntime = {
     yesAsk?: string | null; noAsk?: string | null; spread?: string | null;
   };
   decision?: { action: string; reason: string; side?: string; strategy?: string; at: string } | null;
+  ruleEvaluation?: RuleEvaluation | null;
+  settings?: { entryRules?: EntryRule[] | null };
   blockers: string[];
   dailyAttempts?: number | null;
   dailyLimit?: number | null;
@@ -65,7 +74,7 @@ export type EntryRule = {
 };
 export type BotPreferences = {
   entryRules: EntryRule[]; entryPriceRange: EntryPriceRange | null;
-  tradeBudget?: string; dailyLiveOrderLimit?: number;
+  tradeBudget?: string; dailyLiveOrderLimit?: number; paperStopLossCents?: string;
 };
 export type BotAction = (botId: string, action: BotCommand, tradeBudget?: string, dailyLiveOrderLimit?: string, entryPriceRange?: EntryPriceRange | null) => void;
 

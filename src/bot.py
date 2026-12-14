@@ -28,6 +28,9 @@ from paper_execution import (
     contracts_for_budget,
     initialize_trade_file,
     record_paper_trade,
+    check_paper_stop_losses,
+    has_traded,
+    parse_paper_stop_loss_cents,
 )
 from run_lock import RunLock
 from shadow_logger import log_shadow_signal
@@ -169,6 +172,7 @@ def main(
     enable_early_up=True,
     bot_name="BTC 15M BOT",
     trade_budget=None,
+    paper_stop_loss_cents=None,
 ):
     if live_enabled is None:
         live_enabled = LIVE_TRADING_ENABLED
@@ -181,12 +185,17 @@ def main(
     trade_budget = parse_trade_budget(trade_budget)
     entry_price_range = entry_price_range_from_env()
     bot_id = live_bot_id if live_enabled else (paper_bot_id or ("btc15_dual_paper" if paper_trade_file else "btc15_paper"))
+    if paper_stop_loss_cents is not None:
+        if live_enabled or bot_id != 'btc15_dual_paper' or paper_trade_file is None:
+            raise ValueError('This stop loss applies only to the YES/NO paper bot')
+        paper_stop_loss_cents = parse_paper_stop_loss_cents(paper_stop_loss_cents)
     entry_rules = entry_rules_from_env(bot_id)
     telemetry = BotTelemetry(
         bot_id,
         poll_seconds=POLL_SECONDS,
         settings={"dailyLimit": MAX_LIVE_TRADES_PER_DAY if live_enabled else None, "tradeBudget": str(trade_budget),
-                  "entryPriceRange": serialize_entry_price_range(entry_price_range), "entryRules": entry_rules},
+                  "entryPriceRange": serialize_entry_price_range(entry_price_range), "entryRules": entry_rules,
+                  **({'paperStopLossCents': str(paper_stop_loss_cents)} if paper_stop_loss_cents is not None else {})},
     )
 
     print(f"Starting {bot_name}...")
@@ -206,8 +215,10 @@ def main(
     if not live_enabled:
         print(f"Paper test: {'/'.join(paper_sides)} trades only")
         if paper_trade_file is not None:
-            initialize_trade_file(trade_file=paper_trade_file)
+            initialize_trade_file(trade_file=paper_trade_file, with_exits=paper_stop_loss_cents is not None)
             print(f"Trade log: {paper_trade_file}")
+        if paper_stop_loss_cents is not None:
+            print(f"Paper stop loss: {paper_stop_loss_cents:g} cents per contract (0 disables); exits at the observed bid")
 
     previous_btc_price = None
     recent_btc_prices = deque(maxlen=4)
@@ -218,6 +229,23 @@ def main(
     while True:
         source = "BTC feed"
         try:
+            stop_market = stop_orderbook = None
+            stopped_rows = []
+            if paper_stop_loss_cents is not None:
+                # Manage an existing paper position before requesting BTC for new entries.
+                source = 'Kalshi'
+                telemetry.stage('Checking paper stop loss')
+                stop_market = get_current_market()
+                if stop_market is not None:
+                    stop_orderbook = get_orderbook(stop_market['ticker'])
+                    remaining = get_seconds_remaining(stop_market)
+                    if remaining is not None and remaining > 0:
+                        stopped_rows = check_paper_stop_losses(stop_market['ticker'], stop_orderbook,
+                            stop_loss_cents=paper_stop_loss_cents, trade_file=paper_trade_file)
+                    for closed in stopped_rows:
+                        print(f"PAPER STOP LOSS | {closed['trade_id']} | {closed['ticker']} | {closed['side']} "
+                              f"sold {closed['contracts']} @ ${closed['exit_price']} | P/L: {closed['profit_loss']} | waiting for next market", flush=True)
+            source = 'BTC feed'
             telemetry.stage("Fetching BTC price")
             btc_price = Decimal(
                 str(get_btc_price())
@@ -228,7 +256,7 @@ def main(
 
             source = "Kalshi"
             telemetry.stage("Fetching active market")
-            market = get_current_market()
+            market = stop_market if paper_stop_loss_cents is not None else get_current_market()
 
             if market is None:
                 telemetry.market(ticker=None)
@@ -240,7 +268,7 @@ def main(
             ticker = market["ticker"]
 
             telemetry.stage("Fetching order book")
-            orderbook = get_orderbook(ticker)
+            orderbook = stop_orderbook if paper_stop_loss_cents is not None else get_orderbook(ticker)
 
             (
                 yes_bid,
@@ -304,6 +332,7 @@ def main(
                                    and rule['side'] in ('BOTH', side) and abs(difference) >= Decimal(rule['minBtcDistance']))
                         rule_confirmation_counts[key] = rule_confirmation_counts.get(key, 0) + 1 if matches else 0
 
+            rule_evaluation = {}
             trade_signal = (decision_fn or make_late_momentum_decision)(
                 btc_price=btc_price,
                 target_price=target_price,
@@ -324,11 +353,14 @@ def main(
                 ),
                 enable_early_up=enable_early_up,
                 entry_price_range=entry_price_range,
-                **({"entry_rules": entry_rules, "rule_confirmation_counts": {
+                **({"entry_rules": entry_rules, "rule_evaluation": rule_evaluation, "rule_confirmation_counts": {
                     (rule['id'], side): rule_confirmation_counts.get((ticker, rule['id'], side), 0)
                     for rule in entry_rules for side in ('YES', 'NO')
                 }} if entry_rules is not None else {}),
             )
+            if paper_stop_loss_cents is not None and has_traded(ticker, trade_file=paper_trade_file):
+                trade_signal = {**trade_signal, 'decision': 'WAIT',
+                    'reason': 'Paper stop loss recorded; waiting for the next 15-minute market' if stopped_rows else 'Already traded this market; waiting for the next 15-minute market'}
             if (
                 not live_enabled
                 and trade_signal["decision"] in ("BUY YES", "BUY NO")
@@ -355,6 +387,7 @@ def main(
             telemetry.decide(
                 decision, trade_signal["reason"], side=trade_signal.get("side", ""),
                 strategy=trade_signal.get("strategy_name", ""),
+                rule_evaluation=rule_evaluation or None,
             )
             telemetry.replay(yes_bid=yes_bid, no_bid=no_bid)
             entry_price = trade_signal["entry_price"]
@@ -513,6 +546,7 @@ def main(
                             seconds_remaining=seconds_remaining,
                             contracts=contracts,
                             trade_file=paper_trade_file,
+                            stop_loss_cents=paper_stop_loss_cents,
                             entry_context=make_entry_context(
                                 recent_btc_prices, side=side, bot_id=bot_id,
                                 observed_at=price_observed_at,

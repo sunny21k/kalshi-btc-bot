@@ -55,8 +55,8 @@ def rows(path):
             yield from csv.DictReader(file)
 
 
-def freeze_input(source, destination):
-    """Copy only bytes present when the source is opened; omit a partial last row."""
+def freeze_input(source, destination, *, trim_incomplete_line=True):
+    """Copy bytes present on open; optionally omit an incomplete final CSV row."""
     digest = hashlib.sha256()
     with open(source, 'rb') as incoming, open(destination, 'w+b') as frozen:
         stats = os.fstat(incoming.fileno())
@@ -68,7 +68,7 @@ def freeze_input(source, destination):
             frozen.write(chunk)
             remaining -= len(chunk)
         end = frozen.tell()
-        if end:
+        if end and trim_incomplete_line:
             frozen.seek(end - 1)
             if frozen.read(1) != b'\n':
                 cursor = end

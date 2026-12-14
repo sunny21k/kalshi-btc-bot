@@ -28,7 +28,8 @@ from live_execution import (
 )
 from bot_telemetry import runtime_status
 from bot_rules import reported_rules
-from paper_execution import DIRECTION_TRADE_FILE, DUAL_TRADE_FILE, PAPER_TRADE_BUDGET
+from paper_execution import (DIRECTION_TRADE_FILE, DUAL_TRADE_FILE, PAPER_TRADE_BUDGET,
+    PAPER_STOP_LOSS_ENV, paper_trade_completed, paper_trade_closed, paper_trade_won)
 from entry_context import attach_entry_directions
 from trade_direction_audit import REPORT_FILE as DIRECTION_AUDIT_FILE
 from prediction_tracker import refresh_results
@@ -92,7 +93,7 @@ BOTS = {
             "Paper trades YES above the target or NO below it: $10 distance "
             "within 4 minutes, or $50 within 5 minutes. "
             "One entry per market, "
-            "with the existing price, momentum, and spread checks."
+            "with price, momentum and spread checks, plus an adjustable paper stop loss."
         ),
         "env": {"KALSHI_LIVE_TRADING": "false"},
         "budgetEnv": "KALSHI_PAPER_TRADE_BUDGET",
@@ -172,15 +173,11 @@ def pct(part, total):
 
 
 def side_stats(rows):
-    settled = [row for row in rows if row.get("actual_result") in ("YES", "NO")]
+    settled = [row for row in rows if paper_trade_completed(row)]
     wins = [
         row
         for row in settled
-        if row.get("correct") == "True"
-        or (
-            row.get("correct") in (None, "")
-            and row.get("side") == row.get("actual_result")
-        )
+        if paper_trade_won(row)
     ]
     profit_loss = sum(decimal_or_zero(row.get("profit_loss")) for row in settled)
     return {
@@ -200,15 +197,11 @@ def bucket_stats(rows, field):
 
 def trade_stats(rows, *, cost_field, performance_kind="paper"):
     valid_rows = [row for row in rows if not row.get("error")]
-    settled = [row for row in valid_rows if row.get("actual_result") in ("YES", "NO")]
+    settled = [row for row in valid_rows if paper_trade_completed(row)]
     wins = [
         row
         for row in settled
-        if row.get("correct") == "True"
-        or (
-            row.get("correct") in (None, "")
-            and row.get("side") == row.get("actual_result")
-        )
+        if paper_trade_won(row)
     ]
     total_invested = sum(decimal_or_zero(row.get(cost_field)) for row in settled)
     total_traded = sum(decimal_or_zero(row.get(cost_field)) for row in valid_rows)
@@ -217,6 +210,7 @@ def trade_stats(rows, *, cost_field, performance_kind="paper"):
         "total": len(valid_rows),
         "settled": len(settled),
         "unsettled": len(valid_rows) - len(settled),
+        "earlyClosed": sum(paper_trade_closed(row) for row in valid_rows),
         "wins": len(wins),
         "losses": len(settled) - len(wins),
         "winRate": pct(len(wins), len(settled)),
@@ -471,6 +465,8 @@ def bot_statuses(*, ledger_rows=None):
             'tradeBudget': active_settings.get('tradeBudget', str(BOT_TRADE_BUDGETS.get(bot_id, config.get('defaultTradeBudget', PAPER_TRADE_BUDGET)))),
             'dailyLimit': active_settings.get('dailyLimit', daily_limit),
             'entryPriceRange': entry_range,
+            **({'paperStopLossCents': active_settings.get('paperStopLossCents', preferences['paperStopLossCents'])}
+               if 'paperStopLossCents' in preferences else {}),
             'entryRules': (active_settings.get('entryRules', BOT_ENTRY_RULES.get(bot_id) if running else None)
                            if runtime.get('processAlive') or running else configured_rules),
         }
@@ -600,6 +596,8 @@ def start_bot(bot_id, *, trade_budget=None, daily_live_order_limit=None, entry_p
     env[MIN_ENV] = entry_range['min'] if entry_range else ''
     env[MAX_ENV] = entry_range['max'] if entry_range else ''
     env[RULES_ENV] = json.dumps(entry_rules) if entry_rules is not None else ''
+    if 'paperStopLossCents' in preferences:
+        env[PAPER_STOP_LOSS_ENV] = preferences['paperStopLossCents']
     if budget is not None:
         env[config["budgetEnv"]] = f"{budget:.2f}"
     if daily_limit is not None:

@@ -9,7 +9,7 @@ from live_execution import (
     live_filled_count,
 )
 from outcome_tracker import prediction_was_correct
-from paper_execution import DIRECTION_TRADE_FILE, DUAL_TRADE_FILE
+from paper_execution import DIRECTION_TRADE_FILE, DUAL_TRADE_FILE, paper_trade_completed, paper_trade_won
 
 
 DATA_FILE = "data/market_data.csv"
@@ -159,7 +159,7 @@ def print_trade_performance(
             elif side == "NO":
                 no_total += 1
 
-            if actual_result not in ["YES", "NO"]:
+            if not (paper_trade_completed(row) if cost_field != 'max_cost' else actual_result in ('YES', 'NO')):
                 unsettled_trades += 1
                 add_bucket_stats(
                     strategy_stats,
@@ -189,11 +189,7 @@ def print_trade_performance(
             else:
                 cost = decimal_or_zero(row.get(cost_field))
             profit_loss = decimal_or_zero(row.get("profit_loss"))
-            won = row.get("correct")
-            if won in ("", None):
-                won = side == actual_result
-            else:
-                won = won == "True"
+            won = paper_trade_won(row)
 
             wins += int(won)
             total_invested += cost

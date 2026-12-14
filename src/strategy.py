@@ -136,6 +136,7 @@ def make_late_momentum_decision(
     entry_price_range=None,
     entry_rules=None,
     rule_confirmation_counts=None,
+    rule_evaluation=None,
 ):
     if entry_rules is not None:
         from entry_rules import evaluate_entry_rules
@@ -143,7 +144,7 @@ def make_late_momentum_decision(
             seconds_remaining=seconds_remaining, yes_ask=yes_ask, no_ask=no_ask, spread=spread,
             recent_prices=recent_prices, previous_entry_price=previous_entry_price,
             confirmation_count=confirmation_count, rule_confirmation_counts=rule_confirmation_counts,
-            entry_price_range=entry_price_range)
+            entry_price_range=entry_price_range, rule_evaluation=rule_evaluation)
     if target_price in (None, ""):
         return {
             "decision": "WAIT",

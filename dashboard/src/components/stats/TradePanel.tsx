@@ -14,7 +14,7 @@ export function TradePanel({ title, stats, live }: { title: string; stats: Trade
       </dl>
       <dl className="trade-summary-counts">
         <div><dt>Total trades</dt><dd>{stats.total}</dd></div>
-        <div><dt>Settled</dt><dd>{stats.settled}</dd></div>
+        <div><dt>{stats.earlyClosed ? 'Completed' : 'Settled'}</dt><dd>{stats.settled}</dd></div>
         <div><dt>Unsettled</dt><dd>{stats.unsettled}</dd></div>
       </dl>
       <SideBreakdown yes={stats.yes} no={stats.no} live={live} />

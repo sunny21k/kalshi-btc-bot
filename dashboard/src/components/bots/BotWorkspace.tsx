@@ -3,6 +3,7 @@ import type { DashboardStats } from '../../types/dashboard';
 import { BOT_NAMES } from '../../content/bots';
 import { BotControl } from './BotControl';
 import { BotDiagnostics } from './BotDiagnostics';
+import { RuleMonitor } from './RuleMonitor';
 import { RiskNotes } from './RiskNotes';
 import { BotPerformance } from '../performance/BotPerformance';
 import { BucketTable } from '../stats/BucketTable';
@@ -28,6 +29,7 @@ export function BotWorkspace({ active, data, onAction, onSettingsSaved }: { acti
           <BotDiagnostics runtime={botById[active]?.runtime} />
           <TradePanel title={title} stats={stats} />
         </div>
+        <RuleMonitor key={`rules-${active}`} bot={botById[active]} onSaved={onSettingsSaved} />
         <RecentTrades title="Recent Paper Trades" rows={stats.recent} botId={active} />
         <BucketTable title="Paper by Strategy" buckets={stats.byStrategy} />
       </div>
@@ -44,6 +46,7 @@ export function BotWorkspace({ active, data, onAction, onSettingsSaved }: { acti
           <BotDiagnostics runtime={botById[active]?.runtime} />
           <TradePanel title={`${BOT_NAMES[active]} live trading`} stats={stats} live />
         </div>
+        <RuleMonitor key={`rules-${active}`} bot={botById[active]} onSaved={onSettingsSaved} />
         <RecentTrades title="Recent Live Orders" rows={stats.recent} live botId={active} />
         <BucketTable title="Live by Strategy" buckets={stats.byStrategy} />
         <RiskNotes dailyLimit={botById[active]?.dailyLiveOrderLimit} />

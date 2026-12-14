@@ -106,51 +106,88 @@ def strategy_name(rule):
 
 def evaluate_entry_rules(*, entry_rules, btc_price, target_price, seconds_remaining, yes_ask, no_ask,
                          spread=None, recent_prices=None, previous_entry_price=None, confirmation_count=0,
-                         rule_confirmation_counts=None, entry_price_range=None):
+                         rule_confirmation_counts=None, entry_price_range=None, rule_evaluation=None):
     from strategy import MIN_SECONDS_TO_CLOSE, MAX_ENTRY_SPREAD, MIN_CONFIRMATION_POLLS, MAX_ASK_CHASE_MOVE, momentum_confirms, has_wild_reversal
     from direction_strategy import consecutive_direction_matches
     result = dict(decision='WAIT', side='', prediction='NEUTRAL', entry_price=None, price_difference=None)
-    def wait(reason):
-        return {**result, 'reason': reason}
     rules = validate_entry_rules(entry_rules)
+    if rule_evaluation is not None:
+        reported_rules = rules
+        if entry_price_range is not None:
+            try:
+                override = serialize_entry_price_range(entry_price_range)
+                reported_rules = [{**rule, 'priceRange': override} for rule in rules] if override else rules
+            except ValueError:
+                pass  # Invalid overrides still fail only when the trading evaluator reaches them.
+        rule_evaluation.update(rules=reported_rules, rows=[dict(ruleId=rule['id'], selected=False, matched=False, checks=[]) for rule in rules], checks=[], selectedRuleId=None)
+    def observed(key, label, passed, actual, expected, *, checks=None, skipped=False, unknown=False):
+        if rule_evaluation is not None:
+            target = checks if checks is not None else rule_evaluation['checks']
+            target.append(dict(key=key, label=label, state='skip' if skipped else 'unknown' if unknown or passed is None else 'pass' if passed else 'fail', actual=actual, expected=expected))
+        return passed
+    def wait(reason):
+        if rule_evaluation is not None:
+            rule_evaluation.update(decision='WAIT', reason=reason)
+        return {**result, 'reason': reason}
     if not any(rule['enabled'] for rule in rules):
         return wait('No enabled entry rules')
-    if target_price in (None, ''):
+    if not observed('target', 'Target price', target_price not in (None, ''), str(target_price or 'Unavailable'), 'Available'):
         return wait('target price unavailable')
-    if seconds_remaining is None:
+    if not observed('countdown', 'Countdown', seconds_remaining is not None, str(seconds_remaining) if seconds_remaining is not None else 'Unavailable', 'Available'):
         return wait('time remaining unavailable')
-    if Decimal(str(seconds_remaining)) <= MIN_SECONDS_TO_CLOSE:
+    if not observed('cutoff', 'Entry cutoff', Decimal(str(seconds_remaining)) > MIN_SECONDS_TO_CLOSE, f'{Decimal(str(seconds_remaining)):.0f}s', f'More than {MIN_SECONDS_TO_CLOSE}s'):
         return wait('inside final 30 seconds')
-    if spread is not None and Decimal(str(spread)) > MAX_ENTRY_SPREAD:
+    if not observed('spread', 'Spread', spread is None or Decimal(str(spread)) <= MAX_ENTRY_SPREAD, f'{Decimal(str(spread)) * 100:.2f}c' if spread is not None else 'Not reported', f'At most {MAX_ENTRY_SPREAD * 100:g}c', unknown=spread is None):
         return wait('spread wider than 3 cents')
     difference = Decimal(str(btc_price)) - Decimal(str(target_price))
     result['price_difference'] = difference
     if not difference:
         return wait('BTC equals target')
     side = 'YES' if difference > 0 else 'NO'
+    if rule_evaluation is not None:
+        for candidate, row in zip(rules, rule_evaluation['rows']):
+            if not candidate['enabled']:
+                continue
+            checks = row['checks']
+            side_matches = observed('side', 'Bought side', candidate['side'] in ('BOTH', side), side, candidate['side'], checks=checks)
+            time_matches = observed('time', 'Time remaining', Decimal(str(seconds_remaining)) <= Decimal(candidate['maxMinutesLeft']) * 60, f'{Decimal(str(seconds_remaining)) / 60:.2f} min', f"At most {candidate['maxMinutesLeft']} min", checks=checks)
+            distance_matches = observed('distance', 'BTC distance', abs(difference) >= Decimal(candidate['minBtcDistance']), f'${abs(difference):,.2f}', f"At least ${candidate['minBtcDistance']}", checks=checks)
+            row['matched'] = bool(side_matches and time_matches and distance_matches)
     rule = matching_entry_rule(rules, price_difference=difference, seconds_remaining=seconds_remaining, side=side)
     if not rule:
         return wait('No entry rule matches the time, BTC distance, and side')
     price = yes_ask if side == 'YES' else no_ask
     result.update(side=side, prediction='UP' if side == 'YES' else 'DOWN', entry_price=price,
                   strategy_name=strategy_name(rule), entry_rule=rule)
+    checks = None
+    if rule_evaluation is not None:
+        rule_evaluation['selectedRuleId'] = rule['id']
+        selected = next(row for row in rule_evaluation['rows'] if row['ruleId'] == rule['id'])
+        selected['selected'] = True
+        checks = selected['checks']
     count = (rule_confirmation_counts or {}).get((rule['id'], side), 0) if rule_confirmation_counts is not None else confirmation_count
-    if count < MIN_CONFIRMATION_POLLS:
+    if not observed('confirmations', 'Distance confirmation', count >= MIN_CONFIRMATION_POLLS, f'{count} polls', f'At least {MIN_CONFIRMATION_POLLS} consecutive polls', checks=checks):
         return wait(f"{rule['name']}: distance not confirmed for {MIN_CONFIRMATION_POLLS} polls")
-    if not momentum_confirms(result['prediction'], recent_prices):
+    momentum = momentum_confirms(result['prediction'], recent_prices)
+    if not observed('momentum', 'BTC momentum', momentum, 'Confirmed' if momentum else 'Not confirmed', result['prediction'], checks=checks):
         return wait(f"recent BTC momentum does not confirm {result['prediction']}")
-    if has_wild_reversal(result['prediction'], recent_prices):
+    reversal = has_wild_reversal(result['prediction'], recent_prices)
+    if not observed('reversal', 'Reversal filter', not reversal, 'Too large' if reversal else 'Within limit', 'No excessive reversal', checks=checks):
         return wait('recent BTC reversal too large')
-    if rule['requireDirection'] and not consecutive_direction_matches(side, recent_prices):
+    direction = consecutive_direction_matches(side, recent_prices) if rule['requireDirection'] else True
+    if not observed('direction', 'Consecutive direction', direction, 'Confirmed' if rule['requireDirection'] and direction else 'Not confirmed' if rule['requireDirection'] else 'Off', f'3 consecutive moves for {side}', checks=checks, skipped=not rule['requireDirection']):
         return wait(f'need 3 consecutive BTC moves for {side}')
-    if price is None:
+    if not observed('quote', 'Entry quote', price is not None, str(price) if price is not None else 'Unavailable', f'{side} ask available', checks=checks):
         return wait(f'{side} ask unavailable')
     price = Decimal(str(price))
     band = parse_entry_price_range(entry_price_range or rule['priceRange'])
-    if not band['min'] <= price <= band['max']:
+    if not observed('price', 'Entry price', band['min'] <= price <= band['max'], f'{price * 100:.2f}c', f"{band['min'] * 100:g}c to {band['max'] * 100:g}c", checks=checks):
         return wait(f"{rule['name']}: {side} ask outside allowed price band")
-    if previous_entry_price is not None and price - Decimal(str(previous_entry_price)) > MAX_ASK_CHASE_MOVE:
+    chase = price - Decimal(str(previous_entry_price)) if previous_entry_price is not None else None
+    if not observed('chase', 'Ask chase', chase is None or chase <= MAX_ASK_CHASE_MOVE, f'{chase * 100:.2f}c increase' if chase is not None else 'First quote', f'At most {MAX_ASK_CHASE_MOVE * 100:g}c increase', checks=checks):
         return wait('ask moved up too fast')
+    if rule_evaluation is not None:
+        rule_evaluation.update(decision=f'BUY {side}', reason=f"{rule['name']} rule passed")
     return {**result, 'entry_price': price, 'decision': f'BUY {side}', 'reason': f"{rule['name']} rule passed"}
 
 

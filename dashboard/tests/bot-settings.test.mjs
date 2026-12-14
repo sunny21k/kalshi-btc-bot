@@ -36,6 +36,33 @@ test('invalid rule values and duplicate identities fail before saving', () => {
   assert.throws(() => serializeSettings(draft, original), /unique/);
 });
 
+test('paper stop loss survives edits and supports zero without affecting live settings', () => {
+  const original = botPreferences('btc15_dual_paper');
+  const draft = settingsDraft(original);
+  assert.equal(draft.paperStopLossCents, '13.00');
+  draft.paperStopLossCents = '9.5';
+  assert.equal(serializeSettings(draft, original).paperStopLossCents, '9.50');
+  draft.paperStopLossCents = '0';
+  assert.equal(serializeSettings(draft, original).paperStopLossCents, '0.00');
+  for (const value of ['-1', '100.01', 'NaN', '', '1.001']) {
+    draft.paperStopLossCents = value;
+    assert.throws(() => serializeSettings(draft, original), /Stop loss/);
+  }
+  const live = botPreferences('btc15_dual_live');
+  assert.equal('paperStopLossCents' in serializeSettings(settingsDraft(live), live), false);
+});
+
+test('stop loss control is specific to the YES/NO paper settings', () => {
+  for (const bot of dashboardFixture().bots) {
+    const html = renderToStaticMarkup(React.createElement(BotSettings, { bot, onClose() {} }));
+    if (bot.id === 'btc15_dual_paper') {
+      assert.match(html, /Stop loss \(¢ per contract\)/);
+      assert.match(html, /value="13.00"/);
+      assert.match(html, /Set 0 to disable/);
+    } else assert.doesNotMatch(html, /settings-stop-loss/);
+  }
+});
+
 test('settings save uses only the settings endpoint and start carries a reviewed fingerprint', async context => {
   const calls = [];
   context.mock.method(globalThis, 'fetch', async (url, options) => { calls.push({ url, body: JSON.parse(options.body) }); return new Response(JSON.stringify({ settings: botPreferences('btc15_dual_live') })); });

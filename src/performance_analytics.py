@@ -2,6 +2,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from zoneinfo import ZoneInfo
+from paper_execution import paper_trade_completed
 
 
 REPORTING_TIMEZONE = "America/New_York"
@@ -64,7 +65,7 @@ def build_performance(rows, *, kind="paper", now=None):
                 excluded["duplicates"] += 1
                 continue
 
-        if kind != "scalp" and row.get("actual_result") not in ("YES", "NO"):
+        if kind != "scalp" and not (paper_trade_completed(row) if kind == 'paper' else row.get("actual_result") in ('YES', 'NO')):
             pending_keys.add(identity or ("row", index))
             continue
         fees = finite_decimal(row.get("fees_paid")) if kind == "live" else None

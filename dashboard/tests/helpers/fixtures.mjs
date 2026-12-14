@@ -19,6 +19,7 @@ export function botPreferences(id) {
     ], entryPriceRange: null,
     ...(id !== 'scalp_paper' ? { tradeBudget: '100.00' } : {}),
     ...(id.includes('live') ? { dailyLiveOrderLimit: 30 } : {}),
+    ...(id === 'btc15_dual_paper' ? { paperStopLossCents: '13.00' } : {}),
   };
 }
 

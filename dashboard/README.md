@@ -33,6 +33,17 @@ in `api/dashboard.ts`; importing or rendering components does not start a bot.
 The bot-actions hook retains input validation and the live-money confirmation.
 The chart library stays behind the `BotPerformance` lazy-loading boundary.
 
+`RuleMonitor` renders the 15-minute evaluator's reported conditions without
+recomputing trading signals in the browser. `lib/ruleEvaluation.ts` matches
+the entire ordered rule configuration before showing observations on an edit
+draft. Missing checks remain unknown; old samples and pending saved settings
+are distinct from live observations. `EntryRuleEditor` keeps numeric editing,
+priority controls, and the existing save endpoint in a condition-row layout.
+
+For an isolated visual fixture, run the Vite development server and open
+`/tests/visual/rule-builder.html`. Its save request is intercepted in that
+page and updates only its local sample state; it never calls the bot server.
+
 `components/bots/BotDetails.tsx` renders the server-provided rule profile in a
 floating popup opened from each bot's control panel. Rule text comes
 from `src/bot_rules.py` in the repository root, using strategy constants and

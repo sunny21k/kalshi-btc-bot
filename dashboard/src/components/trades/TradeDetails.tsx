@@ -35,6 +35,8 @@ export function TradeDetails({ row, live = false, botId, onClose }: { row: Trade
           {live && detail('Fill status', row.fill_status || 'Unverified')}
           {row.exit_price && detail('Exit price', tableMoney(row.exit_price))}
           {row.closed_at && detail('Sold', fmtDateTime(row.closed_at))}
+          {row.exit_reason && detail('Exit reason', row.exit_reason)}
+          {row.stop_loss_cents && detail('Paper stop loss', Number(row.stop_loss_cents) === 0 ? 'Disabled' : `${Number(row.stop_loss_cents)}¢ per contract below entry`)}
         </dl>
         <section className="trade-detail-movement" aria-label="BTC movement details">
           <div className="trade-detail-section-heading"><h3>{live ? 'BTC at order decision' : 'BTC at entry'}</h3><span>{movement.source}</span></div>

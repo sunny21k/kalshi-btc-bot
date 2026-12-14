@@ -44,8 +44,8 @@ export function PerformanceCalendar({ data, month, selectedDate, onMonthChange, 
               disabled={!inMonth || !day || value > data.today}
               aria-pressed={selectedDate === value}
               aria-current={inMonth && value === data.today ? 'date' : undefined}
-              aria-label={`${formatDay(value, true)}: ${day && inMonth ? `${formatProfit(profit)}, ${day.trades} settled ${tradeLabel}` : 'no settled trades'}`}
-              title={day && inMonth ? `${formatDay(value, true)}: ${formatProfit(profit)} across ${day.trades} ${tradeLabel}` : `${formatDay(value, true)}: no settled trades`}
+              aria-label={`${formatDay(value, true)}: ${day && inMonth ? `${formatProfit(profit)}, ${day.trades} completed ${tradeLabel}` : 'no completed trades'}`}
+              title={day && inMonth ? `${formatDay(value, true)}: ${formatProfit(profit)} across ${day.trades} ${tradeLabel}` : `${formatDay(value, true)}: no completed trades`}
               style={{ backgroundColor: background }}
               onClick={() => onSelectDate(value)}
             >
@@ -64,7 +64,7 @@ export function PerformanceCalendar({ data, month, selectedDate, onMonthChange, 
           </div>
         </div>
         <div className="muted-text mt-1 text-[11px]">
-          {selected ? `${selected.trades} trades | ${selected.profitable} profitable | ${selected.losing} losing | ${selected.flat} flat` : `${monthStats.trades} settled trades | ${monthDays.filter((day) => Number(day.profitLoss) > 0).length} profitable days`}
+          {selected ? `${selected.trades} trades | ${selected.profitable} profitable | ${selected.losing} losing | ${selected.flat} flat` : `${monthStats.trades} completed trades | ${monthDays.filter((day) => Number(day.profitLoss) > 0).length} profitable days`}
         </div>
         {selected?.fees !== null && selected?.fees !== undefined && <div className="muted-text mt-1 text-[11px]">Settled fees: {formatProfit(Number(selected.fees), false, false)}</div>}
       </div>

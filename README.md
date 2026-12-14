@@ -20,6 +20,20 @@ extra filters after its candle signal; an empty filter list preserves candle ent
 Settings are validated before saving and before launch. A start from a stale
 dashboard configuration is rejected so the settings can be reviewed again.
 
+The rule editor groups conditions as **WHEN**, **AND**, **BUY**, and **AT**
+rows. The 15-minute bot workspace also shows each rule's last reported checks,
+including observed values, blockers, lower-priority matches, and disabled rules.
+Expand execution or market checks for confirmation, momentum, spread, and other
+checks that the evaluator actually reached. Later checks stay unevaluated when
+an earlier condition blocks the decision.
+
+These observations are emitted by the saved-rule evaluator after the bot is
+restarted with saved entry rules. Older or default-only processes may have no
+rule observations. Stopped, stale, or errored processes show a previous sample.
+Editing, adding, removing, or reordering conditions clears the draft's pass/fail
+markers until an observation with that same configuration is available.
+This reporting does not change strategy decisions or launch a bot.
+
 Terminal launches can set `KALSHI_MIN_ENTRY_PRICE=0.75` and
 `KALSHI_MAX_ENTRY_PRICE=0.90` together. These environment values use dollars
 per contract, while the dashboard inputs use percentages. Dashboard launches
@@ -80,6 +94,27 @@ environment.
 
 Trades are stored in `data/dual_paper_trades.csv`. The original NO-only paper
 bot and scalp bot can run alongside it with their own trade histories.
+
+The YES/NO paper bot now defaults to a **13¢ stop loss per contract** from
+entry to the purchased side's order-book bid. For example, an 85¢ purchase
+triggers a simulated sale at 72¢ or lower. Change **Stop loss (¢ per contract)**
+in that bot's Settings; 0 disables it. Save, then stop and start the bot to
+apply the setting. Terminal launches use `KALSHI_PAPER_STOP_LOSS_CENTS`
+(default 13). This applies only to the YES/NO paper bot.
+
+The sale uses the observed bid and full logged quantity. Checks run before
+the BTC feed request and continue in the final 30 seconds, while new entries
+still obey their cutoff. Missing bid levels do not create a fictitious sale.
+Polling delays, API errors or price gaps can make the loss larger than the
+chosen threshold. Paper fills do not verify depth or include exchange fees.
+
+After a sale, the ledger prevents re-entry in that market even after a
+restart. The next market can trade normally. Sale price, time, reason and
+realized P/L appear immediately in the table, trade popup and performance
+totals. Later settlement records the actual market result without replacing
+the sale's P/L. Existing historical P/L is preserved; only this ledger gains
+the additional exit columns when the updated bot starts. Stop-loss monitoring
+ends when the bot is stopped, and open positions are recovered on restart.
 
 Restart `src/dashboard.py` and choose **15m YES / NO** to start or stop it and
 see its independent stats. To settle completed trades and print performance:
@@ -198,6 +233,30 @@ the shadow file with `--shadow-data`. For example:
 ```sh
 PYTHONPATH=src python src/backtest_direction.py --budget 100 --cost-per-contract 0.01 --output-dir data/backtests/direction_cost_test
 ```
+
+### Compare saved live rules with late entry only
+
+```sh
+PYTHONPATH=src python src/backtest_late_entry.py
+```
+
+This offline comparison reads the saved YES/NO live settings and tests the
+same rules with only `late_4m_10` enabled. It preserves the late rule's saved
+price band and direction requirement, and replays new entry decisions rather
+than filtering the existing trade ledger. Each variant can enter once per
+market, using the saved entry budget and whole contracts.
+
+The report includes estimated general taker fees, one- and two-cent adverse
+fill scenarios, and results before and after November 1 in New York. The
+chronological split is descriptive; these dates have already been observed
+during strategy development. Historical depth and missed fills are unavailable,
+so the simulation assumes full fills and cannot establish live profitability.
+
+Results are saved in `data/backtests/late_only/report.md`, `trades.csv`, and
+`summary.json`, including the exact rules and input snapshot hashes. The CSV
+contains three execution scenarios for each simulated entry. Running bots,
+settings and source ledgers stay untouched. Options include `--budget`,
+`--split-date`, `--late-rule-id`, and `--output-dir`.
 
 ## YES/NO Live Bot
 

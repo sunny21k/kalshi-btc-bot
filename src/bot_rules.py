@@ -42,7 +42,7 @@ def build_bot_rules(bot_id, *, settings=None, poll_seconds=None):
 def fifteen_minute_rules(bot_id, settings, poll_seconds):
     import strategy as rules
     from live_execution import DEFAULT_LIVE_TRADE_BUDGET, MAX_LIVE_TRADES_PER_DAY
-    from paper_execution import PAPER_TRADE_BUDGET
+    from paper_execution import PAPER_TRADE_BUDGET, DEFAULT_PAPER_STOP_LOSS_CENTS, parse_paper_stop_loss_cents
     from bot import POLL_SECONDS
 
     if bot_id not in ('btc15_paper', 'btc15_dual_paper', 'btc15_direction_paper', 'btc15_live', 'btc15_dual_live'):
@@ -101,12 +101,21 @@ def fifteen_minute_rules(bot_id, settings, poll_seconds):
             row('Live process', 'One live bot process at a time; paper bots can run alongside it.'),
             row('Daily loss stop', 'Disabled.'),
         ])
+    exits = [row('Settlement', 'Holds until the market resolves. No early take-profit, trailing exit, or stop-loss sale.'),
+             row('Stop button', 'Stops new evaluation and entries. It does not close existing positions or cancel exchange orders.' if live else 'Stops evaluating new entries. Logged paper positions remain pending until settlement is checked.')]
+    if bot_id == 'btc15_dual_paper':
+        stop = parse_paper_stop_loss_cents(settings.get('paperStopLossCents', DEFAULT_PAPER_STOP_LOSS_CENTS))
+        exits = [
+            row('Paper stop loss', f'Sell the whole paper position when the purchased side’s order-book bid is at least {amount(stop)}¢ per contract below its entry price. This is an absolute contract-price drop, not a percentage or BTC-dollar move. Uses the observed bid; missing bids do not trigger an invented sale. Poll delays or price gaps can produce a larger loss.' if stop else 'Disabled (0¢). Holds to settlement.'),
+            row('After a sale', 'Waits for the next 15-minute market. The existing ledger entry prevents a second entry in the same ticker, including after a restart.'),
+            row('Paper accounting', 'Records the sale time, bid, reason and realized P/L immediately. Fees and available fill depth are not simulated. Later market results cannot overwrite the sale P/L. Positions without an early sale settle normally.'),
+            row('Stop button', 'Stops entries and stop-loss monitoring. Does not automatically sell. Restarting restores open positions from the paper ledger and uses the newly loaded stop setting.'),
+        ]
     return [
         section('Entry rules', row('Bought side', sides), *entries),
         section('Entry checks', *filters),
         section('Sizing and execution', *execution),
-        section('Exits', row('Settlement', 'Holds until the market resolves. No early take-profit, trailing exit, or stop-loss sale.'),
-                row('Stop button', 'Stops new evaluation and entries. It does not close existing positions or cancel exchange orders.' if live else 'Stops evaluating new entries. Logged paper positions remain pending until settlement is checked.')),
+        section('Exits', *exits),
     ]
 
 

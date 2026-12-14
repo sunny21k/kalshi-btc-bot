@@ -61,3 +61,19 @@ test('trade IDs expose a keyboard-accessible detail control without submitting c
   assert.match(html, /trade-row-clickable/);
   assert.equal(fetch.mock.calls.length, 0);
 });
+
+test('paper stop shows realized loss, sale price and timestamp before market settlement', () => {
+  const row = { trade_id: 'paper-12345678', ticker: 'T', side: 'NO', entry_price: '.85', contracts: '100',
+    status: 'CLOSED', stop_loss_cents: '13.00', exit_price: '.72', closed_at: '2026-11-06T20:55:00+00:00',
+    exit_reason: 'stop loss', actual_result: '', profit_loss: '-13.0000' };
+  const table = render(RecentTrades, { title: 'Trades', rows: [row], botId: 'btc15_dual_paper' });
+  assert.match(table, /Stopped out/);
+  assert.match(table, /\$0.72/);
+  assert.match(table, /-\$13.00/);
+  const details = render(TradeDetails, { row, onClose() {} });
+  assert.match(details, /Exit reason/);
+  assert.match(details, /stop loss/);
+  assert.match(details, /13¢ per contract below entry/);
+  assert.match(details, /<dt>Sold<\/dt>/);
+  assert.match(details, /<dt>Market result<\/dt><dd>Pending/);
+});

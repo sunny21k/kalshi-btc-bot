@@ -60,6 +60,9 @@ def default_bot_preferences(bot_id):
     if bot_id not in BOT_IDS:
         raise ValueError('Unknown bot')
     result = {'entryRules': default_entry_rules(bot_id), 'entryPriceRange': None}
+    if bot_id == 'btc15_dual_paper':
+        from paper_execution import DEFAULT_PAPER_STOP_LOSS_CENTS
+        result['paperStopLossCents'] = f'{DEFAULT_PAPER_STOP_LOSS_CENTS:.2f}'
     if bot_id != 'scalp_paper':
         from paper_execution import PAPER_TRADE_BUDGET
         from live_execution import DEFAULT_LIVE_TRADE_BUDGET, MAX_LIVE_TRADES_PER_DAY
@@ -84,6 +87,9 @@ def validate_bot_preferences(bot_id, value):
         result['tradeBudget'] = f"{parse_trade_budget(value['tradeBudget']):.2f}"
     if 'dailyLiveOrderLimit' in defaults:
         result['dailyLiveOrderLimit'] = parse_daily_live_trade_limit(value['dailyLiveOrderLimit'])
+    if 'paperStopLossCents' in defaults:
+        from paper_execution import parse_paper_stop_loss_cents
+        result['paperStopLossCents'] = f"{parse_paper_stop_loss_cents(value['paperStopLossCents']):.2f}"
     return result
 
 

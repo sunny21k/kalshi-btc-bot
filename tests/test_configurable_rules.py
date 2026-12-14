@@ -174,6 +174,9 @@ class SavedRuleSettingsTests(unittest.TestCase):
                 bot.main(live_enabled=live, live_bot_id=bot_id, paper_bot_id=bot_id, paper_sides=('NO',), decision_fn=decision)
                 self.assertTrue(mocks['place_live_trade' if live else 'record_paper_trade'].called)
                 self.assertEqual(preferences['entryRules'], mocks['BotTelemetry'].call_args.kwargs['settings']['entryRules'])
+                reports = [call.kwargs['rule_evaluation'] for call in mocks['BotTelemetry'].return_value.decide.call_args_list if call.kwargs.get('rule_evaluation')]
+                self.assertTrue(reports)
+                self.assertEqual(preferences['entryRules'], reports[-1]['rules'])
 
     def test_stale_settings_invalid_rules_and_disk_errors_cannot_launch_a_process(self):
         with patch('dashboard.subprocess.Popen') as launch:

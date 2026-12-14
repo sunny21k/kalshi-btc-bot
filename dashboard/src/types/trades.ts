@@ -16,6 +16,7 @@ export type TradeStats = {
   total: number;
   settled: number;
   unsettled: number;
+  earlyClosed?: number;
   wins: number;
   losses: number;
   winRate: number | null;

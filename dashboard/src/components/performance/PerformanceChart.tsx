@@ -15,7 +15,7 @@ function PnlTooltip({ active, point, mode }: { active?: boolean; point?: ChartPo
     <div className="pnl-tooltip">
       <div className="muted-heading">{formatDay(point.date, true)}</div>
       <div className={`mt-1 font-semibold tabular-nums ${profitTone(value)}`}>{formatProfit(value)}</div>
-      <div className="muted-text mt-1">{point.trades} settled {point.trades === 1 ? 'trade' : 'trades'} | Daily {formatProfit(point.daily)}</div>
+      <div className="muted-text mt-1">{point.trades} completed {point.trades === 1 ? 'trade' : 'trades'} | Daily {formatProfit(point.daily)}</div>
     </div>
   );
 }
@@ -39,7 +39,7 @@ export function PerformanceChart({ points, mode, onModeChange, bounds, stats, se
         <div className="min-w-0">
           <div className={`performance-net ${profitTone(stats.net)}`}>{formatProfit(stats.net)}</div>
           <div className="muted-text mt-1 text-[11px]">
-            {formatDay(bounds.start)} - {formatDay(bounds.end)} | {stats.trades} settled
+            {formatDay(bounds.start)} - {formatDay(bounds.end)} | {stats.trades} completed
             {stats.roi !== null && ` | ${stats.roi.toFixed(2)}% ROI`}
           </div>
         </div>
@@ -69,10 +69,10 @@ export function PerformanceChart({ points, mode, onModeChange, bounds, stats, se
               ) : <Line type="stepAfter" dataKey="cumulative" name="Cumulative P/L" stroke={stats.net >= 0 ? 'var(--chart-positive)' : 'var(--chart-negative)'} strokeWidth={2} dot={points.length === 1} activeDot={{ r: 4 }} isAnimationActive={false} />}
             </ComposedChart>
           </ResponsiveContainer>
-        ) : <div className="performance-empty">No settled trades in this period.</div>}
+        ) : <div className="performance-empty">No completed trades in this period.</div>}
       </div>
       <div className="performance-footnote muted-text">
-        <span>{stats.profitable} profitable / {stats.trades} settled</span>
+        <span>{stats.profitable} profitable / {stats.trades} completed</span>
         {pending > 0 && <span title="Open trades or results awaiting verified outcomes and fees across this bot's history">{pending} pending overall</span>}
         {omitted > 0 && <span title={`${excluded.invalidDate} invalid dates, ${excluded.invalidProfitLoss} invalid P/L records, ${excluded.duplicates} duplicates`}>{omitted} records excluded</span>}
       </div>
