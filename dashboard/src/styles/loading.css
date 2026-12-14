@@ -16,9 +16,20 @@
 .loading-table { padding: 24px 22px; border: 1px solid var(--border); border-radius: 7px; background: var(--panel-bg); }
 .loading-table-row { display: grid; grid-template-columns: 1fr 2fr 1fr 1fr; gap: 24px; padding: 17px 0; border-bottom: 1px solid var(--row-border); }
 .loading-table > .skeleton { margin-bottom: 14px; }
-.loading-room { display: grid; gap: 20px; }
-.loading-room h1 { font-size: 19px; font-weight: 500; }
-.loading-room header p { margin-top: 7px; font-size: 12px; }
-.loading-room > .loading-stat-row { grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 22px; margin: 0; border: 1px solid var(--border); border-radius: 8px; }
+.loading-room { display: grid; gap: 15px; }
+.loading-inline { display: flex; align-items: center; gap: 8px; }
+.loading-axis-placeholder { fill: var(--skeleton-base); }
+.loading-room .room-instrument .skeleton { margin-top: 8px; }
+.loading-room .room-title-row .skeleton { flex-shrink: 1; }
+.loading-room-bot { display: grid; gap: 13px; }
+.loading-market-plot { min-height: 280px; }
+.loading-orders-head, .loading-order-row { display: grid; grid-template-columns: 90px 130px 50px 85px 65px 85px 65px minmax(140px, 1fr); gap: 14px; min-width: 825px; padding: 13px 14px; border-bottom: 1px solid var(--row-border); }
+.loading-orders-head { color: var(--muted); font-size: 11px; }
+.replay-loading .replay-summary > div { display: grid; gap: 10px; width: 100%; }
+.replay-loading .replay-candle-chart { aspect-ratio: 650 / 270; }
+.replay-loading .replay-quote-chart { aspect-ratio: 650 / 110; }
+.replay-loading .loading-replay-controls .loading-inline:first-of-type { margin-left: auto; }
+.replay-loading .replay-decision { display: grid; gap: 10px; }
+.replay-loading .replay-timeline > .skeleton:first-child { flex: 1; }
 @media (max-width: 700px) { .loading-chart { padding: 17px; } .loading-chart-grid { grid-template-columns: minmax(0, 1fr); } .loading-calendar, .loading-sidebar { display: none; } .loading-stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } .loading-room > .loading-stat-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .skeleton::after { animation: none; display: none; } }

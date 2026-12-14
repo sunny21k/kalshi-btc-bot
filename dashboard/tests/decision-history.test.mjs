@@ -97,7 +97,7 @@ test('decision browsing uses GET and settlement checking cannot invoke bot or or
   const calls = [];
   context.mock.method(globalThis, 'fetch', async (path, options = {}) => {
     calls.push({ path, options });
-    return { ok: true, json: async () => ({ ready: true, rows: [], running: false }) };
+    return new Response(JSON.stringify({ ready: true, rows: [], running: false }), { headers: { 'Content-Type': 'application/json' } });
   });
   await api.fetchDecisions(new URLSearchParams({ botId: 'btc15_dual_paper', status: 'skipped' }));
   await api.fetchDecisionDetail('btc15_dual_paper', 'KXBTC15M-TEST');

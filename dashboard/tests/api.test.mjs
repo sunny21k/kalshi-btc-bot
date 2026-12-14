@@ -76,3 +76,19 @@ test('API errors use the supplied explanation or operation fallback', async (con
   fakeFetch(context, {}, 503);
   await assert.rejects(api.fetchResultSync(), /Could not check results update/);
 });
+
+test('HTML from an old server produces a restart instruction instead of a JSON parser error', async context => {
+  let calls = 0;
+  context.mock.method(globalThis, 'fetch', async () => { calls++; return new Response('<!doctype html><html>Dashboard</html>', { headers: { 'Content-Type': 'text/html' } }); });
+  await assert.rejects(api.fetchDayTrades('btc15_paper', '2026-12-24'), /Restart the dashboard server/);
+  assert.equal(calls, 1);
+});
+
+test('malformed responses stay actionable and valid server errors retain their explanations', async context => {
+  context.mock.method(globalThis, 'fetch', async () => new Response('<!DOCTYPE html>', { status: 404 }));
+  await assert.rejects(api.fetchTradeReplay('btc15_paper', 'trade-1'), /Restart the dashboard server/);
+  context.mock.method(globalThis, 'fetch', async () => new Response('upstream unavailable', { status: 502 }));
+  await assert.rejects(api.fetchLiveRoom(), /Could not load the live market room.*invalid response/);
+  context.mock.method(globalThis, 'fetch', async () => new Response('null'));
+  await assert.rejects(api.fetchDashboardStats(), /invalid response/);
+});

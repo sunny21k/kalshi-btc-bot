@@ -784,6 +784,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 json_response(self, {'error': f'Could not read the decision index: {exc}'}, status=500)
             return
 
+        if path == '/api' or path.startswith('/api/'):
+            json_response(self, {'error': 'API endpoint not found. Restart the dashboard server if you recently updated it.'}, status=404)
+            return
+
         requested = "index.html" if path == "/" else path.lstrip("/")
         file_path = (DASHBOARD_DIST / requested).resolve()
         if not str(file_path).startswith(str(DASHBOARD_DIST.resolve())):

@@ -9,8 +9,15 @@ type SyncResponse = { resultSync?: ResultSync; error?: string };
 
 async function requestJson<T>(path: string, fallbackError: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, options);
-  const result = await response.json() as T & { message?: string; error?: string };
-  if (!response.ok) throw new Error(result.message || result.error || fallbackError);
+  const body = await response.text();
+  if (response.headers.get('Content-Type')?.includes('text/html') || /^\s*<(?:!doctype|html)/i.test(body)) {
+    throw new Error('The dashboard server is running an older version. Restart the dashboard server from this project, refresh the page, then try again.');
+  }
+  let result: T & { message?: string; error?: string };
+  try { result = JSON.parse(body); }
+  catch { throw new Error(`${fallbackError}. The server returned an invalid response. Check that the Python dashboard server is running.`); }
+  if (!response.ok) throw new Error(result?.message || result?.error || fallbackError);
+  if (!result || typeof result !== 'object') throw new Error(`${fallbackError}. The server returned an invalid response.`);
   return result;
 }
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChartSkeleton } from '../loading/Skeleton';
+import { ReplaySkeleton } from '../loading/Skeleton';
 import { Pause, Play, RotateCcw, RefreshCw } from 'lucide-react';
 import { fetchTradeReplay } from '../../api/dashboard';
 import type { ReplayData, ReplayWindow } from '../../types/replay';
@@ -52,7 +52,7 @@ export function TradeReplay({ botId, tradeId }: { botId: string; tradeId: string
   const retry = <button type="button" className="surface-button replay-refresh" onClick={() => setRefresh(value => value + 1)}><RefreshCw size={13} /> Refresh data</button>;
   const windowControl = <label className="replay-window-control">Window <select aria-label="Replay window" value={window} onChange={event => setWindow(event.target.value as ReplayWindow)}><option value="market">Full 15-minute market</option><option value="entry">±2 minutes around entry</option></select></label>;
   if (error) return <section className="trade-replay">{windowControl}<p role="alert" className="money-negative">{error}</p>{retry}</section>;
-  if (!data) return <section className="trade-replay">{windowControl}<ChartSkeleton label={progress} /></section>;
+  if (!data) return <section className="trade-replay">{windowControl}<ReplaySkeleton label={progress} showWindowControl={false} /></section>;
   const cursorTime = data.entry.at * 1000 + cursor * 1000;
   const point = observationAt(data.points, cursorTime);
   const age = point ? Math.max(0, (cursorTime - point.time) / 1000) : null;

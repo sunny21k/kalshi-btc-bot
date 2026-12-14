@@ -140,6 +140,13 @@ class DailyLedgerTests(unittest.TestCase):
             dashboard.DashboardHandler.do_GET(handler)
             self.assertEqual(400, respond.call_args.kwargs['status'])
 
+    def test_unknown_api_route_is_json_404_instead_of_the_html_app_shell(self):
+        handler = SimpleNamespace(path='/api/trades/not-a-route')
+        with patch.object(dashboard, 'json_response') as respond:
+            dashboard.DashboardHandler.do_GET(handler)
+            self.assertEqual(404, respond.call_args.kwargs['status'])
+            self.assertIn('API endpoint not found', respond.call_args.args[1]['error'])
+
 
 if __name__ == '__main__':
     unittest.main()

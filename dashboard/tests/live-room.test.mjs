@@ -101,14 +101,14 @@ test('disconnected and empty rooms show their actual state without invented pric
   const html = render(LiveRoomView, { data: null, now: start, error: 'Server unavailable' });
   assert.match(html, /Market data delayed/);
   assert.match(html, /Server unavailable/);
-  assert.match(html, /Loading market chart/);
-  assert.match(html, /aria-busy="true"/);
+  assert.match(html, /Loading BTC chart/);
+  assert.match(html, /aria-busy="false"/);
   assert.doesNotMatch(html, /\$82,000/);
 });
 
 test('the room API is a cancellable GET with no request to start a bot', async context => {
   const calls = [];
-  context.mock.method(globalThis, 'fetch', async (path, options = {}) => { calls.push({ path, options }); return { ok: true, json: async () => fixture() }; });
+  context.mock.method(globalThis, 'fetch', async (path, options = {}) => { calls.push({ path, options }); return new Response(JSON.stringify(fixture()), { headers: { 'Content-Type': 'application/json' } }); });
   const controller = new AbortController();
   await fetchLiveRoom(controller.signal);
   assert.equal(calls[0].path, '/api/live-room');
