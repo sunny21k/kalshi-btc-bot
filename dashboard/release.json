@@ -1,12 +1,13 @@
 {
-  "version": "1.1.6",
-  "sourceHash": "361cda35b892c5e1cabae88d10c4c9fc41d4d1da58eb3e0db5d43f7f6ec8dd3c",
+  "version": "1.1.7",
+  "sourceHash": "957cde2d4fc9195b53ac30265adce6565aa185917706d64205c4888ba0b88675",
   "releases": [
     {
-      "version": "1.1.6",
+      "version": "1.1.7",
       "date": "2026-12-13",
       "title": "Dashboard update",
       "changes": [
+        "Added a skipped-trade explorer with grouped market decisions, settlement lookups, and clearer entry and order execution explanations.",
         "Expanded bot settings with entry checks and scalp exits, and redesigned Settings and Bot Details with prominent actions and sectioned dialogs.",
         "Added a visual entry-rule builder and reported pass/fail conditions, with rule priority, saved-change tracking, and historical-sample states."
       ]

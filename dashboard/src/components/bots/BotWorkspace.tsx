@@ -9,11 +9,10 @@ import { BotPerformance } from '../performance/BotPerformance';
 import { BucketTable } from '../stats/BucketTable';
 import { CountTable } from '../stats/CountTable';
 import { ScalpPanel } from '../stats/ScalpPanel';
-import { ShadowPanel } from '../stats/ShadowPanel';
 import { TradePanel } from '../stats/TradePanel';
 import { RecentTrades } from '../trades/RecentTrades';
 import { ScalpTrades } from '../trades/ScalpTrades';
-import { ShadowTrades } from '../trades/ShadowTrades';
+import { DecisionExplorer } from '../trades/DecisionExplorer';
 
 export function BotWorkspace({ active, data, onAction, onSettingsSaved }: { active: TabId; data: DashboardStats; onAction: BotAction; onSettingsSaved?: () => Promise<void> }) {
   const botById = Object.fromEntries((data.bots ?? []).map((bot) => [bot.id, bot]));
@@ -69,13 +68,5 @@ export function BotWorkspace({ active, data, onAction, onSettingsSaved }: { acti
     );
   }
 
-  return (
-    <div className="grid gap-3 2xl:grid-cols-[300px_1fr]">
-      <div className="grid content-start gap-3">
-        <ShadowPanel shadow={data.shadow} />
-        <CountTable title="Shadow Decisions" rows={data.shadow.decisions} />
-      </div>
-      <ShadowTrades rows={data.shadow.recent} />
-    </div>
-  );
+  return <DecisionExplorer />;
 }

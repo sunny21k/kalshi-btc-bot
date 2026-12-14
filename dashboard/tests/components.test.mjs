@@ -20,8 +20,8 @@ test('each bot workspace renders its controls, diagnostics, and distinct trade v
   const data = dashboardFixture();
   for (const active of ['btc15_paper', 'btc15_dual_paper', 'btc15_direction_paper', 'btc15_live', 'btc15_dual_live', 'scalp_paper', 'shadow']) {
     const html = render(BotWorkspace, { active, data, onAction: noAction });
-    assert.match(html, active === 'shadow' ? /Recent Blocked Signals/ : /Bot diagnostics/);
-    assert.match(html, /role="region"/);
+    assert.match(html, active === 'shadow' ? /Skipped trades/ : /Bot diagnostics/);
+    assert.match(html, active === 'shadow' ? /role="status"/ : /role="region"/);
     if (active.includes('live')) {
       assert.match(html, /Recent Live Orders/);
       assert.match(html, /\$1\.04/);

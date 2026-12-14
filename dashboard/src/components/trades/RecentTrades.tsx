@@ -5,6 +5,7 @@ import { TradeTable } from './TradeTable';
 import { TickerLabel } from './TickerLabel';
 import { EntryDirection } from './EntryDirection';
 import { TradeDetails } from './TradeDetails';
+import { tradeEntryExplanation, orderExplanation } from '../../lib/decisionReasons';
 
 export function RecentTrades({ title, rows, live, botId }: { title: string; rows: TradeRow[]; live?: boolean; botId?: string }) {
   const items = rows ?? [];
@@ -20,11 +21,13 @@ export function RecentTrades({ title, rows, live, botId }: { title: string; rows
           {live && <><th scope="col" className="table-number">Filled</th><th scope="col">Status</th><th scope="col" className="table-number">Fees</th></>}
           {paperStops && <><th scope="col">Status</th><th scope="col" className="table-number">Exit</th></>}
           <th scope="col" title="BTC price movement; click a trade for its source and observations">BTC at entry</th>
-          <th scope="col">Result</th><th scope="col" className="table-number">{live ? 'Net P/L' : 'P/L'}</th><th scope="col">Strategy</th>
+          <th scope="col">Result</th><th scope="col" className="table-number">{live ? 'Net P/L' : 'P/L'}</th><th scope="col">Reason</th><th scope="col">Strategy</th>
         </tr>
       </thead>
       <tbody>
-        {items.map((row, index) => (
+        {items.map((row, index) => {
+          const reason = live && !['FILLED', 'PARTIAL'].includes(row.fill_status) ? orderExplanation(row) : tradeEntryExplanation(row);
+          return (
           <tr className="trade-row-clickable" onClick={() => setSelected(row)} key={`${row.trade_id || row.ticker}-${index}`}>
             <td className="table-id muted-text" title={row.trade_id}><button type="button" className="trade-detail-trigger" onClick={() => setSelected(row)} aria-label={`View trade ${shortId(row.trade_id) || row.ticker} details`}>{shortId(row.trade_id) || 'View'}</button></td>
             <td className="table-time" title={row.timestamp}><time dateTime={row.timestamp}>{fmtDateTime(row.timestamp) || '--'}</time></td>
@@ -44,12 +47,13 @@ export function RecentTrades({ title, rows, live, botId }: { title: string; rows
             <td className={`table-number table-profit ${row.profit_loss ? moneyClass(row.profit_loss) : 'muted-text'}`} title={row.profit_loss}>
               {row.profit_loss ? tableMoney(row.profit_loss, true) : live ? row.fill_status === 'UNFILLED' ? 'No fill' : row.fill_status === 'REJECTED' ? '--' : 'Pending' : '--'}
             </td>
+            <td><span className="table-reason" title={reason.summary}>{reason.title}</span></td>
             <td><span className="table-strategy muted-heading" title={row.strategy_name}>{row.strategy_name || '--'}</span></td>
           </tr>
-        ))}
+        ); })}
         {!items.length && (
           <tr>
-            <td className="table-empty muted-text" colSpan={live ? 12 : paperStops ? 11 : 9}>No trades yet</td>
+            <td className="table-empty muted-text" colSpan={live ? 13 : paperStops ? 12 : 10}>No trades yet</td>
           </tr>
         )}
       </tbody>

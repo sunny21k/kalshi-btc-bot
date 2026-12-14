@@ -15,7 +15,7 @@ export function BotSidebar({ active, onChange, data }: { active: TabId; onChange
     scalp_paper: `${data.scalp.total} ${data.scalp.total === 1 ? 'entry' : 'entries'}`,
     btc15_live: tradeCount(data.live.total),
     btc15_dual_live: tradeCount(data.dualLive.total),
-    shadow: `${data.shadow.total} logged`,
+    shadow: 'Entries, blockers & outcomes',
   };
 
   return (
@@ -36,7 +36,7 @@ export function BotSidebar({ active, onChange, data }: { active: TabId; onChange
                     className={`tab-button ${active === id ? 'tab-button-active' : ''}`}
                   >
                     <span className="bot-nav-title">
-                      <span>{id === 'shadow' ? 'Blocked Signals' : BOT_NAMES[id]}</span>
+                      <span>{id === 'shadow' ? 'Skipped Trades' : BOT_NAMES[id]}</span>
                       {bot && (
                         <span aria-label={running ? 'Running' : 'Stopped'} className={`bot-nav-status ${running ? 'status-dot-running' : 'status-dot-stopped'}`} />
                       )}

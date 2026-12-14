@@ -99,12 +99,19 @@ class BotTelemetry:
             market, price, decision = self.data['market'], self.data['price'] or {}, self.data['decision'] or {}
             if not market.get('ticker') or not price.get('value'):
                 return
-            row = dict(schemaVersion=1, timestamp=at, bot_id=self.data['botId'],
+            row = dict(schemaVersion=2, timestamp=at, bot_id=self.data['botId'],
                 run_id=f"{self.data['pid']}:{self.data['startedAt']}", ticker=market['ticker'],
                 btc_price=price['value'], btc_observed_at=price.get('at'), target_price=market.get('targetPrice'), market_close_at=market.get('closeAt'),
+                price_difference=market.get('priceDifference'),
                 seconds_remaining=market.get('secondsRemaining'), yes_bid=yes_bid, yes_ask=market.get('yesAsk'),
                 no_bid=no_bid, no_ask=market.get('noAsk'), spread=market.get('spread'),
-                decision=decision.get('action', ''), reason=decision.get('reason', ''), strategy_name=decision.get('strategy', ''))
+                decision=decision.get('action', ''), reason=decision.get('reason', ''), side=decision.get('side', ''),
+                strategy_name=decision.get('strategy', ''), rule_evaluation=self.data.get('ruleEvaluation'))
+            if decision.get('action') == 'ERROR':
+                # Keep the error decision without turning an older feed value
+                # into a fresh replay price or quote.
+                for field in ('btc_price', 'seconds_remaining', 'price_difference', 'yes_bid', 'yes_ask', 'no_bid', 'no_ask', 'spread'):
+                    row[field] = None
             path = REPLAY_DIR / self.data['botId'] / f'{at[:10]}.jsonl'
             path.parent.mkdir(parents=True, exist_ok=True)
             with path.open('a') as file:
@@ -123,6 +130,7 @@ class BotTelemetry:
         self.data["decision"] = {"action": "ERROR", "reason": detail["message"], "at": timestamp()}
         self.data.update(heartbeatAt=timestamp(), stage=f"Retrying after {source} error")
         self.save()
+        self.replay()
 
     def stop(self):
         self.data.update(stoppedAt=timestamp(), heartbeatAt=timestamp(), stage="Stopped")

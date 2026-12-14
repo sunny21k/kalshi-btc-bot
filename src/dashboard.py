@@ -3,6 +3,7 @@ import json
 import mimetypes
 import os
 import signal
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -14,6 +15,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 from trade_replay import ReplayService
+from decision_history import DecisionService
 
 from live_execution import (
     DUAL_LIVE_BOT_ID,
@@ -59,6 +61,7 @@ BOT_ENTRY_PRICE_RANGES = {}
 BOT_ENTRY_RULES = {}
 UNSET_ENTRY_RANGE = object()
 REPLAY_SERVICES = {}
+DECISION_SERVICES = {}
 STARTUP_CHECK_SECONDS = 0.35
 RESULT_SYNC_LOCK = threading.Lock()
 RESULT_SYNC_CANCEL = threading.Event()
@@ -722,6 +725,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
             payload, status = replay_response(parse_qs(urlparse(self.path).query))
             json_response(self, payload, status=status)
             return
+        if path == '/api/decisions':
+            try:
+                service = DECISION_SERVICES.setdefault(str(ROOT), DecisionService(ROOT))
+                json_response(self, service.response(parse_qs(urlparse(self.path).query)))
+            except ValueError as exc:
+                json_response(self, {'error': str(exc)}, status=400)
+            except LookupError as exc:
+                json_response(self, {'error': str(exc)}, status=404)
+            except (OSError, sqlite3.Error) as exc:
+                json_response(self, {'error': f'Could not read the decision index: {exc}'}, status=500)
+            return
 
         requested = "index.html" if path == "/" else path.lstrip("/")
         file_path = (DASHBOARD_DIST / requested).resolve()
@@ -769,6 +783,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if path == "/api/results/refresh":
             payload, status = start_result_sync()
             json_response(self, payload, status=status)
+            return
+        if path == '/api/decisions/settlement':
+            try:
+                service = DECISION_SERVICES.setdefault(str(ROOT), DecisionService(ROOT))
+                result = service.check_settlement(body.get('botId'), body.get('ticker'))
+                json_response(self, result, status=202 if result['running'] else 200)
+            except ValueError as exc:
+                json_response(self, {'error': str(exc)}, status=400)
+            except LookupError as exc:
+                json_response(self, {'error': str(exc)}, status=404)
+            except (OSError, sqlite3.Error) as exc:
+                json_response(self, {'error': f'Could not check this recorded market: {exc}'}, status=500)
             return
         if path == "/api/results/cancel":
             payload, status = stop_result_sync()

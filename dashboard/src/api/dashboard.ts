@@ -1,6 +1,7 @@
 import type { BotCommand, EntryPriceRange, BotPreferences } from '../types/bots';
 import type { DashboardStats, ResultSync } from '../types/dashboard';
 import type { ReplayResponse, ReplayWindow } from '../types/replay';
+import type { DecisionResponse, DecisionDetail } from '../types/decisions';
 
 type SyncResponse = { resultSync?: ResultSync; error?: string };
 
@@ -21,6 +22,18 @@ function postJson<T>(path: string, body: object, fallbackError: string): Promise
 
 export function fetchDashboardStats() {
   return requestJson<DashboardStats>('/api/stats', 'Could not load dashboard');
+}
+
+export function fetchDecisions(query: URLSearchParams, signal?: AbortSignal) {
+  return requestJson<DecisionResponse>(`/api/decisions?${query}`, 'Could not load decision history', { signal });
+}
+
+export function fetchDecisionDetail(botId: string, ticker: string, signal?: AbortSignal) {
+  return requestJson<DecisionDetail>(`/api/decisions?${new URLSearchParams({ botId, ticker })}`, 'Could not load market decisions', { signal });
+}
+
+export function checkDecisionSettlement(botId: string, ticker: string) {
+  return postJson<{ running: boolean; result?: string | null; error?: string | null }>('/api/decisions/settlement', { botId, ticker }, 'Could not check market settlement');
 }
 
 export function fetchTradeReplay(botId: string, tradeId: string, refresh = false, signal?: AbortSignal, window: ReplayWindow = 'entry') {

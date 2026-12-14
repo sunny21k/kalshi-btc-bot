@@ -532,6 +532,8 @@ def main(
                             entry_context=make_entry_context(
                                 recent_btc_prices, side=side, bot_id=bot_id,
                                 observed_at=price_observed_at,
+                                reason=trade_signal['reason'], rule_evaluation=rule_evaluation,
+                                market_context=telemetry.data['market'],
                             ),
                         )
 
@@ -553,6 +555,8 @@ def main(
                             entry_context=make_entry_context(
                                 recent_btc_prices, side=side, bot_id=bot_id,
                                 observed_at=price_observed_at,
+                                reason=trade_signal['reason'], rule_evaluation=rule_evaluation,
+                                market_context=telemetry.data['market'],
                             ),
                         )
 
@@ -562,6 +566,7 @@ def main(
                         if trade_recorded else "Already entered or attempted this market; one entry per market",
                         side=side, strategy=trade_signal.get("strategy_name", ""),
                     )
+                    telemetry.replay(yes_bid=yes_bid, no_bid=no_bid)
                     if trade_recorded:
 
                         print()

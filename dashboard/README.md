@@ -66,6 +66,21 @@ Missing samples remain gaps, and legacy shared logs stay labeled reconstructed.
 Timeline bounds, candle widths, seeking, and market clock ticks follow the
 selected period; playback is not fixed to a four-minute span.
 
+The Activity sidebar opens `components/trades/DecisionExplorer.tsx`. Its
+`/api/decisions` GET requests query the background incremental index implemented
+in `src/decision_history.py`. Repeated observations are grouped by bot, market,
+action, side, strategy, and reason. Filters and pagination operate on market
+records rather than individual polling rows. Shared legacy logs remain a separate
+unknown-bot source. The optional `/api/decisions/settlement` action checks only
+one recorded market’s final result and does not reconcile or submit orders.
+
+`lib/decisionReasons.ts` formats recorded rule comparisons and distinguishes
+entry signals from actual execution. `DecisionReason.tsx` renders those facts
+in trade and market detail cards. New entry sidecars preserve their exact
+evaluation; missing historical checks stay unavailable. Use the isolated
+`/tests/visual/decision-explorer.html` preview to check light/dark styling and
+filters with mocked requests, without reaching the bot server.
+
 `components/bots/BotSettings.tsx` edits saved preferences in a separate popup.
 Its Trading, Entry rules, and Entry checks/Exits tabs keep their drafts when
 switching sections. Settings and Bot Details are labeled actions beside Start/Stop.

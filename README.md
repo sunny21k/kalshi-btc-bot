@@ -52,6 +52,31 @@ use the selected bot's saved preferences rather than inherited price overrides.
 page outside a card to scroll the background, or over the card to scroll its
 contents. Close with Escape, the close button, or a click outside the card.
 
+## Skipped trades and entry explanations
+
+Open **Activity → Skipped Trades** to browse recorded decisions grouped by bot
+and market. Filter by bot, entry status, settlement result, or search the ticker
+and recorded blocker messages. Click a row for the reasons encountered, their
+observation counts and time ranges, and the latest saved comparisons for each
+reason. A market that later traded is separate from markets with no entry recorded.
+Live rejections, zero fills, partial fills, and unverified submissions stay distinct.
+
+Trade details now separate **why the bot requested an entry** from **order
+execution**. New 15-minute entries save their decision reason, evaluated rule
+checks, and market context beside the ledger. Restart updated bots to capture
+this extra evidence. Older entries without it remain labeled unavailable;
+current settings are not substituted for historical settings.
+
+The explorer prepares an incremental index under `data/decision_explorer/` in
+the background. It reads the per-bot replay logs, older shared shadow log, and
+current ledgers without changing them. Shared logs retain unknown bot attribution.
+“No entry recorded” describes the available observations, not proof of complete
+market coverage. An entry signal without a corresponding current ledger is
+labeled separately, including after historical resets. Settlement comes from
+recorded local results; **Check market result** retrieves one missing final
+result from Kalshi in the background and caches it locally. Missing or conflicting
+results stay unknown. No hypothetical profit is added to trading performance.
+
 ## Trade replay
 
 Click a trade row and choose **Replay**. The default **Full 15-minute market**

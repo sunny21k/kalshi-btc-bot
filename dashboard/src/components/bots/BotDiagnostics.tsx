@@ -1,5 +1,6 @@
 import { Activity } from 'lucide-react';
 import type { BotRuntime } from '../../types/bots';
+import { explainDecision } from '../../lib/decisionReasons';
 
 const dateTime = (value?: string) => value ? new Date(value).toLocaleString() : 'No update yet';
 const age = (seconds?: number | null) => seconds === null || seconds === undefined ? 'No update yet'
@@ -30,6 +31,9 @@ export function BotDiagnostics({ runtime }: { runtime?: BotRuntime }) {
   const capReached = runtime.dailyLimit !== null && runtime.dailyLimit !== undefined && runtime.dailyLimit > 0
     && runtime.dailyAttempts !== null && runtime.dailyAttempts !== undefined && runtime.dailyAttempts >= runtime.dailyLimit;
   const blocked = runtime.blockers.length > 0;
+  const explanation = explainDecision({ decision: decision?.action, reason: decision?.reason, side: decision?.side,
+    strategy_name: decision?.strategy, rule_evaluation: runtime.ruleEvaluation });
+  const reasonText = (reason: string) => reason === decision?.reason ? `${explanation.title}: ${explanation.summary}` : reason;
   const outcome = decision?.action === 'HOLD' || decision?.action === 'OPEN' ? 'Managing open position'
     : decision?.action === 'SUBMITTED' ? 'Order attempted'
     : decision?.action === 'RECORDED' ? 'Paper entry recorded'
@@ -42,8 +46,8 @@ export function BotDiagnostics({ runtime }: { runtime?: BotRuntime }) {
           <h3>Why no trade?</h3>
           {decision?.at && <span className="muted-text" title={dateTime(decision.at)}>Last decision {new Date(decision.at).toLocaleTimeString()}</span>}
         </div>
-        {blocked ? <ul className="diagnostic-reasons">{runtime.blockers.map((reason) => <li key={reason}>{reason}</li>)}</ul>
-          : <div className="diagnostic-outcome"><strong>{outcome}</strong><p className="muted-heading">{decision?.reason || 'Waiting for the first market evaluation.'}</p></div>}
+        {blocked ? <ul className="diagnostic-reasons">{runtime.blockers.map((reason) => <li key={reason}>{reasonText(reason)}</li>)}</ul>
+          : <div className="diagnostic-outcome"><strong>{outcome}</strong><p className="muted-heading">{decision ? explanation.summary : 'Waiting for the first market evaluation.'}</p></div>}
         {market?.ticker && <>
           <div className="diagnostic-market muted-text" title={market.ticker}>
             {historical ? 'Last observed' : 'Market'} <span>{market.ticker}</span>
