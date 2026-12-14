@@ -70,7 +70,12 @@ def main():
     entry_rules = entry_rules_from_env('scalp_paper')
     initialize_scalp_file()
     telemetry = BotTelemetry("scalp_paper", poll_seconds=POLL_SECONDS, settings={
-        'entryPriceRange': serialize_entry_price_range(entry_price_range), 'entryRules': entry_rules, 'scalp': {
+        'entryPriceRange': serialize_entry_price_range(entry_price_range), 'entryRules': entry_rules,
+        'pollSeconds': float(POLL_SECONDS), 'scalpSettings': {
+            'contracts': CONTRACTS, 'allowedSides': list(ALLOWED_SIDES), 'cooldownSeconds': f'{COOLDOWN_SECONDS:.2f}',
+            'minSecondsRemaining': f'{MIN_SECONDS_REMAINING:.2f}', 'stopLossDollars': f'{STOP_LOSS:.2f}',
+            'trailingActivationDollars': f'{TRAILING_ACTIVATION:.2f}', 'trailingGivebackDollars': f'{TRAILING_GIVEBACK:.2f}',
+        }, 'scalp': {
         'POLL_SECONDS': POLL_SECONDS, 'CONTRACTS': CONTRACTS, 'ALLOWED_SIDES': ALLOWED_SIDES,
         'COOLDOWN_SECONDS': COOLDOWN_SECONDS, 'MIN_SECONDS_REMAINING': MIN_SECONDS_REMAINING,
         'TRAILING_ACTIVATION': TRAILING_ACTIVATION, 'TRAILING_GIVEBACK': TRAILING_GIVEBACK,

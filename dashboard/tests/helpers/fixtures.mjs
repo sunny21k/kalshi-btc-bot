@@ -17,6 +17,11 @@ export function botPreferences(id) {
       rule('strong_5m_50', 'Strong entry', '5', '50', id === 'btc15_dual_live' ? '.8' : '.75', '.92'),
       rule('late_4m_10', 'Late entry', '4', '10', '.75', '.85'),
     ], entryPriceRange: null,
+    pollSeconds: id === 'scalp_paper' ? 1 : 5,
+    ...(id === 'scalp_paper' ? { scalpSettings: { contracts: 1, allowedSides: ['YES', 'NO'], cooldownSeconds: '30.00',
+      minSecondsRemaining: '90.00', stopLossDollars: '0.03', trailingActivationDollars: '0.03', trailingGivebackDollars: '0.01' } }
+      : { entryChecks: { maxSpreadCents: '3.00', minSecondsRemaining: '30.00', confirmationPolls: 3,
+        maxAskChaseCents: '5.00', maxReversalDollars: '10.00', requireMomentum: true } }),
     ...(id !== 'scalp_paper' ? { tradeBudget: '100.00' } : {}),
     ...(id.includes('live') ? { dailyLiveOrderLimit: 30 } : {}),
     ...(id === 'btc15_dual_paper' ? { paperStopLossCents: '13.00' } : {}),

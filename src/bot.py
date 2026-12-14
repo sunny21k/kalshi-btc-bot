@@ -1,5 +1,6 @@
 import os
 import time
+from bot_parameters import POLL_ENV, whole_number
 from collections import deque
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -14,6 +15,7 @@ from kalshi_api import get_markets_for_series, get_orderbook
 from strategy import (
     calculate_btc_change,
     make_late_momentum_decision,
+    active_entry_checks,
 )
 from data_logger import log_market_data
 from live_execution import (
@@ -41,7 +43,7 @@ from trade_sizing import (
 
 
 SERIES = "KXBTC15M"
-POLL_SECONDS = 5
+POLL_SECONDS = whole_number(os.getenv(POLL_ENV, '5'), 'Poll interval', 1, 60)
 LIVE_TRADING_ENABLED = os.getenv("KALSHI_LIVE_TRADING", "").lower() == "true"
 
 
@@ -194,6 +196,7 @@ def main(
         bot_id,
         poll_seconds=POLL_SECONDS,
         settings={"dailyLimit": MAX_LIVE_TRADES_PER_DAY if live_enabled else None, "tradeBudget": str(trade_budget),
+                  "pollSeconds": POLL_SECONDS, "entryChecks": active_entry_checks(),
                   "entryPriceRange": serialize_entry_price_range(entry_price_range), "entryRules": entry_rules,
                   **({'paperStopLossCents': str(paper_stop_loss_cents)} if paper_stop_loss_cents is not None else {})},
     )

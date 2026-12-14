@@ -8,6 +8,7 @@ from pathlib import Path
 
 from entry_prices import serialize_entry_price_range
 from entry_rules import BOT_IDS, default_entry_rules, validate_entry_rules
+from bot_parameters import ENTRY_CHECK_DEFAULTS, SCALP_DEFAULTS, validate_entry_checks, validate_scalp_settings, whole_number, scalp_preferences_from_runtime
 
 
 def read_bot_settings(root):
@@ -59,7 +60,11 @@ def save_bot_config(root, bot_id, updates):
 def default_bot_preferences(bot_id):
     if bot_id not in BOT_IDS:
         raise ValueError('Unknown bot')
-    result = {'entryRules': default_entry_rules(bot_id), 'entryPriceRange': None}
+    result = {'entryRules': default_entry_rules(bot_id), 'entryPriceRange': None, 'pollSeconds': 1 if bot_id == 'scalp_paper' else 5}
+    if bot_id == 'scalp_paper':
+        result['scalpSettings'] = {**SCALP_DEFAULTS, 'allowedSides': list(SCALP_DEFAULTS['allowedSides'])}
+    else:
+        result['entryChecks'] = dict(ENTRY_CHECK_DEFAULTS)
     if bot_id == 'btc15_dual_paper':
         from paper_execution import DEFAULT_PAPER_STOP_LOSS_CENTS
         result['paperStopLossCents'] = f'{DEFAULT_PAPER_STOP_LOSS_CENTS:.2f}'
@@ -83,6 +88,11 @@ def validate_bot_preferences(bot_id, value):
     if rules is None:
         raise ValueError('Entry rules must be a list; use Restore defaults to reset them')
     result = {'entryRules': rules, 'entryPriceRange': serialize_entry_price_range(value['entryPriceRange'])}
+    result['pollSeconds'] = whole_number(value['pollSeconds'], 'Poll interval', 1, 60)
+    if 'entryChecks' in defaults:
+        result['entryChecks'] = validate_entry_checks(value['entryChecks'])
+    if 'scalpSettings' in defaults:
+        result['scalpSettings'] = validate_scalp_settings(value['scalpSettings'])
     if 'tradeBudget' in defaults:
         result['tradeBudget'] = f"{parse_trade_budget(value['tradeBudget']):.2f}"
     if 'dailyLiveOrderLimit' in defaults:
@@ -98,6 +108,13 @@ def configured_bot_preferences(root, bot_id):
     if not isinstance(config, dict):
         raise ValueError(f'Invalid saved settings for {bot_id}')
     defaults = default_bot_preferences(bot_id)
+    if bot_id == 'scalp_paper' and ('scalpSettings' not in config or 'pollSeconds' not in config):
+        from bot_rules import scalp_settings
+        existing = scalp_settings()
+        if 'scalpSettings' not in config:
+            defaults['scalpSettings'] = scalp_preferences_from_runtime(existing)
+        if 'pollSeconds' not in config:
+            defaults['pollSeconds'] = whole_number(existing['POLL_SECONDS'], 'Poll interval', 1, 60)
     values = {key: config.get(key, value) for key, value in defaults.items()}
     values['entryRules'] = validate_entry_rules(values['entryRules'], bot_id)
     if values['entryRules'] is None:

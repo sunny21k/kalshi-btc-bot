@@ -33,7 +33,7 @@ export type BotRuntime = {
   };
   decision?: { action: string; reason: string; side?: string; strategy?: string; at: string } | null;
   ruleEvaluation?: RuleEvaluation | null;
-  settings?: { entryRules?: EntryRule[] | null };
+  settings?: { entryRules?: EntryRule[] | null; entryChecks?: EntryChecks; pollSeconds?: number; scalpSettings?: ScalpSettings };
   blockers: string[];
   dailyAttempts?: number | null;
   dailyLimit?: number | null;
@@ -72,9 +72,18 @@ export type EntryRule = {
   id: string; name: string; enabled: boolean; maxMinutesLeft: string; minBtcDistance: string;
   side: 'BOTH' | 'YES' | 'NO'; priceRange: EntryPriceRange; requireDirection: boolean;
 };
+export type EntryChecks = {
+  maxSpreadCents: string; minSecondsRemaining: string; confirmationPolls: number;
+  maxAskChaseCents: string; maxReversalDollars: string; requireMomentum: boolean;
+};
+export type ScalpSettings = {
+  contracts: number; allowedSides: Array<'YES' | 'NO'>; cooldownSeconds: string;
+  minSecondsRemaining: string; stopLossDollars: string; trailingActivationDollars: string; trailingGivebackDollars: string;
+};
 export type BotPreferences = {
   entryRules: EntryRule[]; entryPriceRange: EntryPriceRange | null;
   tradeBudget?: string; dailyLiveOrderLimit?: number; paperStopLossCents?: string;
+  pollSeconds?: number; entryChecks?: EntryChecks; scalpSettings?: ScalpSettings;
 };
 export type BotAction = (botId: string, action: BotCommand, tradeBudget?: string, dailyLiveOrderLimit?: string, entryPriceRange?: EntryPriceRange | null) => void;
 

@@ -107,7 +107,7 @@ def strategy_name(rule):
 def evaluate_entry_rules(*, entry_rules, btc_price, target_price, seconds_remaining, yes_ask, no_ask,
                          spread=None, recent_prices=None, previous_entry_price=None, confirmation_count=0,
                          rule_confirmation_counts=None, entry_price_range=None, rule_evaluation=None):
-    from strategy import MIN_SECONDS_TO_CLOSE, MAX_ENTRY_SPREAD, MIN_CONFIRMATION_POLLS, MAX_ASK_CHASE_MOVE, momentum_confirms, has_wild_reversal
+    from strategy import MIN_SECONDS_TO_CLOSE, MAX_ENTRY_SPREAD, MIN_CONFIRMATION_POLLS, MAX_ASK_CHASE_MOVE, REQUIRE_MOMENTUM, momentum_confirms, has_wild_reversal
     from direction_strategy import consecutive_direction_matches
     result = dict(decision='WAIT', side='', prediction='NEUTRAL', entry_price=None, price_difference=None)
     rules = validate_entry_rules(entry_rules)
@@ -136,9 +136,9 @@ def evaluate_entry_rules(*, entry_rules, btc_price, target_price, seconds_remain
     if not observed('countdown', 'Countdown', seconds_remaining is not None, str(seconds_remaining) if seconds_remaining is not None else 'Unavailable', 'Available'):
         return wait('time remaining unavailable')
     if not observed('cutoff', 'Entry cutoff', Decimal(str(seconds_remaining)) > MIN_SECONDS_TO_CLOSE, f'{Decimal(str(seconds_remaining)):.0f}s', f'More than {MIN_SECONDS_TO_CLOSE}s'):
-        return wait('inside final 30 seconds')
+        return wait(f'inside final {MIN_SECONDS_TO_CLOSE.normalize():f} seconds')
     if not observed('spread', 'Spread', spread is None or Decimal(str(spread)) <= MAX_ENTRY_SPREAD, f'{Decimal(str(spread)) * 100:.2f}c' if spread is not None else 'Not reported', f'At most {MAX_ENTRY_SPREAD * 100:g}c', unknown=spread is None):
-        return wait('spread wider than 3 cents')
+        return wait(f'spread wider than {(MAX_ENTRY_SPREAD * 100).normalize():f} cents')
     difference = Decimal(str(btc_price)) - Decimal(str(target_price))
     result['price_difference'] = difference
     if not difference:
@@ -169,7 +169,7 @@ def evaluate_entry_rules(*, entry_rules, btc_price, target_price, seconds_remain
     if not observed('confirmations', 'Distance confirmation', count >= MIN_CONFIRMATION_POLLS, f'{count} polls', f'At least {MIN_CONFIRMATION_POLLS} consecutive polls', checks=checks):
         return wait(f"{rule['name']}: distance not confirmed for {MIN_CONFIRMATION_POLLS} polls")
     momentum = momentum_confirms(result['prediction'], recent_prices)
-    if not observed('momentum', 'BTC momentum', momentum, 'Confirmed' if momentum else 'Not confirmed', result['prediction'], checks=checks):
+    if not observed('momentum', 'BTC momentum', momentum, 'Off' if not REQUIRE_MOMENTUM else 'Confirmed' if momentum else 'Not confirmed', result['prediction'], checks=checks, skipped=not REQUIRE_MOMENTUM):
         return wait(f"recent BTC momentum does not confirm {result['prediction']}")
     reversal = has_wild_reversal(result['prediction'], recent_prices)
     if not observed('reversal', 'Reversal filter', not reversal, 'Too large' if reversal else 'Within limit', 'No excessive reversal', checks=checks):

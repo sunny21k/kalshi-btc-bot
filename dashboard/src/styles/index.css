@@ -259,13 +259,16 @@ summary:focus-visible {
 
 .bot-control-commands {
   display: flex;
-  align-items: center;
-  gap: 16px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  max-width: 100%;
 }
 
 .bot-control-metadata {
-  display: grid;
-  gap: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
   text-align: right;
 }
 
@@ -474,13 +477,71 @@ summary:focus-visible {
 }
 
 .bot-control-action {
-  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  flex-shrink: 1;
 }
 
 .bot-control-action button {
-  min-height: 34px;
+  min-height: 36px;
   padding-top: 6px;
   padding-bottom: 6px;
+  white-space: nowrap;
+}
+.bot-control-action .bot-details { margin: 0; padding: 0; border: 0; }
+.bot-control-action .bot-details-trigger, .bot-settings-action { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 7px 11px; border: 1px solid var(--border); border-radius: 4px; font-size: 12px; font-weight: 500; background: var(--control-bg); color: var(--text); }
+.bot-control-action .bot-details-trigger:hover { background: var(--hover-bg); border-color: var(--muted); color: var(--text); }
+.bot-settings-action { color: var(--primary); border-color: var(--primary-border); background: var(--primary-bg); font-weight: 600; }
+.bot-settings-action:hover { background: var(--primary-hover); }
+.popup-heading { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.popup-heading > div { min-width: 0; }
+.popup-heading-icon { display: grid; place-items: center; flex: 0 0 42px; height: 42px; border-left: 2px solid var(--primary); color: var(--primary); }
+.trade-detail-dialog.bot-settings-dialog, .trade-detail-dialog.bot-rules-dialog { width: min(880px, calc(100vw - 28px)); }
+.trade-detail-dialog.bot-settings-dialog { height: min(720px, 88dvh); display: flex; flex-direction: column; overflow: hidden; }
+.bot-settings-dialog .trade-detail-header { flex-shrink: 0; }
+.bot-settings-dialog .trade-detail-body { min-height: 0; flex: 1; overflow: auto; }
+.bot-settings-dialog .bot-settings-form { display: flex; flex-direction: column; min-height: 100%; }
+.bot-settings-dialog .bot-settings-form > fieldset { flex: 1; min-width: 0; }
+.bot-settings-dialog .settings-actions { flex-shrink: 0; }
+.settings-state { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin-bottom: 16px; color: var(--muted); font-size: 11px; }
+.settings-dirty { color: var(--warning); }
+.settings-tabs { display: flex; align-items: stretch; gap: 20px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+.settings-tabs button { display: inline-flex; justify-content: center; align-items: center; gap: 7px; min-height: 43px; padding: 8px 0; border-radius: 0; border-bottom: 2px solid transparent; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.settings-tabs button[aria-selected="true"] { border-bottom-color: var(--primary); color: var(--text); font-weight: 600; }
+.settings-tabs button:disabled { opacity: .5; }
+.settings-tab-panel { padding: 19px 0 7px; min-width: 0; }
+.settings-tab-panel[hidden] { display: none; }
+.settings-tab-panel > .settings-rules-heading { margin-top: 0; }
+.settings-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; }
+.settings-field-grid + .settings-field-grid { margin-top: 20px; }
+.settings-field-grid .rule-field { font-size: 12px; }
+.settings-field-grid .rule-field input { height: 38px; font-size: 13px; }
+.settings-side-options { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 20px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--row-border); }
+.settings-side-options legend { margin-bottom: 10px; color: var(--muted-strong); font-size: 12px; }
+.settings-side-options label, .settings-check-option { display: inline-flex; align-items: center; gap: 9px; color: var(--text); font-size: 12px; }
+.settings-check-option { margin-top: 22px; }
+.settings-subsection { border-top: 1px solid var(--row-border); margin-top: 24px; padding-top: 20px; }
+.settings-subsection h3 { font-size: 13px; font-weight: 600; margin-bottom: 13px; }
+.settings-subsection > .rule-field { max-width: 360px; }
+.settings-actions > button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; }
+.bot-rules-dialog .bot-details-origin { padding-bottom: 16px; border-bottom: 1px solid var(--border); font-size: 12px; }
+.bot-rules-dialog .bot-rule-section { margin-top: 23px; }
+.bot-rules-dialog .bot-rule-section h3 { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; font-size: 14px; }
+.bot-rules-dialog .bot-rule-section h3 svg { color: var(--primary); }
+.bot-rules-dialog .bot-rule-section dl > div { display: grid; grid-template-columns: minmax(130px, 170px) minmax(0, 1fr); gap: 18px; padding: 13px 0; border-bottom: 1px solid var(--row-border); }
+.bot-rules-dialog .bot-rule-section dt { font-size: 12px; font-weight: 600; }
+.bot-rules-dialog .bot-rule-section dd { font-size: 12px; overflow-wrap: anywhere; }
+@media (max-width: 540px) {
+  .settings-tabs { gap: 16px; }
+  .settings-tabs button { font-size: 11px; gap: 6px; }
+  .settings-field-grid { grid-template-columns: minmax(0, 1fr); gap: 17px; }
+  .settings-state { font-size: 10px; }
+  .bot-rules-dialog .bot-rule-section dl > div { grid-template-columns: minmax(0, 1fr); gap: 5px; }
+  .bot-control-commands { align-items: flex-start; }
+  .popup-heading-icon { flex-basis: 30px; height: 36px; }
 }
 
 .bot-control-log {

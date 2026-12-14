@@ -1,6 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { RuleMonitor } from '../../src/components/bots/RuleMonitor';
+import { BotControl } from '../../src/components/bots/BotControl';
 import { botPreferences, dashboardFixture } from '../helpers/fixtures.mjs';
 import '../../src/styles/index.css';
 
@@ -9,7 +10,7 @@ const rules = preferences.entryRules;
 const check = (key, label, state, actual, expected) => ({ key, label, state, actual, expected });
 const fixture = dashboardFixture().bots.find(bot => bot.id === 'btc15_dual_paper');
 fixture.settings = preferences;
-fixture.runtime = { processAlive: true, state: 'healthy', settings: { entryRules: structuredClone(rules) }, staleAfterSeconds: 3600,
+fixture.runtime = { processAlive: true, state: 'healthy', settings: { entryRules: structuredClone(rules), entryChecks: structuredClone(preferences.entryChecks), pollSeconds: 5 }, staleAfterSeconds: 3600,
   market: { ticker: 'PREVIEW-BTC-MARKET' }, decision: { action: 'WAIT', reason: 'NO ask outside allowed price band' },
   ruleEvaluation: { at: new Date().toISOString(), ticker: 'PREVIEW-BTC-MARKET', rules: structuredClone(rules),
     selectedRuleId: rules[0].id, decision: 'WAIT', reason: 'Strong entry: NO ask outside allowed price band',
@@ -25,6 +26,12 @@ fixture.runtime = { processAlive: true, state: 'healthy', settings: { entryRules
     ] })),
   },
 };
+fixture.rules = { schemaVersion: 1, botId: fixture.id, mode: 'paper', fingerprint: 'preview', source: 'current', sections: [
+  { title: 'Entry rules', items: [{ label: 'Bought side', detail: 'YES above the BTC target; NO below it.' }, ...rules.map(rule => ({ label: rule.name, detail: `Within ${rule.maxMinutesLeft} minutes, at least $${rule.minBtcDistance} from target.` }))] },
+  { title: 'Entry checks', items: [{ label: 'Spread', detail: 'At most 3 cents.' }, { label: 'Threshold confirmations', detail: '3 consecutive polls at the selected rule distance.' }, { label: 'BTC momentum', detail: 'Recent BTC movement must match the purchased side.' }] },
+  { title: 'Sizing and execution', items: [{ label: 'Entry budget', detail: '$100 before fees, rounded down to whole contracts.' }, { label: 'Poll interval', detail: '5 seconds between loops, plus data-fetch time.' }] },
+  { title: 'Exits', items: [{ label: 'Paper stop loss', detail: 'Sell at the observed bid after a 13 cent drop per contract.' }, { label: 'After a sale', detail: 'Wait for the next 15-minute market.' }] },
+] };
 
 function Preview() {
   const [bot, setBot] = React.useState(fixture);
@@ -45,7 +52,8 @@ function Preview() {
       <h1 style={{ fontSize: 18, fontWeight: 600 }}>Rule builder preview</h1>
       <label>Theme <select aria-label="Preview theme" defaultValue="dark" onChange={event => { document.documentElement.dataset.theme = event.target.value; }}><option value="dark">Dark</option><option value="light">Light</option></select></label>
     </header>
-    <RuleMonitor bot={bot} />
+    <BotControl bot={bot} onAction={() => { throw new Error('Preview cannot control a bot'); }} />
+    <div style={{ marginTop: 24 }}><RuleMonitor bot={bot} /></div>
     {saved && <p role="status" style={{ marginTop: 16 }}>Preview settings saved locally.</p>}
   </main>;
 }

@@ -67,9 +67,14 @@ Timeline bounds, candle widths, seeking, and market clock ticks follow the
 selected period; playback is not fixed to a four-minute span.
 
 `components/bots/BotSettings.tsx` edits saved preferences in a separate popup.
+Its Trading, Entry rules, and Entry checks/Exits tabs keep their drafts when
+switching sections. Settings and Bot Details are labeled actions beside Start/Stop.
 `EntryRuleEditor.tsx` and `lib/botSettings.ts` manage rule forms and validation.
+`BotParameterFields.tsx` provides polling, entry checks, and scalp sizing/exit
+controls. The backend validates these in `src/bot_parameters.py` and passes
+them to the selected child process. Scalp exit values use whole-position dollars.
 Saving posts to `/api/bots/settings` and does not start or stop a bot. The Python
-runner receives its saved rule list on its next launch. Start requests include
+runner receives its saved configuration on its next launch. Start requests include
 the reviewed settings fingerprint so a stale page cannot launch changed rules.
 
 To change a table, edit `components/trades/`. To change a bot's control panel,

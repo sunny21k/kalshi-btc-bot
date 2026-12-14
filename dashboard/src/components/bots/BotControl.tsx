@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bot, Play, Settings, Square } from 'lucide-react';
+import { Bot, Play, SlidersHorizontal, Square } from 'lucide-react';
 import type { BotAction, BotStatus } from '../../types/bots';
 import { BotDetails } from './BotDetails';
 import { BotSettings } from './BotSettings';
@@ -34,6 +34,9 @@ export function BotControl({ bot, onAction, onSettingsSaved }: { bot?: BotStatus
           {externalRunning ? <button className="surface-button border px-3 py-2 text-xs muted-text" disabled title="Stop this bot in the terminal where it was started">Terminal control</button> : bot.running ? (
             <button onClick={() => onAction(bot.id, 'stop')} className="danger-button inline-flex items-center justify-center gap-2 border px-3 py-2 text-sm font-medium"><Square size={15} /> Stop</button>
           ) : <button onClick={start} disabled={!!bot.settingsError} className={`inline-flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium ${bot.mode === 'live' ? 'live-button' : 'primary-button'}`}><Play size={15} /> Start</button>}
+          <button type="button" className="bot-settings-action" aria-haspopup="dialog" aria-expanded={settingsOpen}
+            onClick={() => setSettingsOpen(true)}><SlidersHorizontal size={16} /> Settings</button>
+          <BotDetails rules={bot.rules} name={name} />
         </div>
       </div>
     </header>
@@ -45,9 +48,6 @@ export function BotControl({ bot, onAction, onSettingsSaved }: { bot?: BotStatus
     </div>
     {bot.settingsError && <p className="money-negative bot-field-help" role="alert">{bot.settingsError}</p>}
     <div className="bot-control-tools">
-      <BotDetails rules={bot.rules} name={name} />
-      <button type="button" className="bot-settings-trigger" aria-haspopup="dialog" aria-expanded={settingsOpen}
-        onClick={() => setSettingsOpen(true)}><Settings size={14} /> Settings</button>
       <details className="bot-control-log muted-text"><summary>Log file</summary><code>{bot.logFile}</code></details>
     </div>
     {settingsOpen && <BotSettings bot={bot} onClose={() => setSettingsOpen(false)} onSaved={onSettingsSaved} />}

@@ -5,6 +5,7 @@ import json
 from decimal import Decimal
 from entry_prices import parse_entry_price_range
 from entry_rules import validate_entry_rules
+from bot_parameters import validate_entry_checks, scalp_runtime_settings
 
 
 def amount(value):
@@ -29,7 +30,10 @@ def build_bot_rules(bot_id, *, settings=None, poll_seconds=None):
     # Imports are delayed until runners have loaded their environment/settings.
     settings = settings or {}
     if bot_id == 'scalp_paper':
-        sections = scalp_rules(settings.get('scalp'), entry_price_range=settings.get('entryPriceRange'), entry_rules=settings.get('entryRules'))
+        config = settings.get('scalp')
+        if config is None and settings.get('scalpSettings') is not None:
+            config = scalp_runtime_settings(settings['scalpSettings'], settings.get('pollSeconds', 1))
+        sections = scalp_rules(config, entry_price_range=settings.get('entryPriceRange'), entry_rules=settings.get('entryRules'))
         mode = 'paper'
     else:
         sections = fifteen_minute_rules(bot_id, settings, poll_seconds)
@@ -44,6 +48,12 @@ def fifteen_minute_rules(bot_id, settings, poll_seconds):
     from live_execution import DEFAULT_LIVE_TRADE_BUDGET, MAX_LIVE_TRADES_PER_DAY
     from paper_execution import PAPER_TRADE_BUDGET, DEFAULT_PAPER_STOP_LOSS_CENTS, parse_paper_stop_loss_cents
     from bot import POLL_SECONDS
+    checks = validate_entry_checks(settings.get('entryChecks', rules.active_entry_checks()))
+    cutoff = Decimal(checks['minSecondsRemaining'])
+    spread_limit = Decimal(checks['maxSpreadCents']) / 100
+    confirmations = checks['confirmationPolls']
+    chase_limit = Decimal(checks['maxAskChaseCents']) / 100
+    reversal_limit = Decimal(checks['maxReversalDollars'])
 
     if bot_id not in ('btc15_paper', 'btc15_dual_paper', 'btc15_direction_paper', 'btc15_live', 'btc15_dual_live'):
         raise ValueError('Unknown bot rule profile')
@@ -75,15 +85,15 @@ def fifteen_minute_rules(bot_id, settings, poll_seconds):
         entries = configured_rule_descriptions(configured, override=custom)
     filters = [
         row('Market data', 'Needs an active BTC 15-minute market, its target price, and usable Kalshi order-book quotes. BTC movement uses Coinbase BTC-USD ticks, sampled separately from contract prices.'),
-        row('Close cutoff', f'No entry with {amount(rules.MIN_SECONDS_TO_CLOSE)} seconds or less remaining.'),
-        row('Spread', f'At most {cents(rules.MAX_ENTRY_SPREAD)} between the quoted bid and ask.'),
-        row('Threshold confirmations', f'Requires {rules.MIN_CONFIRMATION_POLLS} recorded polls with BTC at least {dollars(rules.MIN_BTC_PRICE_DIFFERENCE)} from target on the selected side. The counter resets inside that distance. The strong rule checks its larger distance separately on the current poll.'),
-        row('BTC momentum', 'Needs at least 3 samples. Across the latest 3–4 BTC prices, the net movement must match the bought side, and the newest move must agree or be flat. YES uses rising BTC; NO uses falling BTC.'),
-        row('Reversal filter', f'With 4 samples, rejects YES if BTC has fallen {dollars(rules.MAX_REVERSAL_DOLLARS)} or more from the window high; rejects NO if BTC has risen that much from the window low.'),
-        row('Ask chase', f'Rejects an entry if its ask has increased by more than {cents(rules.MAX_ASK_CHASE_MOVE)} since the previous evaluated ask for that market and side.'),
+        row('Close cutoff', f'No entry with {amount(cutoff)} seconds or less remaining.'),
+        row('Spread', f'At most {cents(spread_limit)} between the quoted bid and ask.'),
+        row('Threshold confirmations', f'Requires {confirmations} recorded polls with BTC at least {dollars(rules.MIN_BTC_PRICE_DIFFERENCE)} from target on the selected side. The counter resets inside that distance. The strong rule checks its larger distance separately on the current poll.'),
+        row('BTC momentum', 'Needs at least 3 samples. Across the latest 3–4 BTC prices, the net movement must match the bought side, and the newest move must agree or be flat. YES uses rising BTC; NO uses falling BTC.' if checks['requireMomentum'] else 'Disabled. Per-rule consecutive direction requirements still apply.'),
+        row('Reversal filter', f'With 4 samples, rejects YES if BTC has fallen {dollars(reversal_limit)} or more from the window high; rejects NO if BTC has risen that much from the window low.'),
+        row('Ask chase', f'Rejects an entry if its ask has increased by more than {cents(chase_limit)} since the previous evaluated ask for that market and side.'),
     ]
     if configured is not None:
-        filters[3] = row('Threshold confirmations', f'Each rule needs {rules.MIN_CONFIRMATION_POLLS} consecutive polls at its own BTC-distance threshold on the matching side. A side switch or a move inside that rule’s threshold resets its counter.')
+        filters[3] = row('Threshold confirmations', f'Each rule needs {confirmations} consecutive polls at its own BTC-distance threshold on the matching side. A side switch or a move inside that rule’s threshold resets its counter.')
         filters.append(row('Direction check', 'Rules with the direction switch enabled also require 3 strictly matching BTC moves across the latest 4 samples. Flat or opposite moves block that rule.'))
     elif direction:
         filters.append(row('Extra direction check', 'For the 5-minute rule, all 3 changes across the latest 4 BTC samples must match the buy: strictly rising for YES or strictly falling for NO. Flat or opposite moves block this rule. The 4-minute rule keeps the normal momentum check.'))
@@ -91,7 +101,7 @@ def fifteen_minute_rules(bot_id, settings, poll_seconds):
     execution = [
         row('Entry budget', f'{dollars(budget)} before fees. Whole contracts = entry budget divided by ask, rounded down. The budget must cover at least one contract.'),
         row('Frequency', 'One recorded entry per market in this bot’s paper ledger.' if not live else 'One order attempt per market, shared across the live bots. Rejected, unfilled, or uncertain attempts are not automatically retried.'),
-        row('Poll interval', f'Normally {amount(poll_seconds if poll_seconds is not None else POLL_SECONDS)} seconds between loops, plus data-fetch time.'),
+        row('Poll interval', f'Normally {amount(poll_seconds if poll_seconds is not None else settings.get("pollSeconds", POLL_SECONDS))} seconds between loops, plus data-fetch time.'),
         row('Execution', 'Simulates buying the requested whole contracts at the ask. Paper costs exclude exchange fees and do not verify available fill depth.' if not live else 'Submits immediate-or-cancel orders. A request may fill fully, partly, or not at all; settled net P/L uses confirmed fills and fees.'),
     ]
     if live:

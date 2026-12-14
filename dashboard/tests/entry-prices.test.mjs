@@ -37,7 +37,7 @@ test('each bot opens settings separately and edits describe application on the n
     const popup = renderToStaticMarkup(React.createElement(BotSettings, { bot: { ...bot, running: true }, onClose() {} }));
     assert.match(popup, /Save settings/);
     assert.match(popup, /Add rule/);
-    assert.match(popup, /running bot keeps its current rules/);
+    assert.match(popup, /changes apply on next start/);
     const editor = renderToStaticMarkup(React.createElement(EntryPriceSettings, {
       bot, value: { useDefaults: false, min: '75', max: '90' }, disabled: true, onChange() {},
     }));

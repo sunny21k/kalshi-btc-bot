@@ -1,7 +1,7 @@
 import React from 'react';
 import { ListChecks, SlidersHorizontal } from 'lucide-react';
 import type { BotStatus, RuleCheck } from '../../types/bots';
-import { ruleObservation, ruleVerdict, sameEntryRules } from '../../lib/ruleEvaluation';
+import { ruleObservation, ruleVerdict, sameEntryRules, sameEntryChecks } from '../../lib/ruleEvaluation';
 import { fmtDateTime } from '../../utils/format';
 import { RuleCheckIndicator } from './RuleCheckIndicator';
 import { BotSettings } from './BotSettings';
@@ -15,7 +15,8 @@ export function RuleMonitor({ bot, onSaved }: { bot?: BotStatus; onSaved?: () =>
   const rules = bot.runtime?.processAlive ? reportedObservation?.evaluation?.rules ?? bot.runtime.settings?.entryRules ?? saved : saved;
   const observation = ruleObservation(bot.runtime, rules);
   const evaluation = observation.evaluation;
-  const pending = bot.runtime?.processAlive && !sameEntryRules(saved, rules);
+  const pending = bot.runtime?.processAlive && (!sameEntryRules(saved, rules)
+    || (!!bot.settings?.entryChecks && !sameEntryChecks(bot.settings.entryChecks, bot.runtime.settings?.entryChecks)));
   const labels = { live: 'Latest sample', historical: 'Previous sample', changed: 'Saved changes pending', missing: 'No rule observations' };
   const common = evaluation?.checks.filter(check => !['target', 'countdown'].includes(check.key) || check.state !== 'pass') ?? [];
   return <section className="rule-monitor" aria-label="Entry rule conditions">
@@ -47,7 +48,7 @@ export function RuleMonitor({ bot, onSaved }: { bot?: BotStatus; onSaved?: () =>
     </div>
     {!!common.length && <details className="rule-extra-checks rule-shared-checks"><summary>Market checks</summary><CheckList checks={common} /></details>}
     {evaluation?.reason && <p className="rule-monitor-decision">{evaluation.reason}{evaluation.decision.startsWith('BUY ') && bot.runtime?.decision?.reason ? ` · ${bot.runtime.decision.reason}` : ''}</p>}
-    {editing && <BotSettings bot={bot} onClose={() => setEditing(false)} onSaved={onSaved} />}
+    {editing && <BotSettings bot={bot} onClose={() => setEditing(false)} onSaved={onSaved} initialSection="rules" />}
   </section>;
 }
 

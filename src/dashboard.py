@@ -39,6 +39,7 @@ from entry_prices import default_entry_price_bands, serialize_entry_price_range,
 from bot_settings import (saved_entry_price_range, save_entry_price_range, saved_entry_rules,
     configured_bot_preferences, default_bot_preferences, validate_bot_preferences, save_bot_config, preferences_fingerprint)
 from entry_rules import RULES_ENV
+from bot_parameters import bot_parameter_environment
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -462,6 +463,7 @@ def bot_statuses(*, ledger_rows=None):
             if runtime.get('processAlive') or running else configured_range
         )
         rule_settings = {
+            **{key: active_settings.get(key, preferences[key]) for key in ('pollSeconds', 'entryChecks', 'scalpSettings') if key in preferences},
             'tradeBudget': active_settings.get('tradeBudget', str(BOT_TRADE_BUDGETS.get(bot_id, config.get('defaultTradeBudget', PAPER_TRADE_BUDGET)))),
             'dailyLimit': active_settings.get('dailyLimit', daily_limit),
             'entryPriceRange': entry_range,
@@ -591,6 +593,7 @@ def start_bot(bot_id, *, trade_budget=None, daily_live_order_limit=None, entry_p
     env = os.environ.copy()
     env["PYTHONPATH"] = str(ROOT / "src")
     env.update(config.get("env", {}))
+    env.update(bot_parameter_environment(preferences))
     # Explicit empty values keep inherited environment/.env overrides out of
     # bots using their strategy defaults. Each child gets only its own range.
     env[MIN_ENV] = entry_range['min'] if entry_range else ''

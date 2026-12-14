@@ -1,5 +1,6 @@
 from decimal import Decimal
 from entry_prices import parse_entry_price_range
+from bot_parameters import entry_checks_from_env
 
 
 MIN_LATE_ENTRY_PRICE = Decimal("0.75")
@@ -10,14 +11,22 @@ MAX_STRONG_ENTRY_SECONDS = Decimal("300")
 MIN_STRONG_BTC_PRICE_DIFFERENCE = Decimal("50")
 MAX_EARLY_UP_ENTRY_SECONDS = Decimal("540")
 MIN_EARLY_UP_PRICE_DIFFERENCE = Decimal("70")
-MIN_SECONDS_TO_CLOSE = Decimal("30")
-MAX_ENTRY_SPREAD = Decimal("0.03")
+_CHECKS = entry_checks_from_env()
+MIN_SECONDS_TO_CLOSE = Decimal(_CHECKS['minSecondsRemaining'])
+MAX_ENTRY_SPREAD = Decimal(_CHECKS['maxSpreadCents']) / 100
 MAX_LATE_RULE_ENTRY_PRICE = Decimal("0.85")
 MAX_STRONG_RULE_ENTRY_PRICE = Decimal("0.92")
 MIN_DUAL_LIVE_STRONG_ENTRY_PRICE = Decimal("0.80")
-MAX_ASK_CHASE_MOVE = Decimal("0.05")
-MIN_CONFIRMATION_POLLS = 3
-MAX_REVERSAL_DOLLARS = Decimal("10")
+MAX_ASK_CHASE_MOVE = Decimal(_CHECKS['maxAskChaseCents']) / 100
+MIN_CONFIRMATION_POLLS = _CHECKS['confirmationPolls']
+MAX_REVERSAL_DOLLARS = Decimal(_CHECKS['maxReversalDollars'])
+REQUIRE_MOMENTUM = _CHECKS['requireMomentum']
+
+
+def active_entry_checks():
+    return dict(maxSpreadCents=f'{MAX_ENTRY_SPREAD * 100:.2f}', minSecondsRemaining=f'{MIN_SECONDS_TO_CLOSE:.2f}',
+        confirmationPolls=MIN_CONFIRMATION_POLLS, maxAskChaseCents=f'{MAX_ASK_CHASE_MOVE * 100:.2f}',
+        maxReversalDollars=f'{MAX_REVERSAL_DOLLARS:.2f}', requireMomentum=REQUIRE_MOMENTUM)
 
 
 def calculate_btc_change(current_price, previous_price):
@@ -173,7 +182,7 @@ def make_late_momentum_decision(
             "prediction": "NEUTRAL",
             "entry_price": None,
             "price_difference": None,
-            "reason": "inside final 30 seconds",
+            "reason": f"inside final {MIN_SECONDS_TO_CLOSE.normalize():f} seconds",
         }
 
     if spread is not None and Decimal(str(spread)) > MAX_ENTRY_SPREAD:
@@ -183,7 +192,7 @@ def make_late_momentum_decision(
             "prediction": "NEUTRAL",
             "entry_price": None,
             "price_difference": None,
-            "reason": "spread wider than 3 cents",
+            "reason": f"spread wider than {(MAX_ENTRY_SPREAD * 100).normalize():f} cents",
         }
 
     btc_price = Decimal(str(btc_price))
@@ -254,7 +263,7 @@ def make_late_momentum_decision(
             "entry_price": entry_price,
             "price_difference": price_difference,
             "strategy_name": strategy_name,
-            "reason": "price threshold not confirmed for 3 polls",
+            "reason": f"price threshold not confirmed for {MIN_CONFIRMATION_POLLS} polls",
         }
 
     if not momentum_confirms(prediction, recent_prices):
@@ -351,6 +360,8 @@ def make_dual_live_decision(**kwargs):
 
 
 def momentum_confirms(prediction, recent_prices):
+    if not REQUIRE_MOMENTUM:
+        return True
     if recent_prices is None:
         return True
 

@@ -1,12 +1,13 @@
 {
-  "version": "1.1.5",
-  "sourceHash": "e7f963ddbff9b5d8fd3328dcf8d5be54db4931d29cebbba0374def19ec23e335",
+  "version": "1.1.6",
+  "sourceHash": "361cda35b892c5e1cabae88d10c4c9fc41d4d1da58eb3e0db5d43f7f6ec8dd3c",
   "releases": [
     {
-      "version": "1.1.5",
+      "version": "1.1.6",
       "date": "2026-12-13",
       "title": "Dashboard update",
       "changes": [
+        "Expanded bot settings with entry checks and scalp exits, and redesigned Settings and Bot Details with prominent actions and sectioned dialogs.",
         "Added a visual entry-rule builder and reported pass/fail conditions, with rule priority, saved-change tracking, and historical-sample states."
       ]
     },

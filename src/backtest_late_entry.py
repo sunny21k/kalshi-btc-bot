@@ -19,6 +19,7 @@ from backtest_direction import (
 from entry_prices import serialize_entry_price_range
 from entry_rules import default_entry_rules, evaluate_entry_rules, matching_entry_rule, validate_entry_rules
 from trade_sizing import contracts_for_budget, parse_trade_budget
+from bot_parameters import ENTRY_CHECK_DEFAULTS, validate_entry_checks, entry_check_scope
 
 
 BOT_ID = 'btc15_dual_live'
@@ -51,6 +52,7 @@ def estimated_fee(price, contracts):
 
 def replay_entries(tape, variants, *, sample_seconds=5, max_gap_seconds=30, quality=None):
     """Choose entries without access to outcomes or later prices."""
+    from strategy import MIN_SECONDS_TO_CLOSE, MAX_ENTRY_SPREAD
     if not all(math.isfinite(value) for value in (sample_seconds, max_gap_seconds)) or not 0 < sample_seconds <= max_gap_seconds:
         raise ValueError('Sampling must be positive, finite and no longer than the maximum gap')
     variants = {name: validate_entry_rules(rules, BOT_ID) for name, rules in variants.items()}
@@ -91,7 +93,7 @@ def replay_entries(tape, variants, *, sample_seconds=5, max_gap_seconds=30, qual
             if ticker in entered[variant]:
                 continue
             # These early exits do not return a side or change the chase check in the runner.
-            if (sample['seconds_remaining'] <= 30 or sample['spread'] > Decimal('.03')
+            if (sample['seconds_remaining'] <= MIN_SECONDS_TO_CLOSE or sample['spread'] > MAX_ENTRY_SPREAD
                     or not matching_entry_rule(rules, price_difference=difference, seconds_remaining=sample['seconds_remaining'], side=side)):
                 continue
             signal = evaluate_entry_rules(
@@ -190,7 +192,7 @@ def write_reports(output, trades, summary):
     ]
     for rule in summary['variants']['current']:
         lines.append(f"| {rule['name']} ({rule['id']}) | {rule['enabled']} | {rule['maxMinutesLeft']} | ${rule['minBtcDistance']} | {rule['side']} | {Decimal(rule['priceRange']['min'])*100:g}–{Decimal(rule['priceRange']['max'])*100:g}¢ | {rule['requireDirection']} |")
-    lines.extend(['', 'Both variants also use the shared three-poll confirmation, momentum, reversal, three-cent spread, ask-chase and final-30-second checks.', ''])
+    lines.extend(['', 'Both variants use the same saved confirmation, momentum, reversal, spread, ask-chase and entry-cutoff settings. Exact values are recorded in summary.json.', ''])
     for period in ('all', 'earlier', 'later'):
         lines.extend([f'## {period.title()} dates', '',
             '| Variant | Settled | Pending | Win rate | Gross P/L | Estimated fees | Net P/L | Net ROI | Net +1¢ adverse fill | Net +2¢ adverse fill |',
@@ -243,6 +245,7 @@ def main():
         settings = json.loads(frozen['data/bot_settings.json'].read_text()) if frozen['data/bot_settings.json'].exists() else {}
         config = settings.get(BOT_ID, {})
         variants = rule_variants(config, args.late_rule_id)
+        checks = validate_entry_checks(config.get('entryChecks', ENTRY_CHECK_DEFAULTS))
         budget = parse_trade_budget(args.budget or config.get('tradeBudget', '100'))
         outcomes, conflicts = recorded_outcomes([frozen[name] for name in DEFAULT_RESULTS])
         quality['conflicting_outcome_markets'] = len(conflicts)
@@ -260,13 +263,15 @@ def main():
                 if quality['rows_read'] % 100000 == 0:
                     print(f"Checked {quality['rows_read']:,} recorded observations…", flush=True)
                 yield sample
-        entries = replay_entries(tracked(), variants, sample_seconds=args.sample_seconds, max_gap_seconds=args.max_gap_seconds, quality=quality)
+        with entry_check_scope(checks):
+            entries = replay_entries(tracked(), variants, sample_seconds=args.sample_seconds, max_gap_seconds=args.max_gap_seconds, quality=quality)
         quality['entries_excluded_for_target_conflicts'] = sum(entry['ticker'] in target_conflicts for entry in entries)
         entries = [entry for entry in entries if entry['ticker'] not in target_conflicts]
         trades = price_entries(entries, outcomes, budget, split_at)
     summary = dict(
         approximation=True, frozen_inputs=True, budget=str(budget), split_date=args.split_date,
         observation_start=first, observation_end=last, variants=variants,
+        entry_checks=checks,
         trade_start=min((entry['timestamp'] for entry in entries), default=None),
         trade_end=max((entry['timestamp'] for entry in entries), default=None),
         sample_seconds=args.sample_seconds, max_gap_seconds=args.max_gap_seconds,
@@ -276,7 +281,7 @@ def main():
         inputs=[{'path': source, **metadata,
                  'source_changed_during_run': (root / source).stat().st_size != input_stats[source].st_size or (root / source).stat().st_mtime_ns != input_stats[source].st_mtime_ns}
                 for source, metadata in snapshots.items()],
-        code_hash=hashlib.sha256(b''.join((Path(__file__).parent / name).read_bytes() for name in ('strategy.py', 'entry_rules.py', 'direction_strategy.py', 'trade_sizing.py', 'backtest_direction.py', 'backtest_late_entry.py'))).hexdigest(),
+        code_hash=hashlib.sha256(b''.join((Path(__file__).parent / name).read_bytes() for name in ('strategy.py', 'entry_rules.py', 'direction_strategy.py', 'trade_sizing.py', 'bot_parameters.py', 'backtest_direction.py', 'backtest_late_entry.py'))).hexdigest(),
         limitations=[
             'Inputs are frozen before simulation; raw logs, settings, trade ledgers and running bots are not modified. Settings are today’s saved rules, not a reconstruction of each historical bot version.',
             'Historical shared logs cannot identify the original bot. Samples are spaced at least five seconds apart by default; gaps over 30 seconds reset momentum, confirmations and chase checks.',

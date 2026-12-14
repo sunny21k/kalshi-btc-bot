@@ -1,4 +1,4 @@
-import type { BotRuntime, EntryRule, RuleEvaluation } from '../types/bots';
+import type { BotRuntime, EntryRule, RuleEvaluation, EntryChecks } from '../types/bots';
 
 const numericKeys = ['maxMinutesLeft', 'minBtcDistance'] as const;
 function sameNumber(left: unknown, right: unknown) {
@@ -23,14 +23,20 @@ function validCheck(value: unknown): boolean {
     && ['pass', 'fail', 'skip', 'unknown'].includes(String(check.state));
 }
 
-export function ruleObservation(runtime: BotRuntime | undefined, rules: EntryRule[], now = Date.now()): RuleObservation {
+export function sameEntryChecks(left?: EntryChecks, right?: EntryChecks): boolean {
+  if (!left || !right) return left === right;
+  return left.requireMomentum === right.requireMomentum && left.confirmationPolls === right.confirmationPolls
+    && (['maxSpreadCents', 'minSecondsRemaining', 'maxAskChaseCents', 'maxReversalDollars'] as const).every(key => sameNumber(left[key], right[key]));
+}
+
+export function ruleObservation(runtime: BotRuntime | undefined, rules: EntryRule[], now = Date.now(), checks?: EntryChecks): RuleObservation {
   const evaluation = runtime?.ruleEvaluation;
   if (!evaluation || !Array.isArray(evaluation.rules) || !Array.isArray(evaluation.rows) || !Array.isArray(evaluation.checks)
       || typeof evaluation.decision !== 'string' || typeof evaluation.reason !== 'string'
       || !evaluation.checks.every(validCheck)
       || !evaluation.rows.every(row => row && typeof row.ruleId === 'string' && Array.isArray(row.checks) && row.checks.every(validCheck))
       || !Number.isFinite(Date.parse(evaluation.at)) || evaluation.ticker !== runtime?.market?.ticker) return { state: 'missing' };
-  if (!sameEntryRules(rules, evaluation.rules)) return { state: 'changed' };
+  if (!sameEntryRules(rules, evaluation.rules) || (checks && !sameEntryChecks(checks, runtime?.settings?.entryChecks))) return { state: 'changed' };
   const age = now - Date.parse(evaluation.at);
   const live = runtime.processAlive && runtime.state === 'healthy' && age >= -2000 && age <= (runtime.staleAfterSeconds ?? 45) * 1000;
   return { state: live ? 'live' : 'historical', evaluation };

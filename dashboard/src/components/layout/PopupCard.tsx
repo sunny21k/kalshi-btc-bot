@@ -2,8 +2,9 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
-export function PopupCard({ title, subtitle, closeLabel, onClose, children }: {
+export function PopupCard({ title, subtitle, closeLabel, onClose, children, className = '', icon }: {
   title: string; subtitle?: string; closeLabel: string; onClose: () => void; children: React.ReactNode;
+  className?: string; icon?: React.ReactNode;
 }) {
   const card = React.useRef<HTMLElement>(null);
   const close = React.useRef(onClose);
@@ -29,9 +30,9 @@ export function PopupCard({ title, subtitle, closeLabel, onClose, children }: {
 
   const popup = (
     <div className="detail-popup-layer">
-      <section ref={card} role="dialog" aria-labelledby={titleId} tabIndex={-1} className="trade-detail-dialog">
+      <section ref={card} role="dialog" aria-labelledby={titleId} tabIndex={-1} className={`trade-detail-dialog ${className}`}>
         <header className="trade-detail-header">
-          <div><h2 id={titleId}>{title}</h2>{subtitle && <p>{subtitle}</p>}</div>
+          <div className="popup-heading">{icon && <span className="popup-heading-icon" aria-hidden="true">{icon}</span>}<div><h2 id={titleId}>{title}</h2>{subtitle && <p>{subtitle}</p>}</div></div>
           <button type="button" aria-label={closeLabel} onClick={onClose}><X size={18} /></button>
         </header>
         <div className="trade-detail-body">{children}</div>

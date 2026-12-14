@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, SlidersHorizontal, Coins, ListChecks, ShieldCheck, Save, RotateCcw, Loader2 } from 'lucide-react';
 import type { BotStatus } from '../../types/bots';
 import { saveBotSettings } from '../../api/dashboard';
 import { draftEntryRules, newRule, reorderRule, serializeSettings, settingsDraft } from '../../lib/botSettings';
@@ -9,15 +9,24 @@ import { botDisplayName } from '../../content/bots';
 import { PopupCard } from '../layout/PopupCard';
 import { EntryRuleEditor } from './EntryRuleEditor';
 import { EntryPriceSettings } from './EntryPriceSettings';
+import { GeneralParameterFields, EntryCheckFields, ScalpExitFields } from './BotParameterFields';
 
-export function BotSettings({ bot, onClose, onSaved }: { bot: BotStatus; onClose: () => void; onSaved?: () => Promise<void> }) {
+type SettingsSection = 'general' | 'rules' | 'checks';
+
+export function BotSettings({ bot, onClose, onSaved, initialSection = 'general' }: { bot: BotStatus; onClose: () => void; onSaved?: () => Promise<void>; initialSection?: SettingsSection }) {
   const initial = bot.settings;
   const [draft, setDraft] = React.useState(() => initial ? settingsDraft(initial) : null);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState('');
   const [notice, setNotice] = React.useState('');
+  const [active, setActive] = React.useState<SettingsSection>(initialSection);
   const scalp = bot.id === 'scalp_paper';
-  const observation = ruleObservation(bot.runtime, draft ? draftEntryRules(draft) : []);
+  const observation = ruleObservation(bot.runtime, draft ? draftEntryRules(draft) : [], Date.now(),
+    initial?.entryChecks && draft ? { ...draft.entryChecks, confirmationPolls: Number(draft.entryChecks.confirmationPolls) } : undefined);
+  const dirty = !!draft && !!initial && JSON.stringify(draft) !== JSON.stringify(settingsDraft(initial));
+  const running = bot.running || bot.runtime?.processAlive;
+  const sections = [{ id: 'general', label: 'Trading', Icon: Coins }, { id: 'rules', label: 'Entry rules', Icon: ListChecks },
+    { id: 'checks', label: scalp ? 'Exits' : 'Entry checks', Icon: ShieldCheck }] as const;
   const change: typeof setDraft = value => { setNotice(''); setError(''); setDraft(value); };
 
   const save = async (event: React.FormEvent) => {
@@ -36,29 +45,47 @@ export function BotSettings({ bot, onClose, onSaved }: { bot: BotStatus; onClose
     finally { setBusy(false); }
   };
 
-  return <PopupCard title="Bot settings" subtitle={`${botDisplayName(bot)} · ${bot.mode === 'live' ? 'Real money' : 'Paper only'}`} closeLabel="Close bot settings" onClose={onClose}>
-    {!draft || !initial ? <p className="bot-details-note">Restart the dashboard server to load editable settings.</p> : <form className="bot-settings-form" onSubmit={save}>
-      <p className="settings-intro">Save rules here, then start the bot to use them. A running bot keeps its current rules until you stop and start it.</p>
+  return <PopupCard title="Bot settings" subtitle={`${botDisplayName(bot)} · ${bot.mode === 'live' ? 'Real money' : 'Paper only'}`} closeLabel="Close bot settings" onClose={onClose} className="bot-settings-dialog" icon={<SlidersHorizontal size={21} />}>
+    {!draft || !initial ? <p className="bot-details-note">Restart the dashboard server to load editable settings.</p> : <form className="bot-settings-form" onSubmit={save} noValidate>
+      <div className="settings-state"><span className={dirty ? 'settings-dirty' : 'muted-text'}>{dirty ? 'Unsaved changes' : 'Saved configuration'}</span><span>{running ? 'Running · changes apply on next start' : 'Stopped · ready for next start'}</span></div>
       {bot.settingsError && <p className="money-negative" role="alert">{bot.settingsError}</p>}
+      <nav className="settings-tabs" role="tablist" aria-label="Settings sections">{sections.map(({ id, label, Icon }, index) => <button key={id} type="button" role="tab" id={`${bot.id}-settings-tab-${id}`} aria-controls={`${bot.id}-settings-panel-${id}`} aria-selected={active === id} tabIndex={active === id ? 0 : -1} disabled={busy} onClick={() => setActive(id)} onKeyDown={event => {
+        let next = index;
+        if (event.key === 'ArrowRight') next = (index + 1) % sections.length;
+        else if (event.key === 'ArrowLeft') next = (index + sections.length - 1) % sections.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = sections.length - 1;
+        else return;
+        event.preventDefault(); setActive(sections[next].id);
+        event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+      }}><Icon size={15} aria-hidden="true" />{label}</button>)}</nav>
       <fieldset disabled={busy}>
-        {(initial.tradeBudget !== undefined || initial.dailyLiveOrderLimit !== undefined) && <div className="settings-sizing">
+        <section className="settings-tab-panel" role="tabpanel" id={`${bot.id}-settings-panel-general`} aria-labelledby={`${bot.id}-settings-tab-general`} hidden={active !== 'general'}>
+        {(initial.tradeBudget !== undefined || initial.dailyLiveOrderLimit !== undefined) && <div className="settings-field-grid">
           {initial.tradeBudget !== undefined && <label className="rule-field" htmlFor={`${bot.id}-settings-budget`}><span>Entry budget ($)</span><input id={`${bot.id}-settings-budget`} type="number" min=".01" step=".01" inputMode="decimal" value={draft.tradeBudget} onChange={event => change({ ...draft, tradeBudget: event.target.value })} /><small>Per trade, before fees</small></label>}
           {initial.dailyLiveOrderLimit !== undefined && <div><label className="rule-field" htmlFor={`${bot.id}-settings-cap`}><span>Daily order limit (UTC)</span><input id={`${bot.id}-settings-cap`} type="number" min="1" step="1" disabled={draft.noDailyCap} value={draft.dailyLimit} onChange={event => change({ ...draft, dailyLimit: event.target.value })} /></label><label className="entry-rule-direction"><input type="checkbox" checked={draft.noDailyCap} onChange={event => change({ ...draft, noDailyCap: event.target.checked })} /> No daily cap</label></div>}
         </div>}
-        {initial.paperStopLossCents !== undefined && <label className="rule-field" htmlFor={`${bot.id}-settings-stop-loss`}><span>Stop loss (¢ per contract)</span><input id={`${bot.id}-settings-stop-loss`} type="number" min="0" max="100" step=".01" inputMode="decimal" value={draft.paperStopLossCents} onChange={event => change({ ...draft, paperStopLossCents: event.target.value })} /><small>Drop from entry to the available sell bid. After a sale, wait for the next market. Set 0 to disable. Gaps can produce a larger loss.</small></label>}
+        <GeneralParameterFields id={bot.id} initial={initial} draft={draft} onChange={change} />
+        </section>
+        <section className="settings-tab-panel" role="tabpanel" id={`${bot.id}-settings-panel-rules`} aria-labelledby={`${bot.id}-settings-tab-rules`} hidden={active !== 'rules'}>
         <div className="settings-rules-heading"><h3>{scalp ? 'Extra entry filters' : 'Entry rules'}</h3><button type="button" className="surface-button" disabled={draft.rules.length >= 20} onClick={() => change({ ...draft, rules: [...draft.rules, newRule(bot.id)] })}><Plus size={14} /> Add rule</button></div>
         {!scalp && <div className="rule-builder-observation">{observation.state === 'changed' ? 'Draft · not evaluated' : observation.evaluation ? `${observation.state === 'live' ? 'Latest' : 'Previous'} sample · ${fmtDateTime(observation.evaluation.at)}` : 'No rule observations'}</div>}
-        <p className="settings-rule-help">{scalp ? 'These filters apply after the candle signal. With no filters, entries use the candle strategy.' : `${bot.id === 'btc15_paper' ? 'Buy NO only when BTC is below the target.' : 'Buy YES above the BTC target or NO below it.'} Rules are checked from top to bottom; the first time, distance, and side match is selected. Its other checks must pass.`}</p>
         {!draft.rules.length && <p className="settings-empty">{scalp ? 'No extra filters. Candle entries remain enabled.' : 'No entry rules. This bot will wait without taking new trades.'}</p>}
         <div className="settings-rule-list">{draft.rules.map((rule, index) => <EntryRuleEditor key={rule.id} botId={bot.id} rule={rule} index={index} total={draft.rules.length} observation={observation}
           onChange={updated => change({ ...draft, rules: draft.rules.map(item => item.id === rule.id ? updated : item) })}
           onRemove={() => change({ ...draft, rules: draft.rules.filter(item => item.id !== rule.id) })}
           onMove={direction => change({ ...draft, rules: reorderRule(draft.rules, index, direction) })} />)}</div>
         {scalp && <EntryPriceSettings bot={bot} value={draft.entryPrices} onChange={value => change({ ...draft, entryPrices: value })} disabled={false} />}
-        <p className="settings-rule-help">{scalp ? 'The scalp candle checks, cooldown, cutoff, and exit settings still apply.' : 'The spread, momentum, confirmation, final-30-second cutoff, and one-entry-per-market checks still apply.'}</p>
+        </section>
+        <section className="settings-tab-panel" role="tabpanel" id={`${bot.id}-settings-panel-checks`} aria-labelledby={`${bot.id}-settings-tab-checks`} hidden={active !== 'checks'}>
+          {initial.entryChecks && <EntryCheckFields id={bot.id} draft={draft} onChange={change} />}
+          {initial.scalpSettings && <ScalpExitFields id={bot.id} draft={draft} onChange={change} />}
+          {initial.paperStopLossCents !== undefined && <div className="settings-subsection"><h3>Paper exit</h3><label className="rule-field" htmlFor={`${bot.id}-settings-stop-loss`}><span>Stop loss (¢ per contract)</span><input id={`${bot.id}-settings-stop-loss`} type="number" min="0" max="100" step=".01" inputMode="decimal" value={draft.paperStopLossCents} onChange={event => change({ ...draft, paperStopLossCents: event.target.value })} /><small>Per contract. Set 0 to disable. Checked at the sell bid; gaps can exceed the threshold.</small></label></div>}
+          {!initial.entryChecks && !initial.scalpSettings && initial.paperStopLossCents === undefined && <p className="settings-empty">No editable checks reported.</p>}
+        </section>
       </fieldset>
       <div className="settings-feedback" aria-live="polite">{error && <p className="money-negative" role="alert">{error}</p>}{notice && <p className="money-positive" role="status">{notice}</p>}</div>
-      <footer className="settings-actions"><button type="button" className="surface-button" disabled={busy || !bot.settingsDefaults} onClick={() => { if (bot.settingsDefaults) { setDraft(settingsDraft(bot.settingsDefaults)); setError(''); setNotice('Defaults loaded. Press Save settings to keep them.'); } }}>Restore defaults</button><button type="submit" className="primary-button" disabled={busy}>{busy ? 'Saving…' : 'Save settings'}</button></footer>
+      <footer className="settings-actions"><button type="button" className="surface-button" disabled={busy || !bot.settingsDefaults} onClick={() => { if (bot.settingsDefaults) { setDraft(settingsDraft(bot.settingsDefaults)); setError(''); setNotice('Defaults loaded. Press Save settings to keep them.'); } }}><RotateCcw size={14} />Restore defaults</button><button type="submit" className="primary-button" disabled={busy}>{busy ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}{busy ? 'Saving…' : 'Save settings'}</button></footer>
     </form>}
   </PopupCard>;
 }

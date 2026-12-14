@@ -1,14 +1,23 @@
 # kalshi-btc-bot
 
-## Dashboard entry prices and details
+## Dashboard bot settings and details
 
-Open a bot's **Settings** button to add, remove, reorder, enable, or edit
-entry rules. Each rule has a name, maximum minutes remaining, minimum BTC
+**Settings** and **Bot Details** sit beside each bot's Start/Stop control.
+Settings has three tabs: **Trading**, **Entry rules**, and **Entry checks**
+(**Exits** for scalp). Trading includes the poll interval, entry budget, and
+live daily cap where applicable. Entry checks let 15-minute bots configure
+spread, confirmation polls, close cutoff, ask chase, BTC reversal, and matching
+momentum. Scalp settings include contract quantity, allowed sides, cooldown,
+entry cutoff, stop loss, and trailing activation/giveback. Scalp exit amounts
+are dollars for the whole position, not cents per contract.
+
+Open **Entry rules** to add, remove, reorder, enable, or edit
+rules. Each rule has a name, maximum minutes remaining, minimum BTC
 distance from target, buy side, minimum/maximum entry percentage, and an
 optional three-move direction check. For example, change a rule to **3 minutes**,
 **$25** distance, and a **75–90%** price band.
 
-**Save settings** writes the rules, budget, and live daily cap to
+**Save settings** writes the selected bot's configuration to
 `data/bot_settings.json` without launching a process. Each bot saves independently.
 Stop and start a running bot to apply saved changes. **Restore defaults** loads
 the original configuration into the editor; press Save settings to keep it.
@@ -314,7 +323,7 @@ transport follows the [Kalshi V2 order API](https://docs.kalshi.com/api-referenc
 
 ## Performance Charts And Calendar
 
-Each bot has a collapsed **Bot Details** section below its controls. Expand it
+Each bot has a **Bot Details** button beside its controls. Open it
 to see its entry bands, BTC distance and timing rules, rule priority, momentum
 checks, sizing, order behavior, and exits. Scalp details include configured
 side restrictions, candle checks, cooldown, and total-position exit thresholds.

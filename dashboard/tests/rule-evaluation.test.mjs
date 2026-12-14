@@ -12,7 +12,7 @@ const { BotSettings } = await loadModule('../../src/components/bots/BotSettings.
 const now = Date.now();
 const rules = botPreferences('btc15_dual_live').entryRules;
 const runtime = () => ({ processAlive: true, state: 'healthy', staleAfterSeconds: 45, market: { ticker: 'T' },
-  settings: { entryRules: structuredClone(rules) },
+  settings: { entryRules: structuredClone(rules), entryChecks: structuredClone(botPreferences('btc15_dual_live').entryChecks), pollSeconds: 5 },
   ruleEvaluation: { at: new Date(now).toISOString(), ticker: 'T', rules: structuredClone(rules), checks: [],
     selectedRuleId: rules[0].id, decision: 'WAIT', reason: 'NO ask outside allowed price band', rows: [
       { ruleId: rules[0].id, selected: true, matched: true, checks: [
