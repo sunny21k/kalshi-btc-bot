@@ -3,6 +3,7 @@ import type { DashboardStats, ResultSync } from '../types/dashboard';
 import type { ReplayResponse, ReplayWindow } from '../types/replay';
 import type { DecisionResponse, DecisionDetail } from '../types/decisions';
 import type { LiveRoomData } from '../types/liveRoom';
+import type { DayTrades } from '../types/performance';
 
 type SyncResponse = { resultSync?: ResultSync; error?: string };
 
@@ -23,6 +24,10 @@ function postJson<T>(path: string, body: object, fallbackError: string): Promise
 
 export function fetchDashboardStats() {
   return requestJson<DashboardStats>('/api/stats', 'Could not load dashboard');
+}
+
+export function fetchDayTrades(botId: string, date: string, signal?: AbortSignal) {
+  return requestJson<DayTrades>(`/api/trades/day?${new URLSearchParams({ botId, date })}`, 'Could not load trades for this date', { signal });
 }
 
 export function fetchLiveRoom(signal?: AbortSignal) {

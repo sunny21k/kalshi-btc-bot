@@ -10,9 +10,10 @@ type Props = {
   onMonthChange: (offset: number) => void;
   onSelectDate: (date: string) => void;
   onClearDate: () => void;
+  allowEmptyDays?: boolean;
 };
 
-export function PerformanceCalendar({ data, month, selectedDate, onMonthChange, onSelectDate, onClearDate }: Props) {
+export function PerformanceCalendar({ data, month, selectedDate, onMonthChange, onSelectDate, onClearDate, allowEmptyDays = false }: Props) {
   const monthDays = data.days.filter((day) => day.date.startsWith(month));
   const monthStats = summarizeDays(monthDays);
   const dayByDate = new Map(data.days.map((day) => [day.date, day]));
@@ -41,11 +42,11 @@ export function PerformanceCalendar({ data, month, selectedDate, onMonthChange, 
             <button
               key={value}
               className={`performance-day ${inMonth ? '' : 'outside-month'} ${inMonth && value === data.today ? 'is-today' : ''}`}
-              disabled={!inMonth || !day || value > data.today}
+              disabled={!inMonth || (!day && !allowEmptyDays) || value > data.today}
               aria-pressed={selectedDate === value}
               aria-current={inMonth && value === data.today ? 'date' : undefined}
               aria-label={`${formatDay(value, true)}: ${day && inMonth ? `${formatProfit(profit)}, ${day.trades} completed ${tradeLabel}` : 'no completed trades'}`}
-              title={day && inMonth ? `${formatDay(value, true)}: ${formatProfit(profit)} across ${day.trades} ${tradeLabel}` : `${formatDay(value, true)}: no completed trades`}
+              title={(day && inMonth ? `${formatDay(value, true)}: ${formatProfit(profit)} across ${day.trades} ${tradeLabel}` : `${formatDay(value, true)}: no completed trades`) + (allowEmptyDays ? ' · View all trades for this day' : '')}
               style={{ backgroundColor: background }}
               onClick={() => onSelectDate(value)}
             >

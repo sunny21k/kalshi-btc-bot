@@ -23,7 +23,7 @@ export function BotWorkspace({ active, data, onAction, onSettingsSaved, pendingA
     const title = `${BOT_NAMES[active]} paper trading`;
     return (
       <div className="bot-workspace grid gap-3">
-        <BotPerformance key={active} data={stats.performance} />
+        <BotPerformance key={active} data={stats.performance} botId={active} />
         <div className="bot-overview">
           <BotControl key={active} bot={botById[active]} onAction={onAction} onSettingsSaved={onSettingsSaved} pendingAction={pendingAction} />
           <BotDiagnostics runtime={botById[active]?.runtime} />
@@ -40,7 +40,7 @@ export function BotWorkspace({ active, data, onAction, onSettingsSaved, pendingA
     const stats = active === 'btc15_no_live' ? data.noLive : active === 'btc15_dual_live' ? data.dualLive : data.live;
     return (
       <div className="bot-workspace grid gap-3">
-        <BotPerformance key={active} data={stats.performance} />
+        <BotPerformance key={active} data={stats.performance} botId={active} />
         <div className="bot-overview">
           <BotControl key={active} bot={botById[active]} onAction={onAction} onSettingsSaved={onSettingsSaved} pendingAction={pendingAction} />
           <BotDiagnostics runtime={botById[active]?.runtime} />
@@ -57,7 +57,7 @@ export function BotWorkspace({ active, data, onAction, onSettingsSaved, pendingA
   if (active === 'scalp_paper') {
     return (
       <div className="bot-workspace grid gap-3">
-        <BotPerformance key={active} data={data.scalp.performance} />
+        <BotPerformance key={active} data={data.scalp.performance} botId={active} />
         <div className="bot-overview">
           <BotControl bot={botById.scalp_paper} onAction={onAction} onSettingsSaved={onSettingsSaved} pendingAction={pendingAction} />
           <BotDiagnostics runtime={botById.scalp_paper?.runtime} />

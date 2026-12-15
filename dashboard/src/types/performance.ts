@@ -27,3 +27,9 @@ export type PerformanceData = {
 
 export type PerformanceRange = 'month' | '7d' | '30d' | 'all';
 export type ChartPoint = { date: string; time: number; daily: number; cumulative: number; trades: number };
+
+export type DayTrades = {
+  botId: string; date: string; timezone: string; kind: 'paper' | 'live' | 'scalp';
+  dateBasis: 'entry' | 'event'; total: number; rows: Record<string, string>[];
+  summary: PerformanceDay | null; excluded: PerformanceData['excluded'];
+};

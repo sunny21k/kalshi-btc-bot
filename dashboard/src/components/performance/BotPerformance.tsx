@@ -4,10 +4,10 @@ import { ChartSkeleton } from '../loading/Skeleton';
 
 const PerformancePanel = React.lazy(() => import('./PerformancePanel').then((module) => ({ default: module.PerformancePanel })));
 
-export function BotPerformance({ data }: { data?: PerformanceData }) {
+export function BotPerformance({ data, botId }: { data?: PerformanceData; botId?: string }) {
   return (
     <React.Suspense fallback={<ChartSkeleton />}>
-      <PerformancePanel data={data} />
+      <PerformancePanel data={data} botId={botId} />
     </React.Suspense>
   );
 }
