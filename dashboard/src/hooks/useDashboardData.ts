@@ -3,7 +3,7 @@ import { fetchDashboardStats } from '../api/dashboard';
 import { normalizeDashboard } from '../lib/dashboard';
 import type { DashboardStats, ResultSync } from '../types/dashboard';
 
-export function useDashboardData() {
+export function useDashboardData(enabled = true) {
   const [data, setData] = React.useState<DashboardStats | null>(null);
   const [updated, setUpdated] = React.useState('');
   const [loadError, setLoadError] = React.useState('');
@@ -25,11 +25,12 @@ export function useDashboardData() {
   }, []);
 
   React.useEffect(() => {
+    if (!enabled) return;
     const poll = () => { void load().catch(() => {}); };
     poll();
     const timer = window.setInterval(poll, 5000);
     return () => window.clearInterval(timer);
-  }, [load]);
+  }, [load, enabled]);
 
   return { data, updated, load, setResultSync, loadError };
 }

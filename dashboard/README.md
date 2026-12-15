@@ -97,6 +97,19 @@ edit `components/bots/BotControl.tsx`. Financial calculations belong in
 `lib/performance.ts`, and shared API shapes belong in `types/`. Python trading
 and execution logic remains in the repository's root `src/` directory.
 
+The `/live` route lazy-loads `components/live/LiveRoom.tsx`. It uses a separate
+`useLiveRoom` poll rather than the full performance-statistics payload. The
+room is split into `MarketChart`, `MarketDepth`, `RoomBotActivity`, and
+`RoomTrades`; calculations and marker timestamps live in `lib/liveRoom.ts`.
+`src/live_room.py` supplies market data through a demand-driven read-only
+worker. BTC and book receipts have separate timestamps, and missing/stale data
+never creates a fresh price observation. Open ledger positions and quoted P/L
+are separate from verified account holdings and realized P/L.
+
+For a safe visual preview, open `/tests/visual/live-room.html` through Vite.
+It renders labeled sample data, supports theme/chart/mode controls, and cannot
+send market or order requests.
+
 From this directory:
 
 ```sh

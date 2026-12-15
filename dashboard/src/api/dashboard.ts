@@ -2,6 +2,7 @@ import type { BotCommand, EntryPriceRange, BotPreferences } from '../types/bots'
 import type { DashboardStats, ResultSync } from '../types/dashboard';
 import type { ReplayResponse, ReplayWindow } from '../types/replay';
 import type { DecisionResponse, DecisionDetail } from '../types/decisions';
+import type { LiveRoomData } from '../types/liveRoom';
 
 type SyncResponse = { resultSync?: ResultSync; error?: string };
 
@@ -22,6 +23,10 @@ function postJson<T>(path: string, body: object, fallbackError: string): Promise
 
 export function fetchDashboardStats() {
   return requestJson<DashboardStats>('/api/stats', 'Could not load dashboard');
+}
+
+export function fetchLiveRoom(signal?: AbortSignal) {
+  return requestJson<LiveRoomData>('/api/live-room', 'Could not load the live market room', { signal });
 }
 
 export function fetchDecisions(query: URLSearchParams, signal?: AbortSignal) {

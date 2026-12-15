@@ -137,11 +137,11 @@ class BotTelemetry:
         self.save()
 
 
-def read_snapshot(bot_id):
+def read_snapshot(bot_id, *, status_dir=None):
     if bot_id not in BOT_IDS:
         return None
     try:
-        with (STATUS_DIR / f"{bot_id}.json").open() as file:
+        with ((status_dir or STATUS_DIR) / f"{bot_id}.json").open() as file:
             data = json.load(file)
         if not isinstance(data, dict) or data.get("botId") != bot_id:
             return None
@@ -178,9 +178,9 @@ def process_alive(pid):
         return False
 
 
-def runtime_status(bot_id, *, running=False, pid=None, managed=False, now=None):
+def runtime_status(bot_id, *, running=False, pid=None, managed=False, now=None, status_dir=None):
     now = now or datetime.now(timezone.utc)
-    data = read_snapshot(bot_id)
+    data = read_snapshot(bot_id, status_dir=status_dir)
     if managed and (not data or data.get("pid") != pid):
         data = None
     data = data or {}

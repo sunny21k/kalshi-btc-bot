@@ -16,6 +16,7 @@ from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 from trade_replay import ReplayService
 from decision_history import DecisionService
+from live_room import LiveRoomService
 
 from live_execution import (
     DUAL_LIVE_BOT_ID,
@@ -62,6 +63,7 @@ BOT_ENTRY_RULES = {}
 UNSET_ENTRY_RANGE = object()
 REPLAY_SERVICES = {}
 DECISION_SERVICES = {}
+LIVE_ROOM_SERVICES = {}
 STARTUP_CHECK_SECONDS = 0.35
 RESULT_SYNC_LOCK = threading.Lock()
 RESULT_SYNC_CANCEL = threading.Event()
@@ -717,6 +719,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         if path == "/api/stats":
             json_response(self, build_payload())
+            return
+        if path == '/api/live-room':
+            service = LIVE_ROOM_SERVICES.setdefault(str(ROOT), LiveRoomService(ROOT))
+            try:
+                json_response(self, service.response())
+            except (OSError, ValueError) as exc:
+                json_response(self, {'error': f'Could not read live room data: {exc}'}, status=500)
             return
         if path == "/api/results/status":
             json_response(self, result_sync_status())

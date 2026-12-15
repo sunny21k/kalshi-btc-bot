@@ -13,11 +13,12 @@ import { useResultSync } from './hooks/useResultSync';
 import { useTheme } from './hooks/useTheme';
 import { useAppNavigation } from './hooks/useAppNavigation';
 import type { TabId } from './types/bots';
+const LiveRoom = React.lazy(() => import('./components/live/LiveRoom').then(module => ({ default: module.LiveRoom })));
 
 export function App() {
-  const { data, updated, load, setResultSync, loadError } = useDashboardData();
-  const { theme, toggleTheme } = useTheme();
   const location = useAppNavigation();
+  const { data, updated, load, setResultSync, loadError } = useDashboardData(location.page === 'bots');
+  const { theme, toggleTheme } = useTheme();
   const [activeTab, setActiveTab] = React.useState<TabId>('btc15_paper');
   const { botAction, actionError } = useBotActions(data?.bots ?? [], load);
   const { syncRequestPending, stopRequestPending, refreshError, updateResults, stopResultsRefresh } =
@@ -36,6 +37,7 @@ export function App() {
         onUpdateResults={updateResults}
         onStopRefresh={stopResultsRefresh}
       />
+      {location.page === 'live' && <main className="live-room-frame"><React.Suspense fallback={<p className="live-room-loading" role="status">Opening live room…</p>}><LiveRoom /></React.Suspense><DashboardFooter updated="" showUpdates={false} /></main>}
       {location.page === 'info' && (
         <main className="info-frame mx-auto max-w-[1180px]">
           <InfoPage section={location.section} />

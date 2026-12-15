@@ -1,12 +1,13 @@
 {
-  "version": "1.1.7",
-  "sourceHash": "957cde2d4fc9195b53ac30265adce6565aa185917706d64205c4888ba0b88675",
+  "version": "1.1.8",
+  "sourceHash": "04809e8765c17667faa4909a68183655740be77717fb6fb9516d7a696f57fe7a",
   "releases": [
     {
-      "version": "1.1.7",
+      "version": "1.1.8",
       "date": "2026-12-13",
       "title": "Dashboard update",
       "changes": [
+        "Added a Live trading room with sampled BTC candles, YES/NO order-book depth, bot trade markers, and current-market positions and activity.",
         "Added a skipped-trade explorer with grouped market decisions, settlement lookups, and clearer entry and order execution explanations.",
         "Expanded bot settings with entry checks and scalp exits, and redesigned Settings and Bot Details with prominent actions and sectioned dialogs.",
         "Added a visual entry-rule builder and reported pass/fail conditions, with rule priority, saved-change tracking, and historical-sample states."

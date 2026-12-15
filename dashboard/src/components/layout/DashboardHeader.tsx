@@ -18,7 +18,7 @@ type Props = {
 export function DashboardHeader({ theme, onToggleTheme, sync, syncRequestPending, stopRequestPending, onUpdateResults, onStopRefresh, activePage = 'bots', dashboardReady = true }: Props) {
   return (
     <header className="surface-header border-b px-4 py-3">
-      <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-3">
+      <div className={`mx-auto flex ${activePage === 'live' ? 'max-w-[1416px]' : 'max-w-[1180px]'} flex-wrap items-center justify-between gap-3`}>
         <div className="app-header-navigation">
           <div className="app-brand flex items-center gap-2">
             <Gauge size={18} className="accent-text" />
@@ -26,6 +26,7 @@ export function DashboardHeader({ theme, onToggleTheme, sync, syncRequestPending
           </div>
           <nav className="app-navigation" aria-label="Main navigation">
             <AppLink href="/bots" aria-current={activePage === 'bots' ? 'page' : undefined}>Bots</AppLink>
+            <AppLink href="/live" aria-current={activePage === 'live' ? 'page' : undefined}>Live</AppLink>
             <AppLink href="/info" aria-current={activePage === 'info' ? 'page' : undefined}>Info & FAQ</AppLink>
           </nav>
         </div>

@@ -1,5 +1,33 @@
 # kalshi-btc-bot
 
+## Live trading room
+
+Open **Live** beside **Bots** in the top navigation, or go directly to `/live`.
+The room watches the current BTC 15-minute market independently of the bots:
+Coinbase BTC-USD, the market target and countdown, YES/NO bid/ask prices,
+order-book depth, bot decisions, current-market orders, and ledger positions.
+Opening the page does not start bots, submit orders, or reconcile trades.
+
+The BTC chart offers sampled 5-second, 15-second, and 1-minute candles.
+Switch to YES or NO to see contract quotes. Click a trade marker or row for
+its existing details and replay. Earlier BTC samples can come from one labeled
+bot recording; live quote history begins with the room monitor. Missing
+observations stay empty. Live markers use order-attempt time because exact
+exchange fill times were not recorded. Paper stop markers show entry and sale
+at their separate timestamps.
+
+Market data updates about every two seconds plus feed latency. Stale prices
+retain their receipt times and are labeled delayed; they do not become new
+candles. Open positions come from bot ledgers, rather than an account-wide
+portfolio query. Quoted P/L uses the current sell bid, actual live fill cost,
+filled quantity, and recorded fees. Missing live fill costs/fees, stale bids,
+and expired markets leave quoted P/L unavailable. Exit fees and available fill
+size are not modeled in that quote.
+
+The demand-driven monitor pauses after roughly 25 seconds without a visible
+Live page requesting data. It never changes bot lifecycles. Restart the
+dashboard server once after updating to expose `/api/live-room`.
+
 ## Dashboard bot settings and details
 
 **Settings** and **Bot Details** sit beside each bot's Start/Stop control.
