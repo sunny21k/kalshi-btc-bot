@@ -1,7 +1,8 @@
-import { Gauge, Moon, RefreshCw, Square, Sun } from 'lucide-react';
+import { Moon, RefreshCw, Square, Sun } from 'lucide-react';
 import type { ResultSync } from '../../types/dashboard';
 import type { AppPage } from '../../types/navigation';
 import { AppLink } from './AppLink';
+import { LogoMark } from './LogoMark';
 
 type Props = {
   theme: string;
@@ -21,7 +22,7 @@ export function DashboardHeader({ theme, onToggleTheme, sync, syncRequestPending
       <div className={`mx-auto flex ${activePage === 'live' ? 'max-w-[1416px]' : 'max-w-[1180px]'} flex-wrap items-center justify-between gap-3`}>
         <div className="app-header-navigation">
           <AppLink href="/" aria-label="Kalshi BTC home" className="app-brand flex items-center gap-2">
-            <Gauge size={18} className="accent-text" />
+            <LogoMark size={29} />
             <span className="text-lg font-semibold tracking-tight">Kalshi BTC</span>
           </AppLink>
           <nav className="app-navigation" aria-label="Main navigation">
