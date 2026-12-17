@@ -6,6 +6,7 @@ import { loadModule } from './helpers/load-module.mjs';
 import { dashboardFixture } from './helpers/fixtures.mjs';
 
 const { executionEvidence } = await loadModule('../../src/lib/orderExecution.ts');
+const { unfilledExplanation } = await loadModule('../../src/lib/orderExecution.ts');
 const { OrderExecution } = await loadModule('../../src/components/trades/OrderExecution.tsx');
 const { BotWorkspace } = await loadModule('../../src/components/bots/BotWorkspace.tsx');
 const { EntryRuleEditor } = await loadModule('../../src/components/bots/EntryRuleEditor.tsx');
@@ -58,6 +59,61 @@ test('exchange-provided cancellation reasons are retained without inventing one 
   const evidence = executionEvidence({ fill_status: 'UNFILLED', response: JSON.stringify({ order: { cancel_reason: 'market_closed' } }) });
   assert.equal(evidence.responseReason, 'market_closed');
   assert.equal(executionEvidence({ fill_status: 'UNFILLED', response: '{}' }).responseReason, '');
+});
+
+test('a thin decision book is quantified without claiming that IOC requires the entire order to fill', () => {
+  const row = { fill_status: 'UNFILLED', side: 'YES', filled_count: '0', submitted_count: '54', entry_price: '.91', entry_order_context: JSON.stringify({ bestAsk: .91, visibleContractsAtLimit: .01, timeInForce: 'immediate_or_cancel' }) };
+  const evidence = executionEvidence(row), diagnosis = unfilledExplanation(evidence);
+  assert.equal(diagnosis.confirmedCause, false);
+  assert.equal(diagnosis.title, 'Quoted size did not cover the full order');
+  assert.match(diagnosis.summary, /0.01 contracts/);
+  assert.match(diagnosis.summary, /shortfall of 53.99/);
+  assert.match(diagnosis.summary, /IOC allows partial fills/);
+  assert.ok(Math.abs(evidence.sizeShortfall - 53.99) < 1e-8);
+});
+
+test('adequate earlier liquidity is distinguished from a confirmed execution cause', () => {
+  const row = { fill_status: 'UNFILLED', side: 'YES', filled_count: '0', submitted_count: '54', entry_price: '.9120', timestamp: '2026-12-25T19:27:36.295Z', entry_order_context: JSON.stringify({ bestAsk: .912, visibleContractsAtLimit: 977.98, timeInForce: 'immediate_or_cancel', bookAt: '2026-12-25T19:27:36.274Z' }), response: JSON.stringify({ fill_count: '0.00', remaining_count: '0.00', ts_ms: Date.parse('2026-12-25T19:27:36.702Z') }) };
+  const evidence = executionEvidence(row), diagnosis = unfilledExplanation(evidence), html = render(OrderExecution, { row });
+  assert.equal(diagnosis.title, 'Enough size was displayed, but none matched');
+  assert.equal(diagnosis.confirmedCause, false);
+  assert.equal(evidence.bookToOrderMs, 21);
+  assert.equal(evidence.bookToExchangeMs, 428);
+  assert.equal(evidence.priceHeadroom, 0);
+  assert.equal(evidence.sizeShortfall, 0);
+  assert.match(html, /977.98 contracts/);
+  assert.match(html, /54 contracts at a maximum of 91.20¢/);
+  assert.match(html, /428 ms after snapshot/);
+  assert.match(html, /Exchange cancellation reason: not returned/);
+  assert.match(html, /18.11×/);
+  assert.match(html, /not measured network latency/);
+  assert.doesNotMatch(html, /Order rejected: insufficient balance|insufficient liquidity/);
+});
+
+test('a price above the limit is described as a decision-time quote, never as an invented exchange rejection', () => {
+  const evidence = executionEvidence({ fill_status: 'UNFILLED', side: 'NO', filled_count: '0', submitted_count: '10', entry_price: '.89', entry_order_context: JSON.stringify({ bestAsk: .91, visibleContractsAtLimit: 0 }) });
+  const diagnosis = unfilledExplanation(evidence);
+  assert.equal(diagnosis.title, 'The limit was below the quoted ask');
+  assert.match(diagnosis.summary, /2.00¢ above your limit/);
+  assert.equal(diagnosis.confirmedCause, false);
+  assert.equal(evidence.responseReason, '');
+});
+
+test('an explicit venue reason takes priority over the earlier snapshot', () => {
+  const evidence = executionEvidence({ fill_status: 'UNFILLED', filled_count: '0', submitted_count: '1', entry_price: '.85', entry_order_context: JSON.stringify({ bestAsk: .85, visibleContractsAtLimit: 200 }), response: JSON.stringify({ order: { cancel_reason: 'market_closed' } }) });
+  const diagnosis = unfilledExplanation(evidence);
+  assert.equal(diagnosis.confirmedCause, true);
+  assert.match(diagnosis.summary, /market closed/);
+  assert.doesNotMatch(diagnosis.summary, /price moved/);
+});
+
+test('missing or inconsistent timestamps do not produce invented latency measurements', () => {
+  const missing = executionEvidence({ fill_status: 'UNFILLED' });
+  assert.equal(missing.bookToOrderMs, null);
+  assert.equal(missing.bookToExchangeMs, null);
+  const reversed = executionEvidence({ timestamp: '2026-12-25T19:27:35Z', entry_order_context: '{"bookAt":"2026-12-25T19:27:36Z"}', response: '{"ts_ms":1}' });
+  assert.equal(reversed.bookToOrderMs, null);
+  assert.equal(reversed.bookToExchangeMs, null);
 });
 
 test('the new NO-only live workspace starts with independent zeroed stats and NO-only rule choices', () => {

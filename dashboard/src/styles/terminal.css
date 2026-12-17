@@ -42,3 +42,15 @@ input[type='number'] {
   outline: 2px solid var(--primary);
   outline-offset: -2px;
 }
+.order-cause-source { display: grid; gap: 5px; margin-top: 14px; padding: 11px 13px; border-left: 2px solid var(--warning); background: var(--soft-bg); }
+.order-cause-source > span { color: var(--muted); font-size: 11px; }
+.order-cause-source > strong { font-size: 12px; font-weight: 500; }
+.order-recorded-timeline { border-top: 1px solid var(--row-border); padding-top: 17px; margin-top: 20px; }
+.order-recorded-timeline h4 { font-size: 12px; font-weight: 500; }
+.order-recorded-timeline ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 14px; }
+.order-recorded-timeline li { display: grid; align-content: start; gap: 6px; min-width: 0; }
+.order-recorded-timeline li > span { font-size: 11px; color: var(--muted); }
+.order-recorded-timeline time { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 12px; }
+.order-recorded-timeline small, .order-recorded-timeline > p { font-size: 11px; color: var(--muted); line-height: 1.7; }
+.order-recorded-timeline > p { margin-top: 13px; }
+@media (max-width: 540px) { .order-recorded-timeline ol { grid-template-columns: minmax(0, 1fr); gap: 15px; } }

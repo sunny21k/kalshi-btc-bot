@@ -1,6 +1,6 @@
 import type { RuleEvaluation, RuleCheck } from '../types/bots';
 import type { TradeRow } from '../types/trades';
-import { executionEvidence } from './orderExecution';
+import { executionEvidence, unfilledExplanation } from './orderExecution';
 
 export type DecisionExplanation = { title: string; summary: string; facts: Array<RuleCheck & { rule?: string }>; raw: string };
 export type DecisionSample = {
@@ -90,8 +90,7 @@ export function orderExplanation(row: TradeRow): DecisionExplanation {
   const result = (title: string, summary: string) => ({ title, summary, facts: [], raw });
   if (status === 'FILLED') return result('Order filled', `${row.filled_count || '?'} of ${row.submitted_count || row.contracts || '?'} requested contracts filled. Entry conditions and execution are separate checks.`);
   if (status === 'PARTIAL') return result('Order partially filled', `${row.filled_count || '?'} of ${row.submitted_count || row.contracts || '?'} requested contracts filled. The remaining quantity did not fill.`);
-  if (status === 'UNFILLED') return result('No contracts filled at the limit price',
-    `${evidence.tif === 'immediate_or_cancel' ? 'The immediate-or-cancel order matched zero contracts before its remainder was canceled.' : 'The recorded order filled zero contracts at its limit price.'} ${evidence.responseReason ? `Exchange reason: ${evidence.responseReason}` : 'The saved response does not establish whether the price moved or available size disappeared.'}`);
+  if (status === 'UNFILLED') { const diagnosis = unfilledExplanation(evidence); return result(diagnosis.title, diagnosis.summary); }
   if (status === 'REJECTED') {
     if (/insufficient.*(balance|fund)/i.test(raw)) return result('Order rejected: insufficient balance', 'The exchange reported insufficient available trading funds for this order.');
     if (/401|403|unauthorized|authentication/i.test(raw)) return result('Order rejected: access error', 'The exchange rejected the request’s authentication or permissions.');
