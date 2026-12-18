@@ -1,0 +1,80 @@
+body { font-size: 14px; line-height: 1.6; }
+.app-navigation a { font-size: 14px; }
+.app-brand { text-decoration: none; }
+.app-brand > span { font-size: 20px; }
+.header-dashboard-link { display: inline-flex; align-items: center; padding: 9px 15px; border-radius: 5px; background: var(--primary); color: var(--panel-bg); font-size: 13px; font-weight: 600; }
+:root[data-theme='dark'] .header-dashboard-link { color: #10291f; }
+.bot-nav-heading { font-size: 11px; color: var(--muted-strong); }
+.bot-nav-title { font-size: 14px; }
+.bot-nav-detail { font-size: 12px; color: var(--muted); }
+.bot-control-description { font-size: 14px; line-height: 1.7; }
+.bot-control-metadata, .bot-saved-summary, .bot-control-log, .bot-field-help { font-size: 12px; }
+.bot-control-action button, .bot-settings-action, .bot-details-trigger { font-size: 13px; }
+.bot-diagnostics, .diagnostic-column, .diagnostic-context { font-size: 13px; }
+.diagnostic-column h3, .diagnostic-health h3 { font-size: 14px; }
+.diagnostic-context dt, .diagnostic-price > span, .diagnostic-footnote { font-size: 12px; }
+.trade-summary-heading { font-size: 15px; }
+.trade-summary-overview dt, .trade-summary-counts dt, .side-breakdown thead th { font-size: 12px; }
+.trade-summary-overview dd { font-weight: 600; }
+.side-breakdown tbody th, .side-breakdown td { font-size: 13px; }
+.trade-table, .trade-table td, .table-time, .table-id, .table-strategy, .table-reason, .trade-ticker { font-size: 12px; line-height: 1.65; }
+.trade-table th { font-size: 12px; font-weight: 500; color: var(--muted-strong); }
+.trade-table td, .trade-table th { padding-inline: 12px; }
+.trade-table td.table-status { padding-right: 18px; }
+.trade-table-heading h2 { font-size: 15px; }
+.table-status { font-size: 11px; font-weight: 600; }
+.table-profit { font-weight: 600; }
+.performance-toolbar > div > div { font-size: 12px; }
+.performance-ranges button, .performance-modes button { font-size: 12px; min-height: 33px; }
+.performance-chart-heading .muted-text { font-size: 12px; }
+.performance-footnote, .performance-day-detail > .muted-text, .performance-stat dt { font-size: 12px; }
+.performance-stat dd { font-size: 17px; }
+.performance-weekdays { color: var(--muted-strong); font-size: 12px; }
+.performance-day .day-number { font-size: 13px; font-weight: 500; }
+.performance-day .day-profit { font-size: 11px; font-weight: 600; }
+.performance-day-detail .muted-heading { font-size: 13px; }
+.recharts-cartesian-axis-tick-value { font-size: 12px; fill: var(--muted); }
+.rule-monitor, .rule-monitor h3 { font-size: 14px; }
+.rule-monitor-row, .rule-monitor-checks dt, .rule-monitor-checks dd, .rule-monitor-status { font-size: 12px; }
+.rule-monitor .rule-check-label, .rule-monitor .rule-check-value { font-size: 12px; }
+.rule-monitor-heading > div > span, .rule-monitor-observed, .rule-monitor-observed small, .rule-verdict, .rule-monitor-decision, .rule-check-indicator { font-size: 12px; }
+.rule-monitor-conditions dt, .rule-monitor-conditions dd { font-size: 12px; }
+.rule-monitor-name strong { font-size: 14px; }
+.diagnostic-heading > span, .diagnostic-health-heading > span, .diagnostic-market, .diagnostic-health-context { font-size: 12px; }
+.diagnostic-reasons li, .diagnostic-outcome > p { font-size: 13px; }
+.replay-controls label, .replay-window-control, .replay-window-control select, .replay-chart-title span, .replay-quality, .replay-observed-at, .replay-facts dt { font-size: 12px; }
+.room-title-row h1 { font-size: 22px; }
+.room-quote > span, .room-quote > small, .room-panel-heading > a, .room-source-note { font-size: 12px; }
+.room-quote > strong { font-size: 20px; }
+.room-tabs button, .room-intervals button, .room-chart-caption, .room-chart-caption > span, .room-depth-note { font-size: 12px; }
+.room-panel-heading h2 { font-size: 15px; }
+.room-axis { font-size: 13px; }
+.room-bot-reason, .room-bot-row p { font-size: 13px; }
+.trade-detail-body { font-size: 14px; }
+.trade-detail-header p, .trade-detail-facts dt, .trade-detail-source-note, .order-execution-facts dt, .order-execution-facts dd { font-size: 13px; }
+.order-outcome-summary, .trade-detail-explanation { font-size: 14px; }
+.order-outcome-label, .order-decision-book > p, .order-exchange-evidence { font-size: 12px; }
+.trade-detail-tabs button { font-size: 14px; }
+.bot-settings-dialog label, .bot-settings-dialog input, .bot-settings-dialog select, .bot-rules-dialog p, .bot-rules-dialog dd { font-size: 13px; }
+.start-dialog-body > p { font-size: 14px; }
+.start-dialog-rules p, .start-dialog-facts, .start-dialog-rules li > div, .start-dialog-body > .start-dialog-note { font-size: 12px; }
+.dashboard-footer { opacity: 1; font-size: 12px; }
+.performance-view-tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--row-border); }
+.performance-view-tabs button { padding: 13px 0; border-bottom: 2px solid transparent; color: var(--muted); font-size: 13px; }
+.performance-view-tabs button[aria-selected='true'] { color: var(--text); border-bottom-color: var(--primary); font-weight: 600; }
+.day-trades-panel { min-width: 0; padding: 23px 0; }
+.day-trades-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 18px; }
+.day-trades-heading h3 { font-size: 23px; font-weight: 600; letter-spacing: -.03em; }
+.day-trades-heading p, .day-trades-bot { color: var(--muted); font-size: 12px; }
+.day-trades-bot { display: block; margin-bottom: 5px; }
+.day-trades-controls { display: flex; gap: 7px; }
+.day-trades-controls button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--border); padding: 9px; font-size: 12px; }
+.day-trade-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding: 22px 0; margin-top: 17px; border-block: 1px solid var(--row-border); }
+.day-trade-summary dt { color: var(--muted); font-size: 12px; margin-bottom: 7px; }
+.day-trade-summary dd { font-size: 25px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.day-trades-note { margin: 15px 0; color: var(--muted-strong); font-size: 12px; line-height: 1.8; }
+.day-trades-empty, .day-trades-error { padding: 35px 20px; background: var(--soft-bg); border: 1px solid var(--border); border-radius: 6px; margin-top: 20px; }
+.day-trades-empty h3 { font-size: 17px; font-weight: 500; }
+.day-trades-empty p { margin-top: 7px; color: var(--muted); }
+.day-trades-error button { margin-top: 13px; border: 1px solid var(--border); padding: 8px 12px; }
+@media (max-width: 620px) { .day-trade-summary { grid-template-columns: minmax(0, 1fr); gap: 17px; } .day-trade-summary > div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; } .day-trade-summary dd { font-size: 21px; } .app-header-navigation .app-navigation { flex-basis: 100%; gap: 20px; } .app-navigation a { font-size: 13px; } }

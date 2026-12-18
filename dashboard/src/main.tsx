@@ -8,5 +8,8 @@ import './styles/market-charts.css';
 import './styles/dialogs.css';
 import './styles/motion.css';
 import './styles/workspace.css';
+import './styles/readability.css';
+import './styles/terminal.css';
+import './styles/home.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(<App />);

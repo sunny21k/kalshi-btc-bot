@@ -15,6 +15,7 @@ import { useAppNavigation } from './hooks/useAppNavigation';
 import type { TabId } from './types/bots';
 import { DashboardSkeleton, LiveRoomSkeleton } from './components/loading/Skeleton';
 import { StartBotDialog } from './components/bots/StartBotDialog';
+import { LandingPage } from './components/home/LandingPage';
 const LiveRoom = React.lazy(() => import('./components/live/LiveRoom').then(module => ({ default: module.LiveRoom })));
 
 export function App() {
@@ -40,6 +41,7 @@ export function App() {
         onUpdateResults={updateResults}
         onStopRefresh={stopResultsRefresh}
       />
+      {location.page === 'home' && <LandingPage />}
       {location.page === 'live' && <main className="live-room-frame"><React.Suspense fallback={<LiveRoomSkeleton />}><LiveRoom /></React.Suspense><DashboardFooter updated="" showUpdates={false} /></main>}
       {location.page === 'info' && (
         <main className="info-frame mx-auto max-w-[1180px]">
@@ -49,6 +51,7 @@ export function App() {
       )}
       {location.page === 'bots' && data && (
         <main id="bots" className="dashboard-frame mx-auto max-w-[1180px]">
+          <h1 className="sr-only">Bot dashboard</h1>
           <BotSidebar active={activeTab} onChange={setActiveTab} data={data} />
           <section className="dashboard-content">
             {loadError && <p className="money-negative text-xs" role="status">Connection update: {loadError}. Retrying automatically.</p>}

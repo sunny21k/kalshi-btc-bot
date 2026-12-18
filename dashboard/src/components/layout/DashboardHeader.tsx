@@ -17,20 +17,22 @@ type Props = {
 
 export function DashboardHeader({ theme, onToggleTheme, sync, syncRequestPending, stopRequestPending, onUpdateResults, onStopRefresh, activePage = 'bots', dashboardReady = true }: Props) {
   return (
-    <header className="surface-header border-b px-4 py-3">
+    <header className={`surface-header border-b px-4 py-3${activePage === 'home' ? ' landing-header' : ''}`}>
       <div className={`mx-auto flex ${activePage === 'live' ? 'max-w-[1416px]' : 'max-w-[1180px]'} flex-wrap items-center justify-between gap-3`}>
         <div className="app-header-navigation">
-          <div className="app-brand flex items-center gap-2">
+          <AppLink href="/" aria-label="Kalshi BTC home" className="app-brand flex items-center gap-2">
             <Gauge size={18} className="accent-text" />
-            <h1 className="text-lg font-semibold tracking-tight">Kalshi BTC</h1>
-          </div>
+            <span className="text-lg font-semibold tracking-tight">Kalshi BTC</span>
+          </AppLink>
           <nav className="app-navigation" aria-label="Main navigation">
+            <AppLink href="/" aria-current={activePage === 'home' ? 'page' : undefined}>Home</AppLink>
             <AppLink href="/bots" aria-current={activePage === 'bots' ? 'page' : undefined}>Bots</AppLink>
             <AppLink href="/live" aria-current={activePage === 'live' ? 'page' : undefined}>Live</AppLink>
             <AppLink href="/info" aria-current={activePage === 'info' ? 'page' : undefined}>Info & FAQ</AppLink>
           </nav>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {activePage === 'home' && <AppLink className="header-dashboard-link" href="/bots">Open dashboard</AppLink>}
           <button
             onClick={onToggleTheme}
             className="surface-button inline-flex items-center gap-2 border px-3 py-2 text-sm font-medium"

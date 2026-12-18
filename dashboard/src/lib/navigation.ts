@@ -9,6 +9,7 @@ export const INFO_SECTIONS: Array<{ id: InfoSection; label: string }> = [
 
 export function readAppLocation(pathname: string): AppLocation {
   const [page, section] = pathname.replace(/^\/+|\/+$/g, '').split('/');
+  if (!page || page === 'home') return { page: 'home', section: 'overview' };
   if (page === 'live') return { page: 'live', section: 'overview' };
   if (page !== 'info') return { page: 'bots', section: 'overview' };
   return { page: 'info', section: INFO_SECTIONS.some(item => item.id === section) ? section as InfoSection : 'overview' };

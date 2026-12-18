@@ -1,0 +1,44 @@
+/* Fixed-width quantities, matte surfaces, and structural borders. */
+.tabular-nums,
+.table-number, .table-time, .table-id, .trade-ticker, .table-strategy,
+.trade-summary-overview dd, .trade-summary-counts dd, .side-breakdown td,
+.performance-net, .performance-stat dd, .performance-day .day-profit,
+.performance-day-detail strong, .day-trade-summary dd,
+.recharts-cartesian-axis-tick-value,
+.room-quote > strong, .room-clock, .room-depth-row > span,
+.room-depth-mid > strong, .room-chart-caption > span, .room-axis,
+.diagnostic-context dd, .diagnostic-price > strong,
+.rule-monitor-conditions dd, .order-fill-count, .order-execution-facts dd,
+.trade-detail-facts dd, .trade-detail-price-window li,
+.replay-facts dd, .replay-timeline output, .start-dialog-budget strong,
+input[type='number'] {
+  font-family: var(--font-mono);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -.025em;
+}
+
+.surface-card, .surface-panel, .room-panel, .bot-overview,
+.performance-section, .trade-history, .order-execution,
+.day-trades-empty, .day-trades-error,
+.room-market-chart, .replay-candle-chart, .replay-quote-chart {
+  border-radius: 3px;
+  box-shadow: none;
+}
+.surface-button, .primary-button, .live-button, .danger-button,
+.bot-settings-action, .bot-details-trigger, .trade-detail-header button,
+.faq-search, .performance-ranges button, .performance-modes button,
+.performance-day { border-radius: 3px; }
+.tab-button { border-radius: 0 3px 3px 0; }
+.trade-detail-dialog, .start-bot-dialog, .pnl-tooltip { border-radius: 4px; box-shadow: none; }
+.header-dashboard-link { border-radius: 3px; }
+:root[data-theme='dark'] .header-dashboard-link { color: var(--app-bg); }
+.performance-view-tabs button, .settings-tabs button { border-radius: 0; }
+.live-room-frame, :root[data-theme='dark'] .live-room-frame { --room-no: var(--primary); }
+.room-yes-text, .room-no-text { color: var(--text); }
+.room-bid-line { stroke: var(--chart-line); }
+.room-quote-legend > i:first-child { background: var(--chart-line); }
+.room-marker-yes { color: var(--chart-line); }
+.performance-day:focus-visible, .home-preview-tabs button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
