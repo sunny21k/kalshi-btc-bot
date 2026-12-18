@@ -1,0 +1,22 @@
+button, a, summary { transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease; }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: .55; }
+.bot-workspace, .live-room, .info-content { animation: view-arrive 300ms var(--ease-out) both; }
+.bot-workspace > * { animation: view-arrive 320ms var(--ease-out) both; }
+.bot-workspace > :nth-child(2) { animation-delay: 35ms; }
+.bot-workspace > :nth-child(3) { animation-delay: 65ms; }
+.bot-workspace > :nth-child(4) { animation-delay: 95ms; }
+.trade-detail-dialog, .start-bot-dialog[open] { animation: dialog-arrive 240ms var(--ease-out) both; }
+.start-bot-dialog[open]::backdrop { animation: backdrop-arrive 180ms ease both; }
+.trade-table tbody tr, .performance-day { transition: background-color 150ms ease, box-shadow 150ms ease; }
+.performance-day:not(:disabled):hover { box-shadow: inset 0 0 0 1px var(--border); }
+.action-spinner { animation: action-turn 1s linear infinite; }
+.bot-action-progress { margin-top: 15px; color: var(--muted-strong); font-size: 11px; }
+@keyframes view-arrive { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@keyframes dialog-arrive { from { opacity: 0; transform: translateY(9px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes backdrop-arrive { from { opacity: 0; } to { opacity: 1; } }
+@keyframes action-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  button:active:not(:disabled) { transform: none; }
+}

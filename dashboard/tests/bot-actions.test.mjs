@@ -81,6 +81,26 @@ test('a changed settings fingerprint invalidates the open review without startin
   assert.match(h.actions.getSnapshot().error, /Settings changed/);
 });
 
+test('double clicks cannot submit overlapping bot commands and pending controls describe the real request', async context => {
+  let finish;
+  const h = harness(context, () => new Promise(resolve => { finish = resolve; }));
+  const request = h.actions.botAction('btc15_paper', 'start', '100');
+  assert.deepEqual(h.actions.getSnapshot().pending, { botId: 'btc15_paper', action: 'start' });
+  await h.actions.botAction('btc15_paper', 'start', '100');
+  assert.equal(h.requests.length, 1);
+  const html = renderToStaticMarkup(React.createElement(BotControl, { bot: h.bots[0], onAction() {}, pendingAction: h.actions.getSnapshot().pending }));
+  assert.match(html, /Starting…/);
+  assert.match(html, /aria-busy="true"/);
+  assert.match(html, /checking its status/);
+  h.bots[0].running = true;
+  const afterPoll = renderToStaticMarkup(React.createElement(BotControl, { bot: h.bots[0], onAction() {}, pendingAction: h.actions.getSnapshot().pending }));
+  assert.match(afterPoll, /Starting…/);
+  assert.doesNotMatch(afterPoll, /Stopping…/);
+  finish(new Response('{}', { status: 200 }));
+  await request;
+  assert.equal(h.actions.getSnapshot().pending, null);
+});
+
 test('rejected commands expose their error, clear pending state and are never retried', async context => {
   const h = harness(context, () => new Response('{"message":"Stop the other live bot first"}', { status: 409 }));
   await h.actions.botAction('btc15_no_live', 'start', '100', '0');

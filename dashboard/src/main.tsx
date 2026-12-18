@@ -6,5 +6,6 @@ import './styles/loading.css';
 import './styles/charts.css';
 import './styles/market-charts.css';
 import './styles/dialogs.css';
+import './styles/motion.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(<App />);

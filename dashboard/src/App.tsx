@@ -22,7 +22,7 @@ export function App() {
   const { data, updated, load, setResultSync, loadError } = useDashboardData(location.page === 'bots');
   const { theme, toggleTheme } = useTheme();
   const [activeTab, setActiveTab] = React.useState<TabId>('btc15_paper');
-  const { botAction, actionError, confirmation, confirmStart, cancelStart } = useBotActions(data?.bots ?? [], load);
+  const { botAction, actionError, confirmation, confirmStart, cancelStart, pendingAction } = useBotActions(data?.bots ?? [], load);
   const { syncRequestPending, stopRequestPending, refreshError, updateResults, stopResultsRefresh } =
     useResultSync(data?.resultSync, setResultSync, load);
 
@@ -58,7 +58,7 @@ export function App() {
               </div>
             )}
             <ResultSyncStatus sync={data.resultSync} pending={syncRequestPending} error={refreshError} />
-            <BotWorkspace key={activeTab} active={activeTab} data={data} onAction={botAction} onSettingsSaved={load} />
+            <BotWorkspace key={activeTab} active={activeTab} data={data} onAction={botAction} onSettingsSaved={load} pendingAction={pendingAction} />
             <DashboardFooter updated={updated} />
           </section>
         </main>
