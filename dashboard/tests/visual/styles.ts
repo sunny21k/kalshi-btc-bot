@@ -6,3 +6,6 @@ import '../../src/styles/market-charts.css';
 import '../../src/styles/dialogs.css';
 import '../../src/styles/motion.css';
 import '../../src/styles/workspace.css';
+import '../../src/styles/readability.css';
+import '../../src/styles/terminal.css';
+import '../../src/styles/home.css';

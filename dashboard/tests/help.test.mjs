@@ -16,7 +16,8 @@ const render = (component, props) => renderToStaticMarkup(React.createElement(co
 const noAction = () => { throw new Error('Help must not send bot commands'); };
 
 test('navigation handles direct help links and safely defaults unknown routes', () => {
-  for (const path of ['/', '/bots', '/unknown']) assert.deepEqual(readAppLocation(path), { page: 'bots', section: 'overview' });
+  for (const path of ['/', '/home']) assert.deepEqual(readAppLocation(path), { page: 'home', section: 'overview' });
+  for (const path of ['/bots', '/unknown']) assert.deepEqual(readAppLocation(path), { page: 'bots', section: 'overview' });
   for (const section of INFO_SECTIONS) assert.deepEqual(readAppLocation(`/info/${section.id}`), { page: 'info', section: section.id });
   assert.deepEqual(readAppLocation('/info'), { page: 'info', section: 'overview' });
   assert.deepEqual(readAppLocation('/info/faq/'), { page: 'info', section: 'faq' });

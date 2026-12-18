@@ -21,6 +21,15 @@ window.fetch = async (url, options) => {
     return new Response(JSON.stringify(fixture), { status: 200 });
   }
   if (String(url) === '/api/results/status') return new Response('{}', { status: 200 });
+  if (String(url).startsWith('/api/trades/day?')) {
+    const params = new URL(String(url), location.origin).searchParams;
+    const date = params.get('date')!, botId = params.get('botId')!;
+    const rows = Array.from({ length: 26 }, (_, index) => ({ ...fixture.noLive.recent[0], bot_id: botId,
+      trade_id: `day-preview-${String(index + 1).padStart(3, '0')}`, timestamp: `${date}T${String(10 + Math.floor(index / 4)).padStart(2, '0')}:${String(index % 4 * 15).padStart(2, '0')}:00-05:00`,
+      fill_status: index % 7 === 0 ? 'UNFILLED' : 'FILLED', filled_count: index % 7 === 0 ? '0' : '117',
+      profit_loss: index % 7 === 0 ? '0' : index % 5 === 0 ? '-99.45' : '16.51', actual_result: index % 7 === 0 ? '' : 'NO' }));
+    return new Response(JSON.stringify({ botId, date, timezone: 'America/New_York', kind: botId.includes('live') ? 'live' : 'paper', dateBasis: 'entry', total: rows.length, rows, summary: days.find(day => day.date === date) ?? null, excluded: { invalidDate: 0, invalidProfitLoss: 0, duplicates: 0 } }), { status: 200 });
+  }
   throw new Error('No external requests in the design preview');
 };
 function Preview() {
