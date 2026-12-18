@@ -14,6 +14,7 @@ import { useTheme } from './hooks/useTheme';
 import { useAppNavigation } from './hooks/useAppNavigation';
 import type { TabId } from './types/bots';
 import { DashboardSkeleton, LiveRoomSkeleton } from './components/loading/Skeleton';
+import { StartBotDialog } from './components/bots/StartBotDialog';
 const LiveRoom = React.lazy(() => import('./components/live/LiveRoom').then(module => ({ default: module.LiveRoom })));
 
 export function App() {
@@ -21,12 +22,13 @@ export function App() {
   const { data, updated, load, setResultSync, loadError } = useDashboardData(location.page === 'bots');
   const { theme, toggleTheme } = useTheme();
   const [activeTab, setActiveTab] = React.useState<TabId>('btc15_paper');
-  const { botAction, actionError } = useBotActions(data?.bots ?? [], load);
+  const { botAction, actionError, confirmation, confirmStart, cancelStart } = useBotActions(data?.bots ?? [], load);
   const { syncRequestPending, stopRequestPending, refreshError, updateResults, stopResultsRefresh } =
     useResultSync(data?.resultSync, setResultSync, load);
 
   return (
     <div className="app-shell min-h-screen">
+      {confirmation && <StartBotDialog review={confirmation} onConfirm={() => void confirmStart()} onCancel={cancelStart} />}
       <DashboardHeader
         theme={theme}
         onToggleTheme={toggleTheme}

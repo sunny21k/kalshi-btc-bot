@@ -1,0 +1,32 @@
+.start-bot-dialog { position: fixed; inset: 0; margin: auto; width: min(520px, calc(100vw - 32px)); max-height: min(850px, 90dvh); overflow: auto; border: 1px solid var(--border); border-radius: 11px; padding: 0; background: var(--panel-bg); color: var(--text); box-shadow: 0 28px 100px #02081040; }
+.start-bot-dialog::backdrop { background: #060d16a6; backdrop-filter: blur(4px); }
+.start-bot-dialog > header { display: flex; justify-content: space-between; gap: 20px; padding: 27px 28px 22px; border-bottom: 1px solid var(--row-border); }
+.start-dialog-eyebrow { display: block; margin-bottom: 10px; color: var(--warning); font-size: 10px; font-weight: 500; letter-spacing: .13em; }
+.start-bot-dialog h2 { font-size: 23px; font-weight: 500; letter-spacing: -.04em; }
+.start-bot-dialog > header > button { align-self: flex-start; display: grid; place-items: center; padding: 5px; color: var(--muted); border-radius: 4px; }
+.start-bot-dialog > header > button:hover { color: var(--text); background: var(--hover-bg); }
+.start-dialog-body { padding: 22px 28px; }
+.start-dialog-body > p { font-size: 13px; line-height: 1.75; color: var(--muted-strong); }
+.start-dialog-budget { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 23px; padding-bottom: 22px; }
+.start-dialog-budget > span { color: var(--muted); font-size: 12px; }
+.start-dialog-budget strong { font-size: 31px; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.start-dialog-budget small { display: block; margin-top: 3px; font-size: 10px; font-weight: 400; letter-spacing: 0; color: var(--muted); text-align: right; }
+.start-dialog-facts { display: grid; gap: 15px; padding: 19px 0; border-block: 1px solid var(--row-border); }
+.start-dialog-facts > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 18px; font-size: 11px; }
+.start-dialog-facts dt { color: var(--muted); }
+.start-dialog-facts dd { color: var(--text); }
+.start-dialog-rules { margin-top: 22px; }
+.start-dialog-rules h3 { display: flex; justify-content: space-between; color: var(--muted-strong); font-size: 12px; font-weight: 500; }
+.start-dialog-rules h3 span { font-size: 10px; font-weight: 400; color: var(--muted); }
+.start-dialog-rules ol { counter-reset: review-rule; margin-top: 8px; }
+.start-dialog-rules li { counter-increment: review-rule; position: relative; padding: 13px 0 13px 25px; border-bottom: 1px solid var(--row-border); }
+.start-dialog-rules li::before { content: counter(review-rule, decimal-leading-zero); position: absolute; left: 0; top: 15px; font-size: 9px; color: var(--muted); }
+.start-dialog-rules li > div { display: flex; justify-content: space-between; gap: 14px; font-size: 11px; }
+.start-dialog-rules li strong { font-weight: 500; }
+.start-dialog-rules li span { color: var(--muted); font-size: 10px; }
+.start-dialog-rules p { font-size: 10px; color: var(--muted); line-height: 1.8; margin-top: 5px; }
+.start-dialog-body > .start-dialog-note { margin-top: 20px; font-size: 10px; color: var(--muted); }
+.start-bot-dialog > footer { display: flex; justify-content: flex-end; gap: 10px; padding: 18px 28px; background: var(--header-bg); border-top: 1px solid var(--row-border); }
+.start-bot-dialog > footer button { display: inline-flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--border); font-size: 12px; }
+.start-bot-dialog > footer .live-button { border-color: var(--primary-border); }
+@media (max-width: 520px) { .start-bot-dialog > header, .start-dialog-body { padding: 20px; } .start-bot-dialog > footer { padding: 16px 20px; } }
