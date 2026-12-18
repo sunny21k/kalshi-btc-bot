@@ -20,6 +20,7 @@ from live_room import LiveRoomService
 
 from live_execution import (
     DUAL_LIVE_BOT_ID,
+    NO_LIVE_BOT_ID,
     DEFAULT_LIVE_TRADE_BUDGET,
     LEGACY_LIVE_BOT_ID,
     MAX_LIVE_TRADES_PER_DAY,
@@ -40,7 +41,7 @@ from performance_analytics import build_performance
 from trade_sizing import parse_trade_budget
 from entry_prices import default_entry_price_bands, serialize_entry_price_range, MIN_ENV, MAX_ENV
 from bot_settings import (saved_entry_price_range, save_entry_price_range, saved_entry_rules,
-    configured_bot_preferences, default_bot_preferences, validate_bot_preferences, save_bot_config, preferences_fingerprint)
+    configured_bot_preferences, default_bot_preferences, validate_bot_preferences, save_bot_config, preferences_fingerprint, read_bot_settings)
 from entry_rules import RULES_ENV
 from bot_parameters import bot_parameter_environment
 
@@ -138,6 +139,15 @@ BOTS = {
             "Live YES/NO entries using the 4m/$10 and 5m/$50 rules. "
             "One entry per market."
         ),
+        "env": {"KALSHI_LIVE_TRADING": "true"},
+        "budgetEnv": "KALSHI_LIVE_TRADE_BUDGET",
+        "defaultTradeBudget": DEFAULT_LIVE_TRADE_BUDGET,
+    },
+    NO_LIVE_BOT_ID: {
+        "name": "15m NO Only Live",
+        "script": "no_live_bot.py",
+        "mode": "live",
+        "description": "NO-only live entries copied from the NO-only paper bot. One order attempt per market.",
         "env": {"KALSHI_LIVE_TRADING": "true"},
         "budgetEnv": "KALSHI_LIVE_TRADE_BUDGET",
         "defaultTradeBudget": DEFAULT_LIVE_TRADE_BUDGET,
@@ -315,12 +325,13 @@ def build_payload():
         "directionPaper": trade_stats(direction_paper_rows, cost_field="cost"),
         "live": live_trade_stats(live_rows, bot_id=LEGACY_LIVE_BOT_ID),
         "dualLive": live_trade_stats(live_rows, bot_id=DUAL_LIVE_BOT_ID),
+        "noLive": live_trade_stats(live_rows, bot_id=NO_LIVE_BOT_ID),
         "scalp": scalp_stats(read_csv(SCALP_FILE)),
         "shadow": shadow_stats(read_csv(SHADOW_FILE)),
         "bots": bot_statuses(ledger_rows={
             "btc15_paper": paper_rows, "btc15_dual_paper": dual_paper_rows,
             "btc15_direction_paper": direction_paper_rows,
-            "btc15_live": live_rows, DUAL_LIVE_BOT_ID: live_rows,
+            "btc15_live": live_rows, DUAL_LIVE_BOT_ID: live_rows, NO_LIVE_BOT_ID: live_rows,
         }),
         "resultSync": result_sync_status(),
     }
@@ -449,7 +460,6 @@ def bot_statuses(*, ledger_rows=None):
     for bot_id, config in BOTS.items():
         process = BOT_PROCESSES.get(bot_id)
         running = process_running(process)
-        daily_limit = BOT_DAILY_LIVE_LIMITS.get(bot_id, MAX_LIVE_TRADES_PER_DAY)
         runtime = runtime_status(
             bot_id, running=running, pid=process.pid if process is not None else None,
             managed=process is not None,
@@ -460,6 +470,8 @@ def bot_statuses(*, ledger_rows=None):
             configured_range = saved_entry_price_range(ROOT, bot_id)
             configured_rules = saved_entry_rules(ROOT, bot_id)
             preferences = configured_bot_preferences(ROOT, bot_id)
+            if bot_id == NO_LIVE_BOT_ID and configured_rules is None:
+                configured_rules = preferences['entryRules']
         except (OSError, ValueError) as exc:
             configured_range, range_error = None, str(exc)
             configured_rules, preferences = None, default_bot_preferences(bot_id)
@@ -467,9 +479,10 @@ def bot_statuses(*, ledger_rows=None):
             active_settings.get('entryPriceRange', BOT_ENTRY_PRICE_RANGES.get(bot_id) if running else None)
             if runtime.get('processAlive') or running else configured_range
         )
+        daily_limit = BOT_DAILY_LIVE_LIMITS.get(bot_id, preferences.get('dailyLiveOrderLimit', MAX_LIVE_TRADES_PER_DAY))
         rule_settings = {
             **{key: active_settings.get(key, preferences[key]) for key in ('pollSeconds', 'entryChecks', 'scalpSettings') if key in preferences},
-            'tradeBudget': active_settings.get('tradeBudget', str(BOT_TRADE_BUDGETS.get(bot_id, config.get('defaultTradeBudget', PAPER_TRADE_BUDGET)))),
+            'tradeBudget': active_settings.get('tradeBudget', str(BOT_TRADE_BUDGETS.get(bot_id, preferences.get('tradeBudget', config.get('defaultTradeBudget', PAPER_TRADE_BUDGET))))),
             'dailyLimit': active_settings.get('dailyLimit', daily_limit),
             'entryPriceRange': entry_range,
             **({'paperStopLossCents': active_settings.get('paperStopLossCents', preferences['paperStopLossCents'])}
@@ -505,11 +518,11 @@ def bot_statuses(*, ledger_rows=None):
             "entryPriceDefaults": default_entry_price_bands(bot_id),
             "entryPriceError": range_error,
             "tradeBudget": (
-                f"{BOT_TRADE_BUDGETS.get(bot_id, config['defaultTradeBudget']):.2f}"
+                f"{Decimal(str(BOT_TRADE_BUDGETS.get(bot_id, preferences.get('tradeBudget', config['defaultTradeBudget'])))):.2f}"
                 if "budgetEnv" in config else None
             ),
             **({
-                "dailyLiveOrderLimit": BOT_DAILY_LIVE_LIMITS.get(bot_id, MAX_LIVE_TRADES_PER_DAY),
+                "dailyLiveOrderLimit": daily_limit,
             } if config["mode"] == "live" else {}),
         })
 
@@ -548,6 +561,8 @@ def start_bot(bot_id, *, trade_budget=None, daily_live_order_limit=None, entry_p
         entry_range = saved_entry_price_range(ROOT, bot_id) if entry_price_range is UNSET_ENTRY_RANGE else serialize_entry_price_range(entry_price_range)
         entry_rules = saved_entry_rules(ROOT, bot_id)
         preferences = configured_bot_preferences(ROOT, bot_id)
+        if bot_id == NO_LIVE_BOT_ID and entry_rules is None:
+            entry_rules = preferences['entryRules']
     except (OSError, ValueError) as exc:
         return {"ok": False, "message": str(exc), "bot": bot_id}, 400
     if expected_settings_fingerprint is not None and expected_settings_fingerprint != preferences_fingerprint(preferences):
@@ -595,6 +610,13 @@ def start_bot(bot_id, *, trade_budget=None, daily_live_order_limit=None, entry_p
                 message = f"Stop {BOTS[other_id]['name']} before starting another live bot."
                 dashboard_event(f"START blocked | {message}")
                 return {"ok": False, "message": message, "bot": bot_id}, 409
+        for other_id, other_config in BOTS.items():
+            if other_id == bot_id or other_config['mode'] != 'live':
+                continue
+            external = runtime_status(other_id, status_dir=ROOT / 'data' / 'bot_status')
+            if external.get('processAlive') and external.get('heartbeatAgeSeconds') is not None and external['heartbeatAgeSeconds'] < 300:
+                message = f"Stop {other_config['name']} before starting another live bot."
+                return {'ok': False, 'message': message, 'bot': bot_id}, 409
     env = os.environ.copy()
     env["PYTHONPATH"] = str(ROOT / "src")
     env.update(config.get("env", {}))
@@ -610,6 +632,11 @@ def start_bot(bot_id, *, trade_budget=None, daily_live_order_limit=None, entry_p
         env[config["budgetEnv"]] = f"{budget:.2f}"
     if daily_limit is not None:
         env["KALSHI_MAX_LIVE_TRADES_PER_DAY"] = str(daily_limit)
+    if bot_id == NO_LIVE_BOT_ID and bot_id not in read_bot_settings(ROOT):
+        try:
+            save_bot_config(ROOT, bot_id, preferences)
+        except OSError as exc:
+            return {'ok': False, 'message': f'Could not save copied NO-only settings: {exc}', 'bot': bot_id}, 500
     if entry_price_range is not UNSET_ENTRY_RANGE:
         try:
             save_entry_price_range(ROOT, bot_id, entry_range)

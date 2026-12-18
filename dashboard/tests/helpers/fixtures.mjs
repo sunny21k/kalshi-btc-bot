@@ -7,7 +7,7 @@ const row = {
 };
 
 export function botPreferences(id) {
-  const rule = (ruleId, name, minutes, distance, low, high, side = id === 'btc15_paper' ? 'NO' : 'BOTH') => ({
+  const rule = (ruleId, name, minutes, distance, low, high, side = ['btc15_paper', 'btc15_no_live'].includes(id) ? 'NO' : 'BOTH') => ({
     id: ruleId, name, enabled: true, maxMinutesLeft: minutes, minBtcDistance: distance, side,
     priceRange: { min: low, max: high }, requireDirection: id === 'btc15_direction_paper' && ruleId === 'strong_5m_50',
   });
@@ -35,9 +35,9 @@ export function dashboardFixture() {
     yes: { ...side }, no: { ...side }, byStrategy: { strong_5m_50: { ...side } }, byTime: {},
     recent: [{ ...row }],
   });
-  const ids = ['btc15_paper', 'btc15_dual_paper', 'btc15_direction_paper', 'btc15_live', 'btc15_dual_live', 'scalp_paper'];
+  const ids = ['btc15_paper', 'btc15_dual_paper', 'btc15_direction_paper', 'btc15_live', 'btc15_dual_live', 'btc15_no_live', 'scalp_paper'];
   return {
-    paper: trade(), dualPaper: trade(), directionPaper: trade(), live: trade(), dualLive: trade(),
+    paper: trade(), dualPaper: trade(), directionPaper: trade(), live: trade(), dualLive: trade(), noLive: trade(),
     scalp: {
       total: 1, closed: 1, open: 0, wins: 1, losses: 0, winRate: 100,
       totalInvested: '0.8500', profitLoss: '0.0020', peakProfit: '0.0300', byReason: { 'trailing giveback': 1 },

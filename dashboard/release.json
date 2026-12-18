@@ -1,7 +1,15 @@
 {
-  "version": "1.1.8",
-  "sourceHash": "04809e8765c17667faa4909a68183655740be77717fb6fb9516d7a696f57fe7a",
+  "version": "1.1.9",
+  "sourceHash": "fa8951d7f8c032477de5e67e89e896b87c5399a2ba5c15cfd5a3c078a5a797cc",
   "releases": [
+    {
+      "version": "1.1.9",
+      "date": "2026-12-18",
+      "title": "Dashboard update",
+      "changes": [
+        "Added a NO-only live bot copied from paper settings, with separate results and clearer trade execution details for fills, unfilled orders, and rejections."
+      ]
+    },
     {
       "version": "1.1.8",
       "date": "2026-12-13",

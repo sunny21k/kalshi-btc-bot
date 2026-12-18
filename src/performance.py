@@ -4,6 +4,7 @@ from decimal import Decimal
 
 from live_execution import (
     DUAL_LIVE_BOT_ID,
+    NO_LIVE_BOT_ID,
     LEGACY_LIVE_BOT_ID,
     LIVE_TRADE_FILE,
     live_filled_count,
@@ -324,6 +325,12 @@ def print_dual_live_trade_performance():
     )
 
 
+def print_no_live_trade_performance():
+    print_trade_performance(file_path=LIVE_TRADE_FILE, title='NO-ONLY LIVE TRADING PERFORMANCE',
+        total_label='Total NO-Only Live Trades', no_trades_message='No NO-only live trades found.',
+        cost_field='max_cost', include_edge=False, bot_id=NO_LIVE_BOT_ID)
+
+
 def load_predictions():
     if os.path.exists(PREDICTION_RESULTS_FILE):
         predictions = []
@@ -429,6 +436,7 @@ def main():
     print_direction_paper_trade_performance()
     print_live_trade_performance()
     print_dual_live_trade_performance()
+    print_no_live_trade_performance()
     print_prediction_performance()
 
 

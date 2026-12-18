@@ -34,7 +34,7 @@ export function useBotActions(bots: BotStatus[], load: () => Promise<void>) {
       ? 'Daily order limit not reported by the server.'
       : dailyLimit === 0
         ? 'NO DAILY ORDER CAP.'
-        : `Up to ${dailyLimit} live order attempts per UTC day, counted across both live bots.`;
+        : `Up to ${dailyLimit} live order attempts per UTC day, counted across live bots.`;
     const selectedRange = entryPriceRange === undefined ? selectedBot?.entryPriceRange : entryPriceRange;
     const rangeLabel = selectedRange ? `Entry price range: ${pricePercent(selectedRange.min)}–${pricePercent(selectedRange.max)}% for every entry rule.` : selectedBot?.settings ? 'Entry prices: saved per-rule settings.' : 'Entry prices: strategy defaults.';
     const enabledRules = selectedBot?.settings?.entryRules.filter(rule => rule.enabled);

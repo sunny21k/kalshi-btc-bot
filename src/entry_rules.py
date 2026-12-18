@@ -9,7 +9,8 @@ from decimal import Decimal, InvalidOperation
 from entry_prices import parse_entry_price_range, serialize_entry_price_range
 
 RULES_ENV = 'KALSHI_ENTRY_RULES'
-BOT_IDS = ('btc15_paper', 'btc15_dual_paper', 'btc15_direction_paper', 'btc15_live', 'btc15_dual_live', 'scalp_paper')
+LIVE_BOT_IDS = ('btc15_live', 'btc15_dual_live', 'btc15_no_live')
+BOT_IDS = ('btc15_paper', 'btc15_dual_paper', 'btc15_direction_paper', *LIVE_BOT_IDS, 'scalp_paper')
 
 
 def numeric(value, label, *, minimum=0, maximum=None):
@@ -42,7 +43,7 @@ def validate_entry_rules(value, bot_id=None):
             raise ValueError(f'Rule {index} needs a name of 1–60 characters')
         if type(rule['enabled']) is not bool or type(rule['requireDirection']) is not bool:
             raise ValueError('Rule switches must be true or false')
-        if rule['side'] not in ('BOTH', 'YES', 'NO') or (bot_id == 'btc15_paper' and rule['side'] == 'YES'):
+        if rule['side'] not in ('BOTH', 'YES', 'NO') or (bot_id == 'btc15_paper' and rule['side'] == 'YES') or (bot_id == 'btc15_no_live' and rule['side'] != 'NO'):
             raise ValueError('Choose an allowed side for this bot')
         minutes = numeric(rule['maxMinutesLeft'], 'Minutes remaining', minimum=Decimal('.01'), maximum=15)
         distance = numeric(rule['minBtcDistance'], 'BTC distance', maximum=10000000)
@@ -62,7 +63,7 @@ def default_entry_rules(bot_id):
     def rule(rule_id, name, seconds, distance, low, high, side='BOTH', direction=False):
         return dict(id=rule_id, name=name, enabled=True, maxMinutesLeft=str(seconds / 60),
                     minBtcDistance=str(distance), side=side, priceRange={'min': str(low), 'max': str(high)}, requireDirection=direction)
-    side = 'NO' if bot_id == 'btc15_paper' else 'BOTH'
+    side = 'NO' if bot_id in ('btc15_paper', 'btc15_no_live') else 'BOTH'
     rules = []
     if bot_id == 'btc15_live':
         rules.append(rule('early_up_9m_70', 'Early YES', strategy.MAX_EARLY_UP_ENTRY_SECONDS,

@@ -19,6 +19,8 @@ from entry_context import append_entry_context
 LIVE_TRADE_FILE = "data/live_trades.csv"
 LEGACY_LIVE_BOT_ID = "btc15_live"
 DUAL_LIVE_BOT_ID = "btc15_dual_live"
+NO_LIVE_BOT_ID = "btc15_no_live"
+LIVE_TIME_IN_FORCE = 'immediate_or_cancel'
 DEFAULT_LIVE_TRADE_BUDGET = Decimal("1.00")
 
 
@@ -365,6 +367,8 @@ def place_live_trade(
     trade_budget=DEFAULT_LIVE_TRADE_BUDGET,
     entry_context=None,
 ):
+    if bot_id == NO_LIVE_BOT_ID and side != 'NO':
+        raise ValueError('The NO-only live bot can only purchase NO contracts')
     trade_budget = parse_trade_budget(trade_budget)
     entry_price = normalize_live_entry_price(entry_price)
     max_contracts = contracts_for_budget(entry_price, trade_budget)
@@ -436,7 +440,16 @@ def place_live_trade(
     }
 
     # Reserve the market before sending an order, including across restarts.
-    append_live_trade_row(base_row, entry_context=entry_context)
+    context = dict(entry_context or {})
+    try:
+        evidence = json.loads(context.get('entry_order_context') or '{}')
+        if not isinstance(evidence, dict):
+            evidence = {}
+    except (ValueError, TypeError):
+        evidence = {}
+    evidence.update(timeInForce=LIVE_TIME_IN_FORCE, limitPrice=str(entry_price), requestedContracts=contracts)
+    context.update(bot_id=bot_id, entry_order_context=json.dumps(evidence))
+    append_live_trade_row(base_row, entry_context=context)
     try:
         response = create_order_fn(
             ticker,
@@ -444,7 +457,7 @@ def place_live_trade(
             count=contracts,
             price=order_price,
             client_order_id=client_order_id,
-            time_in_force="immediate_or_cancel",
+            time_in_force=LIVE_TIME_IN_FORCE,
             exchange_index=exchange_index,
         )
     except Exception as exc:

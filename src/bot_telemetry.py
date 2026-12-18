@@ -6,11 +6,12 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from bot_rules import build_bot_rules
+from entry_rules import BOT_IDS as ALL_BOT_IDS
 
 
 STATUS_DIR = Path(__file__).resolve().parents[1] / "data" / "bot_status"
 REPLAY_DIR = Path(__file__).resolve().parents[1] / "data" / "replay"
-BOT_IDS = {"btc15_paper", "btc15_dual_paper", "btc15_direction_paper", "btc15_live", "btc15_dual_live", "scalp_paper"}
+BOT_IDS = set(ALL_BOT_IDS)
 
 
 def timestamp():

@@ -15,6 +15,7 @@ export function BotSidebar({ active, onChange, data }: { active: TabId; onChange
     scalp_paper: `${data.scalp.total} ${data.scalp.total === 1 ? 'entry' : 'entries'}`,
     btc15_live: tradeCount(data.live.total),
     btc15_dual_live: tradeCount(data.dualLive.total),
+    btc15_no_live: tradeCount(data.noLive.total),
     shadow: 'Entries, blockers & outcomes',
   };
 

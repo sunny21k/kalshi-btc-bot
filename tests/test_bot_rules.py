@@ -93,12 +93,12 @@ class BotRuleTests(unittest.TestCase):
             self.assertEqual('90000', reporter.data['price']['value'])
             self.assertTrue(reporter.path.exists())
 
-    def test_dashboard_rules_are_read_only_and_cover_all_six_bots(self):
+    def test_dashboard_rules_are_read_only_and_cover_all_bots(self):
         def stopped(*args, **kwargs):
             return {'state': 'stopped', 'processAlive': False, 'settings': {}, 'blockers': []}
         with patch.object(dashboard, 'BOT_PROCESSES', {}), patch.object(dashboard, 'runtime_status', side_effect=stopped), patch('kalshi_api.create_order') as order, patch('kalshi_api.get_market') as market:
             statuses = dashboard.bot_statuses()
-        self.assertEqual(6, len(statuses))
+        self.assertEqual(7, len(statuses))
         self.assertTrue(all(status['id'] == status['rules']['botId'] for status in statuses))
         order.assert_not_called()
         market.assert_not_called()

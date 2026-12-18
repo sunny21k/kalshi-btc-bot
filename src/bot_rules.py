@@ -4,7 +4,7 @@ import hashlib
 import json
 from decimal import Decimal
 from entry_prices import parse_entry_price_range
-from entry_rules import validate_entry_rules
+from entry_rules import validate_entry_rules, BOT_IDS, LIVE_BOT_IDS
 from bot_parameters import validate_entry_checks, scalp_runtime_settings
 
 
@@ -37,7 +37,7 @@ def build_bot_rules(bot_id, *, settings=None, poll_seconds=None):
         mode = 'paper'
     else:
         sections = fifteen_minute_rules(bot_id, settings, poll_seconds)
-        mode = 'live' if bot_id in ('btc15_live', 'btc15_dual_live') else 'paper'
+        mode = 'live' if bot_id in LIVE_BOT_IDS else 'paper'
     profile = {'schemaVersion': 1, 'botId': bot_id, 'mode': mode, 'sections': sections}
     profile['fingerprint'] = hashlib.sha256(json.dumps(profile, sort_keys=True).encode()).hexdigest()
     return profile
@@ -55,10 +55,10 @@ def fifteen_minute_rules(bot_id, settings, poll_seconds):
     chase_limit = Decimal(checks['maxAskChaseCents']) / 100
     reversal_limit = Decimal(checks['maxReversalDollars'])
 
-    if bot_id not in ('btc15_paper', 'btc15_dual_paper', 'btc15_direction_paper', 'btc15_live', 'btc15_dual_live'):
+    if bot_id not in BOT_IDS or bot_id == 'scalp_paper':
         raise ValueError('Unknown bot rule profile')
-    live = bot_id in ('btc15_live', 'btc15_dual_live')
-    no_only = bot_id == 'btc15_paper'
+    live = bot_id in LIVE_BOT_IDS
+    no_only = bot_id in ('btc15_paper', 'btc15_no_live')
     direction = bot_id == 'btc15_direction_paper'
     early_up = bot_id == 'btc15_live'
     strong_min = rules.MIN_DUAL_LIVE_STRONG_ENTRY_PRICE if bot_id == 'btc15_dual_live' else rules.MIN_LATE_ENTRY_PRICE
@@ -107,7 +107,7 @@ def fifteen_minute_rules(bot_id, settings, poll_seconds):
     if live:
         cap = settings.get('dailyLimit', MAX_LIVE_TRADES_PER_DAY)
         execution.extend([
-            row('Daily order cap', 'Disabled: no daily attempt cap.' if cap == 0 else f'{cap} attempts per UTC day, shared by both live bots. Includes rejected and unfilled attempts.'),
+            row('Daily order cap', 'Disabled: no daily attempt cap.' if cap == 0 else f'{cap} attempts per UTC day, shared across live bots. Includes rejected and unfilled attempts.'),
             row('Live process', 'One live bot process at a time; paper bots can run alongside it.'),
             row('Daily loss stop', 'Disabled.'),
         ])

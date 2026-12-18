@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 from entry_prices import serialize_entry_price_range
-from entry_rules import BOT_IDS, default_entry_rules, validate_entry_rules
+from entry_rules import BOT_IDS, LIVE_BOT_IDS, default_entry_rules, validate_entry_rules
 from bot_parameters import ENTRY_CHECK_DEFAULTS, SCALP_DEFAULTS, validate_entry_checks, validate_scalp_settings, whole_number, scalp_preferences_from_runtime
 
 
@@ -71,7 +71,7 @@ def default_bot_preferences(bot_id):
     if bot_id != 'scalp_paper':
         from paper_execution import PAPER_TRADE_BUDGET
         from live_execution import DEFAULT_LIVE_TRADE_BUDGET, MAX_LIVE_TRADES_PER_DAY
-        live = bot_id in ('btc15_live', 'btc15_dual_live')
+        live = bot_id in LIVE_BOT_IDS
         result['tradeBudget'] = f'{DEFAULT_LIVE_TRADE_BUDGET if live else PAPER_TRADE_BUDGET:.2f}'
         if live:
             result['dailyLiveOrderLimit'] = MAX_LIVE_TRADES_PER_DAY
@@ -104,7 +104,10 @@ def validate_bot_preferences(bot_id, value):
 
 
 def configured_bot_preferences(root, bot_id):
-    config = read_bot_settings(root).get(bot_id, {})
+    all_settings = read_bot_settings(root)
+    if bot_id == 'btc15_no_live' and bot_id not in all_settings:
+        return initial_no_live_preferences(root)
+    config = all_settings.get(bot_id, {})
     if not isinstance(config, dict):
         raise ValueError(f'Invalid saved settings for {bot_id}')
     defaults = default_bot_preferences(bot_id)
@@ -125,6 +128,51 @@ def configured_bot_preferences(root, bot_id):
         values['entryRules'] = [{**rule, 'priceRange': band} for rule in values['entryRules']]
         values['entryPriceRange'] = None
     return validate_bot_preferences(bot_id, values)
+
+
+def initial_no_live_preferences(root):
+    """Copy the active paper snapshot, falling back to its saved configuration."""
+    from bot_telemetry import read_snapshot, process_alive
+    source = configured_bot_preferences(root, 'btc15_paper')
+    directory = Path(root) / 'data' / 'bot_status'
+    snapshot = read_snapshot('btc15_paper', status_dir=directory) or {}
+    active = snapshot.get('settings', {}) if not snapshot.get('stoppedAt') and process_alive(snapshot.get('pid')) else {}
+    for key in ('entryRules', 'entryPriceRange', 'pollSeconds', 'entryChecks', 'tradeBudget'):
+        if key in active:
+            source[key] = active[key]
+    source_rules = validate_entry_rules(source['entryRules'], 'btc15_paper')
+    if source_rules is None:
+        source_rules = default_entry_rules('btc15_paper')
+    band = serialize_entry_price_range(source.get('entryPriceRange'))
+    rules = [{**rule, 'side': 'NO', **({'priceRange': band} if band else {})} for rule in source_rules]
+    target = default_bot_preferences('btc15_no_live')
+    target.update({key: source[key] for key in ('pollSeconds', 'entryChecks', 'tradeBudget')})
+    target.update(entryRules=rules, entryPriceRange=None)
+    # Keep the currently active shared live cap when introducing the new profile.
+    for bot_id in LIVE_BOT_IDS:
+        if bot_id == 'btc15_no_live':
+            continue
+        live = read_snapshot(bot_id, status_dir=directory) or {}
+        if not live.get('stoppedAt') and process_alive(live.get('pid')):
+            cap = (live.get('settings') or {}).get('dailyLimit')
+            if cap is not None:
+                target['dailyLiveOrderLimit'] = cap
+                break
+    return validate_bot_preferences('btc15_no_live', target)
+
+
+def seed_no_live_settings(root):
+    """Persist the first copy once; later paper edits never change live settings."""
+    if 'btc15_no_live' not in read_bot_settings(root):
+        from datetime import datetime, timezone
+        from bot_telemetry import read_snapshot
+        preferences = initial_no_live_preferences(root)
+        snapshot = read_snapshot('btc15_paper', status_dir=Path(root) / 'data' / 'bot_status') or {}
+        save_bot_config(root, 'btc15_no_live', {**preferences, 'copiedFrom': {
+            'botId': 'btc15_paper', 'runStartedAt': snapshot.get('startedAt'),
+            'copiedAt': datetime.now(timezone.utc).isoformat(),
+        }})
+    return configured_bot_preferences(root, 'btc15_no_live')
 
 
 def saved_entry_rules(root, bot_id):

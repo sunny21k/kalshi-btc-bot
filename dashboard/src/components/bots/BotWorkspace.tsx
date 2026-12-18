@@ -35,8 +35,8 @@ export function BotWorkspace({ active, data, onAction, onSettingsSaved }: { acti
     );
   }
 
-  if (active === 'btc15_live' || active === 'btc15_dual_live') {
-    const stats = active === 'btc15_dual_live' ? data.dualLive : data.live;
+  if (active === 'btc15_live' || active === 'btc15_dual_live' || active === 'btc15_no_live') {
+    const stats = active === 'btc15_no_live' ? data.noLive : active === 'btc15_dual_live' ? data.dualLive : data.live;
     return (
       <div className="bot-workspace grid gap-3">
         <BotPerformance key={active} data={stats.performance} />

@@ -320,6 +320,39 @@ contains three execution scenarios for each simulated entry. Running bots,
 settings and source ledgers stay untouched. Options include `--budget`,
 `--split-date`, `--late-rule-id`, and `--output-dir`.
 
+## NO-only Live Bot
+
+Choose **Live bots → 15m NO Only** after restarting the dashboard. Its saved
+configuration copies the running NO-only paper bot's rules, entry budget,
+poll interval, and entry checks. Later edits are independent; paper history
+and results are preserved. The new live profile starts with separate results
+and remains stopped until you press Start and confirm the live settings.
+
+The initial configuration copied on December 18 uses a **$100 entry budget
+before fees**, with these NO-only rules in priority order:
+
+- Within **5 minutes**, BTC at least **$50 below target**, NO ask **80–92¢**.
+- Within **4 minutes**, BTC at least **$10 below target**, NO ask **77–90¢**.
+
+It also copies the active spread, confirmation, momentum, reversal, and chase
+checks. It permits one attempt per market across all live bots, uses immediate-
+or-cancel orders, and holds actual fills to settlement. It does not add a
+stop-loss exit. Review Settings before starting; a copied paper budget becomes
+a real entry budget. Paper and live fills can differ.
+
+The runner is `src/no_live_bot.py`. It reads its own saved dashboard profile
+before loading strategy modules, and rejects any rule that permits YES buys.
+With API credentials configured, it can also be started manually:
+
+```sh
+KALSHI_LIVE_TRADING=true PYTHONPATH=src python src/no_live_bot.py
+```
+
+All live bots share a process lock. Stop the existing live bot before starting
+this one; paper bots can stay running. Orders use `bot_id=btc15_no_live` in
+`data/live_trades.csv`, with independent dashboard stats and replay history.
+Dashboard-started output goes to `data/bot_logs/btc15_no_live.log`.
+
 ## YES/NO Live Bot
 
 `src/dual_live_bot.py` uses `late_4m_10` at **75–85¢** and `strong_5m_50` at
@@ -351,8 +384,8 @@ KALSHI_LIVE_TRADING=true PYTHONPATH=src python src/dual_live_bot.py
 ```
 
 Without `KALSHI_LIVE_TRADING=true`, this entry point refuses to start. The
-original live bot and this bot share a process lock, so only one can run at
-a time. Paper bots can continue running alongside either live bot.
+live bots share a process lock, so only one can run at
+a time. Paper bots can continue running alongside a live bot.
 
 All live orders remain in `data/live_trades.csv`; `bot_id=btc15_dual_live`
 identifies this bot. Older rows belong to `btc15_live`. The dashboard and
@@ -369,10 +402,20 @@ automatically retried. Check the exchange using the logged `client_order_id`
 if an order remains unverified without an `order_id`.
 
 Run `src/prediction_tracker.py` or `src/live_execution.py` to reconcile actual
-fills, fees, and settled P/L for both live bots. Recorded losses are retained
+fills, fees, and settled P/L for all live bots. Recorded losses are retained
 for reporting but do not block later orders. Invalid ledger timestamps or P/L
 still require reconciliation before trading. Order
 transport follows the [Kalshi V2 order API](https://docs.kalshi.com/api-reference/orders/create-order-v2).
+
+Click any live trade for a prominent execution panel showing filled versus
+requested contracts, the exact limit, recorded time-in-force, and any supplied
+exchange reason. Rejections expand their saved error. Unverified submissions
+stay unknown until reconciliation. New orders record the visible quantity at
+the limit or better in the decision-time book, along with its timestamp; this
+does not prove availability when the exchange received the order. Historical
+responses without a reason cannot establish price movement versus insufficient
+liquidity. Evidence is stored in `data/live_trades.csv.entries.jsonl`, keeping
+the shared CSV schema compatible with already-running bots.
 
 ## Performance Charts And Calendar
 
@@ -511,7 +554,7 @@ For example, this changes the cap to 60 for this terminal launch:
 KALSHI_LIVE_TRADING=true KALSHI_MAX_LIVE_TRADES_PER_DAY=60 PYTHONPATH=src python src/dual_live_bot.py
 ```
 
-Attempts already logged today still count across both live bots; restarting or
+Attempts already logged today still count across live bots; restarting or
 switching bots does not reset the count. Failed and unfilled orders count too.
 The counter resets at midnight UTC, not local midnight. Changing or disabling
 the cap does not change the entry budget, one attempt per market, price checks,

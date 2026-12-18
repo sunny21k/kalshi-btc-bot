@@ -10,6 +10,7 @@ ENTRY_FIELDS = (
     "entry_observed_at", "entry_btc_price", "entry_btc_change_usd",
     "entry_btc_change_pct", "entry_window_prices", "match_offset_seconds",
     "entry_reason", "entry_rule_evaluation", "entry_market_context",
+    "entry_order_context",
 )
 
 
@@ -26,7 +27,7 @@ def match_direction(side, observed):
     return "MATCH" if observed == ("UP" if side == "YES" else "DOWN") else "OPPOSITE"
 
 
-def make_entry_context(prices, *, side, bot_id, observed_at, reason="", rule_evaluation=None, market_context=None):
+def make_entry_context(prices, *, side, bot_id, observed_at, reason="", rule_evaluation=None, market_context=None, order_context=None):
     prices = [Decimal(str(price)) for price in prices][-4:]
     change = prices[-1] - prices[-2] if len(prices) >= 2 else None
     observed = direction(change) if change is not None else "UNKNOWN"
@@ -43,6 +44,7 @@ def make_entry_context(prices, *, side, bot_id, observed_at, reason="", rule_eva
         "entry_reason": reason,
         "entry_rule_evaluation": json.dumps(rule_evaluation, default=str) if rule_evaluation else "",
         "entry_market_context": json.dumps(market_context, default=str) if market_context else "",
+        "entry_order_context": json.dumps(order_context, default=str) if order_context else "",
     }
 
 

@@ -25,7 +25,7 @@ export function settingsDraft(settings: BotPreferences): SettingsDraft {
 
 export function newRule(botId: string, id = `rule-${crypto.randomUUID()}`): RuleDraft {
   return { id, name: 'New rule', enabled: true, maxMinutesLeft: '4', minBtcDistance: '10',
-    side: botId === 'btc15_paper' ? 'NO' : 'BOTH', minPercent: botId === 'scalp_paper' ? '1' : '75',
+    side: ['btc15_paper', 'btc15_no_live'].includes(botId) ? 'NO' : 'BOTH', minPercent: botId === 'scalp_paper' ? '1' : '75',
     maxPercent: botId === 'scalp_paper' ? '99' : '92', requireDirection: false };
 }
 

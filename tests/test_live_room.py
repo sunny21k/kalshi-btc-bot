@@ -71,7 +71,7 @@ class LiveRoomTests(unittest.TestCase):
             self.assertEqual(82060, result['btc']['price'])
             self.assertEqual(TICKER, result['market']['ticker'])
             self.assertEqual(1, len(result['points']))
-            self.assertEqual(6, len(result['bots']))
+            self.assertEqual(7, len(result['bots']))
             self.assertTrue(all(not bot['runtime']['processAlive'] for bot in result['bots']))
             orders.assert_not_called(); start.assert_not_called()
         self.book.assert_called_once_with(TICKER)

@@ -2,13 +2,12 @@
 
 import csv
 import json
-import math
 import threading
 import time
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from pathlib import Path
 
 from bot import get_current_market
@@ -20,52 +19,7 @@ from kalshi_api import get_orderbook
 from live_execution import live_fill_status
 from replay_index import instant
 from trade_replay import LEDGERS
-
-
-def number(value, *, minimum=None, maximum=None):
-    try:
-        result = Decimal(str(value))
-        if not result.is_finite() or minimum is not None and result < minimum or maximum is not None and result > maximum:
-            return None
-        return float(result) if math.isfinite(float(result)) else None
-    except (InvalidOperation, ValueError, TypeError, OverflowError):
-        return None
-
-
-def orderbook_depth(payload):
-    """Kalshi reports bids on each side; opposing bids imply asks at 1 - bid."""
-    fp = payload.get('orderbook_fp') or {}
-    legacy = payload.get('orderbook') or payload
-
-    def levels(side):
-        dollar_key = f'{side}_dollars'
-        rows, divisor = (fp[dollar_key], 1) if dollar_key in fp else (legacy.get(side, []), 100)
-        merged = {}
-        for row in rows or []:
-            if isinstance(row, dict):
-                price = row.get('price')
-                quantity = next((row[key] for key in ('quantity', 'count_fp', 'count', 'size') if key in row), None)
-            elif isinstance(row, (list, tuple)) and len(row) >= 2:
-                price, quantity = row[:2]
-            else:
-                continue
-            price, quantity = number(price, minimum=0, maximum=divisor), number(quantity, minimum=0)
-            if price is not None and quantity is not None and quantity > 0:
-                probability = round(price / divisor, 4)
-                merged[probability] = merged.get(probability, 0) + quantity
-        return [dict(price=price, quantity=quantity) for price, quantity in sorted(merged.items(), reverse=True)]
-
-    yes, no = levels('yes'), levels('no')
-    crossed = bool(yes and no and yes[0]['price'] + no[0]['price'] > 1.00000001)
-    if crossed:
-        yes, no = [], []
-    yes_asks = [dict(price=round(1 - row['price'], 4), quantity=row['quantity']) for row in no]
-    no_asks = [dict(price=round(1 - row['price'], 4), quantity=row['quantity']) for row in yes]
-    quotes = {key: rows[0]['price'] if rows else None for key, rows in
-              (('yesBid', yes), ('yesAsk', yes_asks), ('noBid', no), ('noAsk', no_asks))}
-    spread = round(quotes['yesAsk'] - quotes['yesBid'], 4) if quotes['yesAsk'] is not None and quotes['yesBid'] is not None else None
-    return dict(yesBids=yes[:12], yesAsks=yes_asks[:12], noBids=no[:12], noAsks=no_asks[:12],
-                **quotes, spread=spread, crossed=crossed)
+from market_quotes import number, orderbook_depth
 
 
 def market_info(market):

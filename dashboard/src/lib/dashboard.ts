@@ -40,6 +40,7 @@ export function normalizeDashboard(payload: DashboardStats): DashboardStats {
     dualPaper: payload.dualPaper ?? emptyTrade,
     directionPaper: payload.directionPaper ?? emptyTrade,
     dualLive: payload.dualLive ?? emptyTrade,
+    noLive: payload.noLive ?? emptyTrade,
     scalp: payload.scalp ?? emptyScalp,
   };
 }

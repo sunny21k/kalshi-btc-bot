@@ -7,6 +7,7 @@ from decimal import Decimal
 
 from btc_feed import get_btc_price
 from entry_context import make_entry_context
+from market_quotes import decision_order_context
 from entry_prices import entry_price_range_from_env, serialize_entry_price_range
 from entry_rules import entry_rules_from_env
 from bot_telemetry import BotTelemetry
@@ -171,6 +172,7 @@ def main(
     market_data_file=None,
     decision_fn=None,
     live_bot_id=LEGACY_LIVE_BOT_ID,
+    live_sides=("YES", "NO"),
     enable_early_up=True,
     bot_name="BTC 15M BOT",
     trade_budget=None,
@@ -365,14 +367,13 @@ def main(
                 trade_signal = {**trade_signal, 'decision': 'WAIT',
                     'reason': 'Paper stop loss recorded; waiting for the next 15-minute market' if stopped_rows else 'Already traded this market; waiting for the next 15-minute market'}
             if (
-                not live_enabled
-                and trade_signal["decision"] in ("BUY YES", "BUY NO")
-                and trade_signal["side"] not in paper_sides
+                trade_signal["decision"] in ("BUY YES", "BUY NO")
+                and trade_signal["side"] not in (live_sides if live_enabled else paper_sides)
             ):
                 trade_signal = {
                     **trade_signal,
                     "decision": "WAIT",
-                    "reason": f"15m paper test is {'/'.join(paper_sides)}-only",
+                    "reason": f"15m {'live bot' if live_enabled else 'paper test'} is {'/'.join(live_sides if live_enabled else paper_sides)}-only",
                 }
             if decision_key := trade_signal.get("side"):
                 previous_entry_prices[(ticker, decision_key)] = (
@@ -534,6 +535,7 @@ def main(
                                 observed_at=price_observed_at,
                                 reason=trade_signal['reason'], rule_evaluation=rule_evaluation,
                                 market_context=telemetry.data['market'],
+                                order_context=decision_order_context(orderbook, side, entry_price, telemetry.data['market'].get('at')),
                             ),
                         )
 

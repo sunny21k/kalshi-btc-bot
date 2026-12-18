@@ -7,6 +7,7 @@ export type DashboardStats = {
   directionPaper: TradeStats;
   live: TradeStats;
   dualLive: TradeStats;
+  noLive: TradeStats;
   scalp: ScalpStats;
   shadow: ShadowStats;
   bots: BotStatus[];

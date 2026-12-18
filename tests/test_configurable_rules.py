@@ -131,7 +131,7 @@ class SavedRuleSettingsTests(unittest.TestCase):
         self.assertEqual(new, configured_bot_preferences(self.root, bot_id))
         self.assertEqual(old['entryRules'], default_bot_preferences(bot_id)['entryRules'])
         self.assertIsNone(saved_entry_rules(self.root, 'btc15_dual_paper'))
-        with patch.object(dashboard, 'runtime_status', side_effect=lambda *args, **kwargs: copy.deepcopy(runtime)):
+        with patch.object(dashboard, 'runtime_status', side_effect=lambda actual_id, **kwargs: copy.deepcopy(runtime) if actual_id == bot_id else dict(state='stopped', processAlive=False, settings={}, blockers=[])):
             shown = next(row for row in dashboard.bot_statuses() if row['id'] == bot_id)
         self.assertEqual(new, shown['settings'])
         self.assertEqual(snapshot['sections'], shown['rules']['sections'])
@@ -150,7 +150,7 @@ class SavedRuleSettingsTests(unittest.TestCase):
                 continue
             dashboard.BOT_PROCESSES.clear()
             preferences = default_bot_preferences(bot_id)
-            preferences['entryRules'] = [custom_rule(side='NO' if bot_id == 'btc15_paper' else 'BOTH')]
+            preferences['entryRules'] = [custom_rule(side='NO' if bot_id in ('btc15_paper', 'btc15_no_live') else 'BOTH')]
             process = Mock(pid=12345); process.poll.return_value = None
             with self.subTest(bot=bot_id), patch('dashboard.subprocess.Popen', return_value=process) as launch, patch('dashboard.time.sleep'), redirect_stdout(io.StringIO()):
                 self.assertEqual(200, dashboard.update_bot_settings(bot_id, preferences)[1])

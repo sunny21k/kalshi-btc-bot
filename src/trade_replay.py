@@ -13,13 +13,13 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from entry_rules import BOT_IDS
+from entry_rules import BOT_IDS, LIVE_BOT_IDS
 from replay_index import ReplayIndex, instant
 
 WINDOW_SECONDS = 120
 LEDGERS = dict(btc15_paper='paper_trades.csv', btc15_dual_paper='dual_paper_trades.csv',
     btc15_direction_paper='direction_paper_trades.csv', btc15_live='live_trades.csv',
-    btc15_dual_live='live_trades.csv', scalp_paper='scalp_paper_trades.csv')
+    btc15_dual_live='live_trades.csv', btc15_no_live='live_trades.csv', scalp_paper='scalp_paper_trades.csv')
 
 
 def number(value):
@@ -50,7 +50,7 @@ def locate_trade(root, bot_id, trade_id):
         for row in csv.DictReader(file):
             if row.get('trade_id') != trade_id or row.get('side') not in ('YES', 'NO'):
                 continue
-            if bot_id in ('btc15_live', 'btc15_dual_live') and (row.get('bot_id') or 'btc15_live') != bot_id:
+            if bot_id in LIVE_BOT_IDS and (row.get('bot_id') or 'btc15_live') != bot_id:
                 continue
             matches.append(row)
     if not matches:
@@ -63,7 +63,7 @@ def locate_trade(root, bot_id, trade_id):
     at = instant(anchor)
     if at is None:
         raise ValueError('The original entry timestamp is unavailable')
-    live = bot_id in ('btc15_live', 'btc15_dual_live')
+    live = bot_id in LIVE_BOT_IDS
     filled = number(row.get('filled_count'))
     return dict(tradeId=trade_id, botId=bot_id, ticker=row['ticker'], side=row['side'], at=at,
         timestamp=iso(at), entryPrice=scalar(row.get('entry_price')), filled=bool(filled and filled > 0) if live else True,
@@ -120,7 +120,7 @@ def normalize_window(records, entry, *, start=None, end=None):
     if not chosen:
         chosen = [record for record in records if record[1] == 'recorded']
     shadows = defaultdict(list)
-    live = entry['botId'] in ('btc15_live', 'btc15_dual_live')
+    live = entry['botId'] in LIVE_BOT_IDS
     for _, kind, at, row in records:
         if kind == 'shadow' and row.get('ticker') == entry['ticker'] and row.get('live_enabled') in ('True', 'False') and (row.get('live_enabled') == 'True') == live:
             seconds = number(row.get('seconds_remaining'))
