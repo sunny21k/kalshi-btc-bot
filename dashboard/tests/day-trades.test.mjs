@@ -57,6 +57,10 @@ test('landing links lead to working product pages and illustrations do not claim
   assert.match(html, /href="\/live"/);
   assert.match(html, /ILLUSTRATION · PAPER MODE/);
   assert.match(html, /not live market data/);
+  assert.match(html, /SIMULATED EXAMPLE/);
+  assert.match(html, /Interactive trading-interface example/);
+  assert.match(html, /aria-label="Example order outcome"/);
+  assert.doesNotMatch(html, /market-study\.png|paper candlestick study/);
   assert.doesNotMatch(html, /10,000|guaranteed profit|PropsMadness|<form/);
   assert.equal(fetch.mock.calls.length, 0);
 });

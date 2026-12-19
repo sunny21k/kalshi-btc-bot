@@ -5,6 +5,7 @@ import { LogoMark } from '../layout/LogoMark';
 import { MarketWindowDemo } from './MarketWindowDemo';
 import { RuleWorkbench } from './RuleWorkbench';
 import { DayLedgerDemo } from './DayLedgerDemo';
+import { HeroMarketPreview } from './HeroMarketPreview';
 
 const questions = [
   { question: 'Does opening the dashboard start a bot?', answer: 'No. Choose a bot, review its settings, and start it from the workspace. Live starts ask for confirmation.' },
@@ -23,7 +24,7 @@ export function LandingPage() {
         <div className="home-hero-actions"><AppLink className="home-primary-link" href="/bots">Open dashboard <ArrowUpRight size={16}/></AppLink><button className="home-secondary-link" type="button" onClick={openExample}>Try the replay <ArrowDown size={14}/></button></div>
         <div className="home-hero-caption">15-minute BTC markets. Separate paper and live results.</div>
       </div>
-      <figure className="home-hero-art"><img src="/images/market-study.png" alt="A paper candlestick study with graphite guides and a metal ruler" width="1536" height="1024" fetchPriority="high" decoding="async"/><figcaption><span>MARKET STUDY / 01</span><span>Observe. Compare. Review.</span></figcaption><div className="home-art-seal" aria-hidden="true"><LogoMark size={30}/><span>BTC<br/>15 MIN</span></div></figure>
+      <div className="home-hero-terminal"><HeroMarketPreview/><p>Explore the interface. These examples do not send orders.</p></div>
     </section>
     <div className="home-index"><span>THE WORKSPACE</span><AppLink href="/bots">Configure bots <ArrowUpRight size={12}/></AppLink><AppLink href="/live">Watch BTC <ArrowUpRight size={12}/></AppLink><AppLink href="/info">Read the guide <ArrowUpRight size={12}/></AppLink></div>
 

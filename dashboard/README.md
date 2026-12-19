@@ -107,6 +107,13 @@ worker. BTC and book receipts have separate timestamps, and missing/stale data
 never creates a fresh price observation. Open ledger positions and quoted P/L
 are separate from verified account holdings and realized P/L.
 
+`lib/orderExecution.ts` separates recorded exchange cancellation reasons from
+decision-book observations. Unfilled details compare the requested quantity,
+displayed size, and price headroom, and show the quote/order/exchange timestamps
+when available. A thin snapshot does not prove why zero contracts filled; an
+adequate snapshot does not guarantee a later match. Timestamp intervals are
+not labeled as measured network latency. The UI makes no extra exchange calls.
+
 For a safe visual preview, open `/tests/visual/live-room.html` through Vite.
 It renders labeled sample data, supports theme/chart/mode controls, and cannot
 send market or order requests.
@@ -185,12 +192,14 @@ table columns in both themes. `terminal.css` applies monospace numeric styling
 and compact, flat surfaces. `home.css` owns the responsive editorial landing
 page and its sample rule table. System font stacks avoid external font requests.
 
-The home page uses the generated editorial photograph in `public/images/`,
-the native `LogoMark` and favicon, and three local interactive examples in
+The home page uses a native trading-interface hero, the `LogoMark` and favicon,
+and three local interactive examples in
 `components/home/`: market playback, entry-price checks, and a dated ledger.
 Examples are labeled, use no real account data, and make no API requests.
 Playback starts only after a click; decorative motion honors reduced-motion
-preferences. See [artwork notes](artwork.md) for the image source and prompt.
+preferences. The earlier photograph is archived outside the public directory;
+see [artwork notes](artwork.md). The hero's filled/unfilled scenarios are explicit
+simulations and do not request account data.
 
 Selecting a calendar day opens `DayTradesPanel`. Its abortable
 `GET /api/trades/day?botId=...&date=YYYY-MM-DD` reads the complete local ledger

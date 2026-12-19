@@ -1,8 +1,10 @@
 # Market study artwork
 
-`public/images/market-study.png` is original artwork generated with the built-in
-image-generation tool for this landing page. It is decorative, not a record of
-market data. The original generated PNG is kept unchanged.
+`artwork/market-study.png` is an archived image generated with the built-in
+image-generation tool. It is no longer used or served by the landing page.
+The current hero is the native `HeroMarketPreview` component, with simulated
+contract candles, order depth, and filled/unfilled example controls. The
+original PNG is preserved unchanged outside the public assets directory.
 
 Prompt: Create an original editorial photographic illustration for a BTC
 market-analysis landing page, landscape 3:2. A close architectural still life of
