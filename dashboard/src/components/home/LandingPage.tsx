@@ -1,80 +1,56 @@
-import React from 'react';
-import { ArrowUpRight, Check, ChevronRight } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Plus } from 'lucide-react';
 import { AppLink } from '../layout/AppLink';
 import { DashboardFooter } from '../layout/DashboardFooter';
+import { LogoMark } from '../layout/LogoMark';
+import { MarketWindowDemo } from './MarketWindowDemo';
+import { RuleWorkbench } from './RuleWorkbench';
+import { DayLedgerDemo } from './DayLedgerDemo';
 
-const sample = { remaining: '04:32', distance: '−$55.50', ask: '$0.85' };
-const ruleRows = [
-  { label: 'Time remaining', observed: sample.remaining, required: '≤ 05:00' },
-  { label: 'BTC below target', observed: '$55.50', required: '≥ $50.00' },
-  { label: 'NO ask', observed: sample.ask, required: '$0.80–0.92' },
-];
-const activityRows = [
-  { time: '13:10:26', event: 'Received market data', status: 'Observed' },
-  { time: '13:10:27', event: 'Checked entry rules', status: 'Passed' },
-  { time: '13:10:28', event: 'Recorded paper entry', status: 'Simulated' },
-];
-
-function WorkspacePreview() {
-  const [view, setView] = React.useState<'rules' | 'activity'>('rules');
-  return <section className="home-product-preview" aria-label="Interactive product illustration">
-    <header><strong>15m NO Only</strong><span>ILLUSTRATION · PAPER MODE</span></header>
-    <dl className="home-preview-quotes">
-      <div><dt>NO ask</dt><dd>{sample.ask}</dd></div>
-      <div><dt>BTC vs target</dt><dd className="money-negative">{sample.distance}</dd></div>
-      <div><dt>Time left</dt><dd>{sample.remaining}</dd></div>
-    </dl>
-    <figure className="home-preview-chart">
-      <figcaption><span>BTC versus target</span><span>Sample · 15 min</span></figcaption>
-      <svg viewBox="0 0 480 190" role="img" aria-label="Illustrative BTC path and market target, not live market data">
-        {[35, 80, 125, 170].map(y => <line key={y} x1="0" x2="480" y1={y} y2={y} className="home-preview-grid"/>)}
-        <line x1="0" x2="480" y1="79" y2="79" className="home-preview-target"/>
-        <text x="401" y="69">TARGET</text>
-        <path d="M0 100 L25 88 L48 108 L72 81 L98 94 L122 59 L146 74 L170 65 L194 87 L218 77 L242 101 L266 93 L290 120 L314 109 L338 135 L362 124 L386 149 L410 137 L434 158 L458 150 L480 161" className="home-preview-path"/>
-        <line x1="335" x2="335" y1="132" y2="190" className="home-preview-target"/>
-        <rect x="331" y="128" width="8" height="8" className="home-preview-entry"/>
-      </svg>
-      <div className="home-preview-axis"><span>00:00</span><span>Entry check</span><span>15:00</span></div>
-    </figure>
-    <div className="home-preview-tabs" role="group" aria-label="Product preview view">
-      <button type="button" aria-pressed={view === 'rules'} aria-controls="home-preview-content" onClick={() => setView('rules')}>Entry rules</button>
-      <button type="button" aria-pressed={view === 'activity'} aria-controls="home-preview-content" onClick={() => setView('activity')}>Activity</button>
-    </div>
-    <div className="home-preview-content" id="home-preview-content">
-      {view === 'rules' ? <table><caption className="sr-only">Illustrative entry checks</caption><thead><tr><th scope="col">Check</th><th scope="col">Observed</th><th scope="col">Required</th></tr></thead><tbody>{ruleRows.map(row => <tr key={row.label}><th scope="row">{row.label}</th><td>{row.observed}</td><td>{row.required}</td></tr>)}</tbody></table> : <table><caption className="sr-only">Illustrative paper activity</caption><thead><tr><th scope="col">Time</th><th scope="col">Event</th><th scope="col">Status</th></tr></thead><tbody>{activityRows.map(row => <tr key={row.time}><td>{row.time}</td><th scope="row">{row.event}</th><td>{row.status}</td></tr>)}</tbody></table>}
-    </div>
-    <footer><span><Check size={12} aria-hidden="true"/> Sample paper entry recorded</span><span>No exchange order</span></footer>
-  </section>;
-}
-
-const features = [
-  { number: '01', title: 'Set entry rules', text: 'Choose the time remaining, BTC distance, side, and contract price range.', link: '/bots', label: 'Open bots' },
-  { number: '02', title: 'Watch the market', text: 'Follow sampled BTC candles, contract quotes, and bot activity.', link: '/live', label: 'Open live room' },
-  { number: '03', title: 'Review each day', text: 'Select a calendar date to inspect trades, unfilled orders, and pending results.', link: '/bots', label: 'Review trades' },
+const questions = [
+  { question: 'Does opening the dashboard start a bot?', answer: 'No. Choose a bot, review its settings, and start it from the workspace. Live starts ask for confirmation.' },
+  { question: 'What can I inspect after an order?', answer: 'Open its trade details to check the recorded entry reason, requested and filled quantities, fees, and result. Replay uses saved price observations; gaps stay visible.' },
+  { question: 'Can paper and live results differ?', answer: 'Yes. Live orders depend on available contracts, actual fills, and fees. Paper trades are simulated and use separate ledgers.' },
 ];
 
 export function LandingPage() {
+  const openExample = () => document.getElementById('home-replay')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   return <main className="home-page">
     <section className="home-hero">
       <div className="home-hero-copy">
-        <div className="home-eyebrow">KALSHI BTC / 15-MINUTE MARKETS</div>
-        <h1>Set rules.<br/>Track trades.<br/><em>Review results.</em></h1>
-        <p>Configure your BTC bots, test entries on paper, and review fills, fees, and P/L.</p>
-        <div className="home-hero-actions"><AppLink className="home-primary-link" href="/bots">Open dashboard <ArrowUpRight size={16}/></AppLink><AppLink className="home-secondary-link" href="/info">Read the guide <ChevronRight size={15}/></AppLink></div>
-        <div className="home-hero-caption">Paper and live results stay separate.</div>
+        <div className="home-eyebrow"><span className="home-edition-mark"/> KALSHI BTC / A TRADING WORKSPACE</div>
+        <h1>Review the trade.<br/><em>Replay the window.</em></h1>
+        <p>Test entry rules, follow the market, and inspect each order from decision to settlement.</p>
+        <div className="home-hero-actions"><AppLink className="home-primary-link" href="/bots">Open dashboard <ArrowUpRight size={16}/></AppLink><button className="home-secondary-link" type="button" onClick={openExample}>Try the replay <ArrowDown size={14}/></button></div>
+        <div className="home-hero-caption">15-minute BTC markets. Separate paper and live results.</div>
       </div>
-      <WorkspacePreview/>
+      <figure className="home-hero-art"><img src="/images/market-study.png" alt="A paper candlestick study with graphite guides and a metal ruler" width="1536" height="1024" fetchPriority="high" decoding="async"/><figcaption><span>MARKET STUDY / 01</span><span>Observe. Compare. Review.</span></figcaption><div className="home-art-seal" aria-hidden="true"><LogoMark size={30}/><span>BTC<br/>15 MIN</span></div></figure>
     </section>
-    <div className="home-feature-strip"><span>15-minute markets</span><span>Saved entry rules</span><span>Recorded order attempts</span><AppLink href="/info/faq">Read the FAQ <ArrowUpRight size={13}/></AppLink></div>
-    <section className="home-workflow" aria-labelledby="home-workflow-title">
-      <header><span className="home-eyebrow">USE THE WORKSPACE</span><h2 id="home-workflow-title">From entry<br/> to result.</h2><p>Inspect the rule, the order, and the outcome.</p></header>
-      <div className="home-feature-list">{features.map(feature => <article key={feature.number}><span className="home-feature-number">{feature.number}</span><div><h3>{feature.title}</h3><p>{feature.text}</p></div><AppLink href={feature.link}>{feature.label}<ArrowUpRight size={14}/></AppLink></article>)}</div>
+    <div className="home-index"><span>THE WORKSPACE</span><AppLink href="/bots">Configure bots <ArrowUpRight size={12}/></AppLink><AppLink href="/live">Watch BTC <ArrowUpRight size={12}/></AppLink><AppLink href="/info">Read the guide <ArrowUpRight size={12}/></AppLink></div>
+
+    <section className="home-replay-section" id="home-replay" aria-labelledby="home-replay-title">
+      <div className="home-section-intro"><span className="home-eyebrow">01 / REPLAY THE WINDOW</span><h2 id="home-replay-title">An entry is a moment.<br/><em>The market keeps moving.</em></h2><p>Move through a sample market below. In the workspace, replay shows the observations saved around your own trades.</p></div>
+      <MarketWindowDemo/>
+      <div className="home-section-footnote"><span>Play, scrub, or jump between events.</span><AppLink href="/info/faq">How recorded replay works <ArrowUpRight size={13}/></AppLink></div>
     </section>
-    <section className="home-paper-first" aria-labelledby="home-paper-title">
-      <div><span className="home-eyebrow">PAPER / REVIEW / LIVE</span><h2 id="home-paper-title">Test before<br/>placing orders.</h2><p>Run a paper bot and inspect its results. Starting a live bot requires a separate settings review.</p><AppLink className="home-primary-link" href="/bots">Open paper bots<ArrowUpRight size={15}/></AppLink></div>
-      <ol className="home-mode-list"><li><span>01 / PAPER</span><h3>Test entries</h3><p>Record simulated trades in a separate ledger.</p></li><li><span>02 / REVIEW</span><h3>Check results</h3><p>Inspect daily P/L, order reasons, and trade replay.</p></li><li><span>03 / LIVE</span><h3>Review settings</h3><p>Live orders use actual fills and fees. Results can differ from paper.</p></li></ol>
+
+    <section className="home-rules-section" aria-labelledby="home-rules-title">
+      <div className="home-side-note"><span className="home-eyebrow">02 / DEFINE THE ENTRY</span><h2 id="home-rules-title">Give the bot<br/><em>specific rules.</em></h2><p>Set a time window, BTC distance, side, and price range. Review the observed values beside the required ones.</p><p className="home-small-note">Try moving the example ask. The price check updates without changing a bot.</p><AppLink className="home-text-link" href="/bots">Configure a bot <ArrowUpRight size={14}/></AppLink></div>
+      <RuleWorkbench/>
     </section>
-    <footer className="home-footer"><div><strong>Kalshi BTC</strong><p>Test, monitor, and review BTC trading rules.</p><small>Independent software. Not affiliated with or endorsed by Kalshi. Trading can result in losses.</small></div><nav aria-label="Footer navigation"><AppLink href="/bots">Dashboard</AppLink><AppLink href="/live">Live room</AppLink><AppLink href="/info/faq">FAQ</AppLink></nav></footer>
+
+    <section className="home-ledger-section" aria-labelledby="home-ledger-title">
+      <div className="home-ledger-intro"><div><span className="home-eyebrow">03 / OPEN THE LEDGER</span><h2 id="home-ledger-title">A day of trades.<br/><em>Every order included.</em></h2></div><p>Go from a calendar date to its entries, unfilled attempts, and pending results. Open a trade to inspect the recorded details.</p></div>
+      <DayLedgerDemo/>
+      <div className="home-ledger-key"><span><i className="home-key-fill"/>Settled results</span><span><i/>Unfilled orders</span><span><i className="home-key-pending"/>Pending outcomes</span><AppLink href="/bots">Open your ledger <ArrowUpRight size={13}/></AppLink></div>
+    </section>
+
+    <section className="home-notebook" aria-labelledby="home-notebook-title">
+      <div className="home-notebook-title"><span className="home-eyebrow">PAPER → REVIEW → LIVE</span><h2 id="home-notebook-title">Test the process<br/><em>before placing orders.</em></h2><AppLink className="home-primary-link" href="/bots">Open paper bots <ArrowUpRight size={15}/></AppLink></div>
+      <div className="home-notebook-steps"><article><span>01</span><div><h3>Run a paper bot</h3><p>Record simulated entries in a separate ledger.</p></div></article><article><span>02</span><div><h3>Inspect the record</h3><p>Check skipped signals, order reasons, daily P/L, and replay.</p></div></article><article><span>03</span><div><h3>Review live settings</h3><p>Live orders use real money. Actual fills and fees can change the result.</p></div></article></div>
+    </section>
+
+    <section className="home-questions" aria-labelledby="home-questions-title"><div><span className="home-eyebrow">BEFORE YOU START</span><h2 id="home-questions-title">A few details.</h2><AppLink className="home-text-link" href="/info/faq">Read all questions <ArrowUpRight size={13}/></AppLink></div><div>{questions.map(item => <details key={item.question}><summary>{item.question}<Plus size={15}/></summary><p>{item.answer}</p></details>)}</div></section>
+    <footer className="home-footer"><div><div className="home-footer-brand"><LogoMark size={34}/><strong>Kalshi BTC</strong></div><p>Test, monitor, and review BTC trading rules.</p><small>Independent software. Not affiliated with or endorsed by Kalshi. Trading can result in losses.</small></div><nav aria-label="Footer navigation"><AppLink href="/bots">Dashboard</AppLink><AppLink href="/live">Live room</AppLink><AppLink href="/info/faq">FAQ</AppLink></nav></footer>
     <DashboardFooter updated="" showUpdates={false}/>
   </main>;
 }

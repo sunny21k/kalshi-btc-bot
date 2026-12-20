@@ -52,7 +52,7 @@ test('calendar dates with only pending or unfilled orders can open daily history
 test('landing links lead to working product pages and illustrations do not claim actual returns', context => {
   const fetch = context.mock.method(globalThis, 'fetch', () => { throw new Error('Landing should not contact an API'); });
   const html = render(LandingPage);
-  assert.match(html, /Set rules/);
+  assert.match(html, /Review the trade/);
   assert.match(html, /href="\/bots"/);
   assert.match(html, /href="\/live"/);
   assert.match(html, /ILLUSTRATION · PAPER MODE/);
@@ -69,7 +69,7 @@ test('the root page renders the landing without a bot-server connection', contex
   const fetch = context.mock.method(globalThis, 'fetch', () => { throw new Error('No landing requests'); });
   try {
     const html = render(App);
-    assert.match(html, /Review results/);
+    assert.match(html, /Replay the window/);
     assert.match(html, /<a(?=[^>]*href="\/")(?=[^>]*aria-current="page")[^>]*>Home<\/a>/);
     assert.doesNotMatch(html, /Loading bot dashboard|Waiting for the bot server/);
     assert.equal(fetch.mock.calls.length, 0);
