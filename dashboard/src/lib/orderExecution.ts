@@ -51,21 +51,24 @@ export function unfilledExplanation(evidence: ReturnType<typeof executionEvidenc
   const outcome = `${request} matched zero contracts.`;
   const behavior = tif === 'immediate_or_cancel' ? ' IOC does not leave the unfilled quantity waiting in the book.' : tif === 'fill_or_kill' ? ' FOK requires the full requested quantity to fill immediately.' : '';
   const unknown = 'The saved response does not establish whether the price moved or available size disappeared.';
-  if (responseReason) return { title: 'Exchange reported a cancellation reason', summary: `${outcome} Exchange reason: ${responseReason.replace(/_/g, ' ')}.${behavior}`, basis: 'Exchange reason recorded', confirmedCause: true };
+  if (responseReason) return { title: 'The exchange canceled this order', summary: `Nothing was bought. The exchange reported: ${responseReason.replace(/_/g, ' ')}.`, details: `${outcome} Exchange reason: ${responseReason.replace(/_/g, ' ')}.${behavior}`, basis: 'Exchange reason recorded', confirmedCause: true };
   if (limit !== null && bestAsk !== null && bestAsk > limit + 1e-9) return {
-    title: 'The limit was below the quoted ask',
-    summary: `${outcome} At decision, the best ask was ${cents(bestAsk)}—${cents(bestAsk - limit)} above your limit. That quote could not match your price without moving lower.${behavior}`,
+    title: 'The asking price was above your limit',
+    summary: 'When the bot checked, sellers wanted more than your maximum price. Nothing was bought. The exchange did not give the exact reason.',
+    details: `${outcome} At decision, the best ask was ${cents(bestAsk)}—${cents(bestAsk - limit)} above your limit. That quote could not match your price without moving lower.${behavior}`,
     basis: 'Decision snapshot · exact exchange cause not returned', confirmedCause: false,
   };
   if (requested !== null && visibleAtLimit !== null && visibleAtLimit + 1e-9 < requested) return {
-    title: visibleAtLimit === 0 ? 'No size was displayed at your limit' : 'Quoted size did not cover the full order',
-    summary: `${outcome} Only ${quantity(visibleAtLimit)} contracts were displayed at your limit or better for ${quantity(requested)} requested, a shortfall of ${quantity(requested - visibleAtLimit)}. ${tif === 'immediate_or_cancel' ? 'IOC allows partial fills, so this snapshot alone does not explain why the confirmed fill was zero.' : 'This is the decision-time book, not the book at matching time.'}${behavior}`,
+    title: visibleAtLimit === 0 ? 'Nothing was listed at your price' : visibleAtLimit / requested < .1 ? 'Very little was available at your price' : 'Not enough was listed for your full order',
+    summary: visibleAtLimit === 0 ? 'When the bot checked, no contracts were listed at your price or lower. Nothing was bought. The exchange did not say exactly why.' : 'When the bot checked, there were too few contracts listed for your full order. Nothing was bought. The exchange did not say exactly why.',
+    details: `${outcome} Only ${quantity(visibleAtLimit)} contracts were displayed at your limit or better for ${quantity(requested)} requested, a shortfall of ${quantity(requested - visibleAtLimit)}. ${tif === 'immediate_or_cancel' ? 'IOC allows partial fills, so this snapshot alone does not explain why the confirmed fill was zero.' : 'This is the decision-time book, not the book at matching time.'}${behavior}`,
     basis: 'Decision snapshot · exact exchange cause not returned', confirmedCause: false,
   };
   if (requested !== null && visibleAtLimit !== null && visibleAtLimit >= requested) return {
-    title: 'Enough size was displayed, but none matched',
-    summary: `${outcome} The earlier book displayed ${quantity(visibleAtLimit)} contracts at your limit or better, enough to cover your request. ${limit !== null && bestAsk !== null && Math.abs(limit - bestAsk) < 1e-9 ? `Your limit equaled the ${cents(bestAsk)} ask; any increase above it would prevent a match. ` : ''}${unknown}${behavior}`,
+    title: 'Enough was shown, but nothing was bought',
+    summary: 'The bot saw enough contracts at your price. The order still filled nothing, and the exchange did not say why.',
+    details: `${outcome} The earlier book displayed ${quantity(visibleAtLimit)} contracts at your limit or better, enough to cover your request. ${limit !== null && bestAsk !== null && Math.abs(limit - bestAsk) < 1e-9 ? `Your limit equaled the ${cents(bestAsk)} ask; any increase above it would prevent a match. ` : ''}${unknown}${behavior}`,
     basis: 'Decision snapshot · exact exchange cause not returned', confirmedCause: false,
   };
-  return { title: 'No contracts filled at the limit price', summary: `${outcome} ${unknown}${behavior}`, basis: 'Missing decision-book evidence', confirmedCause: false };
+  return { title: 'Nothing was bought', summary: 'The order filled zero contracts. The saved details do not say why.', details: `${outcome} ${unknown}${behavior}`, basis: 'Missing decision-book evidence', confirmedCause: false };
 }

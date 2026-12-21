@@ -50,8 +50,8 @@ test('damaged optional historical comparisons cannot crash the reason view', () 
 
 test('zero fills explain limit execution without inventing the precise liquidity failure', () => {
   const reason = orderExplanation({ fill_status: 'UNFILLED', filled_count: '0', submitted_count: '123' });
-  assert.equal(reason.title, 'No contracts filled at the limit price');
-  assert.match(reason.summary, /does not establish whether/);
+  assert.equal(reason.title, 'Nothing was bought');
+  assert.match(reason.summary, /saved details do not say why/);
   assert.doesNotMatch(reason.summary, /price moved too fast/);
 });
 
@@ -87,7 +87,7 @@ test('trade detail shows separate entry evidence and execution outcome', () => {
     entry_reason: evaluation.reason, entry_rule_evaluation: JSON.stringify(evaluation) };
   const html = render(TradeDetails, { row, live: true, onClose() {} });
   assert.match(html, /Order execution/);
-  assert.match(html, /No contracts filled at the limit price/);
+  assert.match(html, /Nothing was bought/);
   assert.match(html, /Why the bot requested an entry/);
   assert.match(html, /Observed: 98c/);
   assert.match(html, /Required: 80c to 92c/);

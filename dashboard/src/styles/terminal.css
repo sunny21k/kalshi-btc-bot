@@ -43,6 +43,8 @@ input[type='number'] {
   outline-offset: -2px;
 }
 .order-cause-source { display: grid; gap: 5px; margin-top: 14px; padding: 11px 13px; border-left: 2px solid var(--warning); background: var(--soft-bg); }
+.order-technical-details { margin-top: 17px; padding-top: 12px; border-top: 1px solid var(--row-border); }
+.order-technical-details > summary { cursor: pointer; color: var(--muted-strong); font-size: 12px; font-weight: 500; }
 .order-cause-source > span { color: var(--muted); font-size: 11px; }
 .order-cause-source > strong { font-size: 12px; font-weight: 500; }
 .order-recorded-timeline { border-top: 1px solid var(--row-border); padding-top: 17px; margin-top: 20px; }

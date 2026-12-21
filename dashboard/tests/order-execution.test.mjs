@@ -65,17 +65,21 @@ test('a thin decision book is quantified without claiming that IOC requires the 
   const row = { fill_status: 'UNFILLED', side: 'YES', filled_count: '0', submitted_count: '54', entry_price: '.91', entry_order_context: JSON.stringify({ bestAsk: .91, visibleContractsAtLimit: .01, timeInForce: 'immediate_or_cancel' }) };
   const evidence = executionEvidence(row), diagnosis = unfilledExplanation(evidence);
   assert.equal(diagnosis.confirmedCause, false);
-  assert.equal(diagnosis.title, 'Quoted size did not cover the full order');
-  assert.match(diagnosis.summary, /0.01 contracts/);
-  assert.match(diagnosis.summary, /shortfall of 53.99/);
-  assert.match(diagnosis.summary, /IOC allows partial fills/);
+  assert.equal(diagnosis.title, 'Very little was available at your price');
+  assert.match(diagnosis.summary, /too few contracts listed/);
+  assert.doesNotMatch(diagnosis.summary, /IOC|snapshot|53.99/);
+  assert.match(diagnosis.details, /0.01 contracts/);
+  assert.match(diagnosis.details, /shortfall of 53.99/);
+  assert.match(diagnosis.details, /IOC allows partial fills/);
   assert.ok(Math.abs(evidence.sizeShortfall - 53.99) < 1e-8);
 });
 
 test('adequate earlier liquidity is distinguished from a confirmed execution cause', () => {
   const row = { fill_status: 'UNFILLED', side: 'YES', filled_count: '0', submitted_count: '54', entry_price: '.9120', timestamp: '2026-12-25T19:27:36.295Z', entry_order_context: JSON.stringify({ bestAsk: .912, visibleContractsAtLimit: 977.98, timeInForce: 'immediate_or_cancel', bookAt: '2026-12-25T19:27:36.274Z' }), response: JSON.stringify({ fill_count: '0.00', remaining_count: '0.00', ts_ms: Date.parse('2026-12-25T19:27:36.702Z') }) };
   const evidence = executionEvidence(row), diagnosis = unfilledExplanation(evidence), html = render(OrderExecution, { row });
-  assert.equal(diagnosis.title, 'Enough size was displayed, but none matched');
+  assert.equal(diagnosis.title, 'Enough was shown, but nothing was bought');
+  assert.match(diagnosis.summary, /exchange did not say why/);
+  assert.doesNotMatch(diagnosis.summary, /snapshot|IOC|428/);
   assert.equal(diagnosis.confirmedCause, false);
   assert.equal(evidence.bookToOrderMs, 21);
   assert.equal(evidence.bookToExchangeMs, 428);
@@ -87,14 +91,15 @@ test('adequate earlier liquidity is distinguished from a confirmed execution cau
   assert.match(html, /Exchange cancellation reason: not returned/);
   assert.match(html, /18.11×/);
   assert.match(html, /not measured network latency/);
+  assert.match(html, /<details class="order-technical-details"><summary>Numbers &amp; timing<\/summary>/);
   assert.doesNotMatch(html, /Order rejected: insufficient balance|insufficient liquidity/);
 });
 
 test('a price above the limit is described as a decision-time quote, never as an invented exchange rejection', () => {
   const evidence = executionEvidence({ fill_status: 'UNFILLED', side: 'NO', filled_count: '0', submitted_count: '10', entry_price: '.89', entry_order_context: JSON.stringify({ bestAsk: .91, visibleContractsAtLimit: 0 }) });
   const diagnosis = unfilledExplanation(evidence);
-  assert.equal(diagnosis.title, 'The limit was below the quoted ask');
-  assert.match(diagnosis.summary, /2.00¢ above your limit/);
+  assert.equal(diagnosis.title, 'The asking price was above your limit');
+  assert.match(diagnosis.details, /2.00¢ above your limit/);
   assert.equal(diagnosis.confirmedCause, false);
   assert.equal(evidence.responseReason, '');
 });
