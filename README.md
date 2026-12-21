@@ -435,8 +435,15 @@ start. Viewing details performs no exchange requests or bot commands.
 Each paper, live, and scalp bot has its own performance section above trade
 history. Switch between daily bars and a cumulative P/L curve, and choose
 Month, 7D, 30D, or All. Cumulative P/L is calculated within the selected
-range. The monthly calendar highlights profit and loss days; select a date
-for its P/L, profitable/losing/flat trade counts, and actual settled live fees.
+range. The monthly calendar highlights profit and loss days. Select a date
+to open **Day trades** with every recorded entry or order attempt for that bot
+on that New York date, including pending, rejected, and unfilled orders.
+The day summary counts only completed paper results or verified actual live
+P/L and fees. Scalp lists both OPEN and CLOSE events by event date; its summary
+counts closes only. Click a row for details/replay, use the day arrows, or return
+to **Overview** to select another date. Day history reads the full CSV, beyond
+the recent-trades limit, and includes saved entry evidence and historical
+inference labels. It performs no exchange requests or ledger writes.
 Month arrows change both the calendar and the chart range.
 
 Additional range statistics include average P/L per trade, profit factor,
@@ -460,6 +467,14 @@ Run analytics tests with `python -m unittest discover -s tests` and, from
 `dashboard`, `npm test`. Rebuild the frontend with `npm run build` after changes.
 See [the frontend guide](dashboard/README.md) for the component structure and
 where to make dashboard changes.
+
+The root page (`/`) is a landing page with a labeled interactive product
+illustration and links to the workspace (`/bots`), live room, and help. It does
+not load bot statistics or send commands. Both themes use stronger text
+contrast, larger labels, and clearer table spacing. The landing page pairs a
+system serif with compact workspace tables. The workspace uses matte charcoal
+and warm off-white surfaces, with monospace prices and P/L. Green and red
+indicate market movement and outcomes.
 
 The header includes an **Info & FAQ** page with a bot guide, searchable
 questions, and release history. A subtle footer link shows the version.

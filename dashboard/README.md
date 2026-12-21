@@ -6,15 +6,16 @@ production build and `/api` endpoints.
 ```text
 src/
   main.tsx                 React entry point and stylesheet import
-  App.tsx                  Bots / Info navigation and selected bot
+  App.tsx                  Home / Bots / Live / Info navigation and selected bot
   api/                     Typed HTTP requests
   hooks/                   Data polling, bot actions, navigation, theme
   content/help.ts          Getting started, bot guide, FAQ
   components/
     bots/                  Workspace, controls, health, risk notes
+    home/                  Landing page and labeled interactive illustration
     info/                  Product guide, searchable FAQ, releases
     layout/                Page links, header, bot sidebar, footer
-    performance/           Lazy-loaded panel, chart, calendar, statistics
+    performance/           Lazy-loaded chart, calendar, daily trade tab, statistics
     results/               Result-refresh progress and errors
     stats/                 Summary panels and reusable metrics
     trades/                Trade tables, entry movement, accessible detail dialog
@@ -123,7 +124,10 @@ using the Python server's production dashboard, then refresh the browser.
 
 ## Pages and help content
 
-The header switches between **Bots** (`/bots`) and **Info & FAQ** (`/info`).
+The root **Home** page (`/`) introduces the workspace with an interactive
+illustration; its examples are labeled and do not request market data or send
+commands. The header also opens **Bots** (`/bots`), **Live** (`/live`), and
+**Info & FAQ** (`/info`).
 Help also works while the bot API is unavailable. Link directly to questions
 with `/info/faq` or release history with `/info/updates`. The quiet version link
 in the footer opens that history. Internal links use browser history without
@@ -176,6 +180,18 @@ npm run build -- --no-version
 use `charts.css`; live candles and replay use `market-charts.css`. Shared
 loading, dialogs, motion, and workspace styles each have their own stylesheet,
 imported by `main.tsx`. Keep the import order when changing the palette.
+`readability.css` follows the workspace styles to enlarge labels and separate
+table columns in both themes. `terminal.css` applies monospace numeric styling
+and compact, flat surfaces. `home.css` owns the responsive editorial landing
+page and its sample rule table. System font stacks avoid external font requests.
+
+Selecting a calendar day opens `DayTradesPanel`. Its abortable
+`GET /api/trades/day?botId=...&date=YYYY-MM-DD` reads the complete local ledger
+for that bot in New York time, including pending/unfilled/rejected attempts.
+The endpoint uses the same verified-result calculations as the overview.
+Scalp events use their individual event dates, with realized P/L from closes.
+Loading, retry, empty days, and rapid date changes do not show a previous day's
+rows. Trading settings and ledgers stay untouched.
 
 Initial dashboard, live room, performance bundle, replay, and decision-history
 loads show skeletons. Background refreshes keep the existing data visible.
