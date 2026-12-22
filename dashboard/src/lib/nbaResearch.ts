@@ -18,7 +18,7 @@ export const RESEARCH_RESULT_LABELS = {
 export function parseResearchLine(value: string): number | null {
   if (!value.trim()) return null;
   const number = Number(value);
-  return Number.isFinite(number) && number >= 0 && number <= 200 ? number : null;
+  return Number.isInteger(number) && number >= 0 && number <= 200 ? number : null;
 }
 
 export function researchGames(games: NbaGame[], window: number, minutes: MinutesRange = [0, Infinity], location = 'all') {

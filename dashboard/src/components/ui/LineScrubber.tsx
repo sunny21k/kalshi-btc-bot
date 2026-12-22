@@ -1,5 +1,4 @@
 import React from 'react';
-import { ChevronsUpDown } from 'lucide-react';
 import { LINE_MAX, LINE_MIN, lineFromDrag, lineFromKey } from '../../lib/lineDrag';
 
 type Props = { value: number | null; label: string; unit?: string; onChange: (value: number) => void; onStart?: () => void; compact?: boolean };
@@ -26,7 +25,7 @@ export function LineScrubber({ value, label, unit, onChange, onStart, compact = 
   }, []);
 
   return (
-    <button type="button" role="slider" className={`line-scrubber${compact ? ' line-scrubber-compact' : ''}`} disabled={value === null} aria-label={label} aria-orientation="vertical" aria-valuemin={LINE_MIN} aria-valuemax={LINE_MAX} aria-valuenow={value ?? undefined} aria-valuetext={value === null ? 'Enter a comparison line' : `${value.toFixed(1)}${unit ? ` ${unit}` : ''}; drag up or down`} title="Drag up to raise the line, down to lower it. Arrow keys adjust by 0.5." data-dragging={dragging} onPointerDown={event => {
+    <button type="button" role="slider" className={`line-scrubber${compact ? ' line-scrubber-compact' : ''}`} disabled={value === null} aria-label={label} aria-orientation="vertical" aria-valuemin={LINE_MIN} aria-valuemax={LINE_MAX} aria-valuenow={value ?? undefined} aria-valuetext={value === null ? 'Enter a comparison line' : `${String(value)}${unit ? ` ${unit}` : ''}; drag up or down`} title="Drag up to raise the line, down to lower it. Arrow keys adjust by 1." data-dragging={dragging} onPointerDown={event => {
       if (value === null || event.button !== 0 || drag.current) return;
       event.preventDefault();
       event.currentTarget.focus();
@@ -45,7 +44,7 @@ export function LineScrubber({ value, label, unit, onChange, onStart, compact = 
       if (next !== null) { event.preventDefault(); latest.current.onStart?.(); latest.current.onChange(next); }
       else if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); latest.current.onStart?.(); }
     }}>
-      <span>{value === null ? '—' : value.toFixed(1)}</span>{unit && <small>{unit}</small>}<ChevronsUpDown size={compact ? 11 : 12}/>
+      <span>{value === null ? '—' : String(value)}</span>{unit && <small>{unit}</small>}
     </button>
   );
 }

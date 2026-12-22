@@ -3,6 +3,7 @@ import { Info, SlidersHorizontal } from 'lucide-react';
 import { BRANDS } from '../../content/brands';
 import { NBA_DEMO_NOTICE, NBA_DEMO_PROFILES, NBA_METRICS } from '../../content/nbaDemo';
 import { compareResearchLine, comparisonOutcome, parseResearchLine, researchGames, researchSummary, RESEARCH_RESULT_LABELS } from '../../lib/nbaResearch';
+import { snapLine } from '../../lib/lineDrag';
 import { maximumMinutes, normalizeMinutesRange } from '../../lib/minutesRange';
 import type { MinutesRange, NbaMetric, NbaProfile } from '../../types/sports';
 import { AppLink } from '../layout/AppLink';
@@ -34,7 +35,7 @@ export function NbaResearchPage({ overview = false }: { overview?: boolean }) {
   const filtersButton = React.useRef<HTMLButtonElement>(null);
   const [selectedGameId, setSelectedGameId] = React.useState<number | null>(null);
   const lineKey = `${profile.id}:${metric}`;
-  const getLine = (item: NbaProfile) => lineOverrides[`${item.id}:${metric}`] ?? String(item.lines[metric]);
+  const getLine = (item: NbaProfile) => lineOverrides[`${item.id}:${metric}`] ?? String(snapLine(item.lines[metric]));
   const lineInput = getLine(profile);
   const setLineInput = (value: string) => setLineOverrides(previous => ({ ...previous, [lineKey]: value }));
   const line = parseResearchLine(lineInput);
@@ -54,7 +55,7 @@ export function NbaResearchPage({ overview = false }: { overview?: boolean }) {
   };
   const changeProfileLine = (item: NbaProfile, value: number) => {
     selectProfile(item);
-    setLineOverrides(previous => ({ ...previous, [`${item.id}:${metric}`]: value.toFixed(1) }));
+    setLineOverrides(previous => ({ ...previous, [`${item.id}:${metric}`]: String(snapLine(value)) }));
   };
   const selectMetric = (value: NbaMetric) => {
     setMetric(value);
@@ -63,7 +64,7 @@ export function NbaResearchPage({ overview = false }: { overview?: boolean }) {
     setRecentGames(10);
     setMinutesRange([0, minutesMaximum]);
     setLocation('all');
-    setLineInput(String(profile.lines[metric]));
+    setLineInput(String(snapLine(profile.lines[metric])));
     setSide('over');
     setSelectedGameId(null);
   };
@@ -82,9 +83,9 @@ export function NbaResearchPage({ overview = false }: { overview?: boolean }) {
           <div className="nba-metric-tabs" role="group" aria-label="Player statistic">{NBA_METRICS.map(item => <button key={item.id} type="button" aria-pressed={metric === item.id} onClick={() => selectMetric(item.id)}>{item.label}</button>)}</div>
           <NbaPlayerSummary profile={profile} metric={metric} games={games} line={line} side={side}/>
           <div className="nba-chart-heading"><h2>{stat.label} by game</h2><span>{games.length} of last {recentGames} games · oldest → newest</span></div>
-          <div className="nba-chart-scroll" role="region" aria-label="Game chart" tabIndex={0}><NbaStatChart games={games} metric={metric} line={line} variant="workspace" selectedGame={selectedGame?.game} onSelectGame={setSelectedGameId} side={side} onLineChange={value => setLineInput(value.toFixed(1))}/></div>
+          <div className="nba-chart-scroll" role="region" aria-label="Game chart" tabIndex={0}><NbaStatChart games={games} metric={metric} line={line} variant="workspace" selectedGame={selectedGame?.game} onSelectGame={setSelectedGameId} side={side} onLineChange={value => setLineInput(String(snapLine(value)))}/></div>
           <div className={`nba-game-inspector nba-result-${selectedResult}`} data-outcome={selectedGame ? comparisonOutcome(selectedGame[metric], line, side) : 'neutral'} aria-live="polite">
-            {selectedGame ? <><strong>Game {selectedGame.game}</strong><span>{selectedGame.location === 'home' ? 'Home' : 'Away'}</span><span>{selectedGame.minutes} MIN</span><strong className="nba-inspector-value">{selectedGame[metric]} {stat.short}</strong><span className="nba-inspector-result">{RESEARCH_RESULT_LABELS[selectedResult]}{line === null ? '' : ` · ${line.toFixed(1)} line`}</span></> : <span>Adjust the filters to inspect a game.</span>}
+            {selectedGame ? <><strong>Game {selectedGame.game}</strong><span>{selectedGame.location === 'home' ? 'Home' : 'Away'}</span><span>{selectedGame.minutes} MIN</span><strong className="nba-inspector-value">{selectedGame[metric]} {stat.short}</strong><span className="nba-inspector-result">{RESEARCH_RESULT_LABELS[selectedResult]}{line === null ? '' : ` · ${String(line)} line`}</span></> : <span>Adjust the filters to inspect a game.</span>}
           </div>
           <footer className="nba-chart-legend"><span className="nba-over-count"><i className="nba-legend-above"/>Over line: {summary.above ?? '—'}</span><span className="nba-under-count"><i className="nba-legend-below"/>Under line: {summary.below ?? '—'}</span><span className="nba-push-count"><i className="nba-legend-push"/>On line: {summary.on ?? '—'}</span><small>Choose a bar to inspect it.</small></footer>
         </section>

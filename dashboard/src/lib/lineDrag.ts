@@ -1,6 +1,6 @@
 export const LINE_MIN = 0;
 export const LINE_MAX = 200;
-export const LINE_STEP = .5;
+export const LINE_STEP = 1;
 export const LINE_DRAG_PIXELS = 8;
 
 export function snapLine(value: number) {
@@ -9,7 +9,7 @@ export function snapLine(value: number) {
 
 export function lineFromDrag(start: number, deltaY: number) {
   const steps = Math.trunc(deltaY / LINE_DRAG_PIXELS);
-  return steps ? snapLine(start - steps * LINE_STEP) : start;
+  return snapLine(start - steps * LINE_STEP);
 }
 
 export function lineFromKey(value: number, key: string): number | null {
