@@ -3,6 +3,15 @@
   --font-label: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
   --font-mono: 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  --radius-panel: 12px;
+  --radius-control: 7px;
+  --radius-menu: 10px;
+  --radius-dialog: 14px;
+  --radius-inset: 8px;
+  --radius-small: 5px;
+  --duration-fast: 130ms;
+  --duration-normal: 180ms;
+  --duration-slow: 240ms;
   --app-bg: #f3f5f8;
   --header-bg: #ffffff;
   --card-bg: #ffffff;
@@ -103,5 +112,5 @@ button:disabled { cursor: not-allowed; }
 .app-navigation a { letter-spacing: -.01em; }
 .muted-text, .muted-heading { line-height: 1.65; }
 .surface-card, .surface-panel, .room-panel { box-shadow: 0 1px 0 var(--tooltip-shadow); }
-.surface-button, .primary-button, .live-button, .danger-button { border-radius: 5px; }
+.surface-button, .primary-button, .live-button, .danger-button { border-radius: var(--radius-control); }
 .dashboard-footer { padding-top: 24px; opacity: .85; }
