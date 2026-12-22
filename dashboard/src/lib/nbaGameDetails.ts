@@ -23,10 +23,17 @@ export function americanOdds(value: number | null | undefined) {
 }
 
 type Bounds = { left: number; right: number; top: number; bottom: number };
-export function gameTooltipPosition(anchor: Bounds, size: { width: number; height: number }, viewport: { width: number; height: number }) {
+export type TooltipPoint = { x: number; y: number };
+export function gameTooltipPosition(anchor: Bounds, size: { width: number; height: number }, viewport: { width: number; height: number }, pointer?: TooltipPoint | null) {
   const inset = 8, gap = 10;
   const width = Math.min(size.width, Math.max(0, viewport.width - inset * 2));
   const height = Math.min(size.height, Math.max(0, viewport.height - inset * 2));
+  if (pointer && Number.isFinite(pointer.x) && Number.isFinite(pointer.y)) {
+    const offset = 16;
+    const left = pointer.x + offset + width <= viewport.width - inset ? pointer.x + offset : pointer.x - width - offset;
+    const top = pointer.y + offset + height <= viewport.height - inset ? pointer.y + offset : pointer.y - height - offset;
+    return { left: Math.max(inset, Math.min(left, viewport.width - width - inset)), top: Math.max(inset, Math.min(top, viewport.height - height - inset)) };
+  }
   const left = Math.max(inset, Math.min((anchor.left + anchor.right - width) / 2, viewport.width - width - inset));
   const above = anchor.top - height - gap;
   const top = above >= inset ? above : Math.max(inset, Math.min(anchor.bottom + gap, viewport.height - height - inset));
