@@ -21,8 +21,10 @@ export function parseResearchLine(value: string): number | null {
   return Number.isInteger(number * 2) && number >= 0 && number <= 200 ? number : null;
 }
 
-export function researchGames(games: NbaGame[], window: number, minutes: MinutesRange = [0, Infinity], location = 'all') {
-  return games.slice(-window).filter(game => Number.isFinite(game.minutes) && game.minutes >= minutes[0] && game.minutes <= minutes[1] && (location === 'all' || game.location === location));
+export function researchGames(games: NbaGame[], window: number | 'max', minutes: MinutesRange = [0, Infinity], location = 'all', opponentId: string | null = null) {
+  const opponents = opponentId ? games.filter(game => game.opponentId === opponentId) : games;
+  const recent = window === 'max' ? opponents : Number.isInteger(window) && window > 0 ? opponents.slice(-window) : [];
+  return recent.filter(game => Number.isFinite(game.minutes) && game.minutes >= minutes[0] && game.minutes <= minutes[1] && (location === 'all' || game.location === location));
 }
 
 export function researchSummary(games: NbaGame[], metric: NbaMetric, line: number | null) {

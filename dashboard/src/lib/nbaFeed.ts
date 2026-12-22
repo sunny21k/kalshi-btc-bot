@@ -82,11 +82,16 @@ export function rosterProfile(selection: NbaSelection): NbaProfile {
   return { id: `espn-${player.id}`, name: player.name, initials: '', role: player.role, lines: { points: null, rebounds: null, assists: null, threes: null }, games: [], dataSource: 'recorded' };
 }
 
-export function parseNbaHistory(payload: unknown, selection: NbaSelection): NbaGame[] {
+export function parseNbaHistory(payload: unknown, selection: NbaSelection, season = selection.matchup.season): NbaGame[] {
   const data = record(payload), names = array(data.names).map(text), events = record(data.events);
   if (!Array.isArray(data.seasonTypes) || !names.length) throw Error('Player game history is not available.');
-  const seasonName = selection.matchup.seasonType === 1 ? /preseason/i : selection.matchup.seasonType === 3 ? /postseason|playoffs/i : /regular season/i;
-  const rows = array(data.seasonTypes).map(record).filter(row => seasonName.test(text(row.displayName))).flatMap(row => array(row.categories).map(record).flatMap(category => array(category.events)));
+  const reported = array(data.filters).map(record).find(filter => filter.name === 'season');
+  if (reported && numeric(reported.value) !== season) throw Error('The feed returned a different season. Try again.');
+  const label = `${season - 1}-${String(season).slice(-2)}`;
+  const seasonTypes = array(data.seasonTypes).map(record);
+  if (seasonTypes.length && !seasonTypes.some(row => text(row.displayName).includes(label))) throw Error('The feed returned a different season. Try again.');
+  const seasonName = selection.matchup.seasonType === 1 ? /preseason/i : /regular season|postseason|playoffs/i;
+  const rows = seasonTypes.filter(row => text(row.displayName).includes(label) && seasonName.test(text(row.displayName))).flatMap(row => array(row.categories).map(record).flatMap(category => array(category.events)));
   const seen = new Set<string>();
   const games: Array<NbaGame & { at: number }> = [];
   for (const value of rows) {
@@ -105,7 +110,7 @@ export function parseNbaHistory(payload: unknown, selection: NbaSelection): NbaG
     const ownScore = numeric(home ? event.homeTeamScore : event.awayTeamScore), opponentScore = numeric(home ? event.awayTeamScore : event.homeTeamScore);
     const opponent = record(event.opponent);
     seen.add(eventId);
-    games.push({ game: 0, at, playedOn: nbaDate(new Date(at)), location: home ? 'home' : 'away', minutes: Number(minutes!.toFixed(2)), points: points!, rebounds: rebounds!, assists: assists!, threes: threes!, score: ownScore !== null && opponentScore !== null ? { team: ownScore, opponent: opponentScore } : null, opponentName: text(opponent.displayName), opponentCode: text(opponent.abbreviation), opponentLogo: nbaLogo(opponent.logo), dataSource: 'recorded' });
+    games.push({ game: 0, at, season, playedOn: nbaDate(new Date(at)), location: home ? 'home' : 'away', minutes: Number(minutes!.toFixed(2)), points: points!, rebounds: rebounds!, assists: assists!, threes: threes!, score: ownScore !== null && opponentScore !== null ? { team: ownScore, opponent: opponentScore } : null, opponentId: id(opponent.id), opponentName: text(opponent.displayName), opponentCode: text(opponent.abbreviation), opponentLogo: nbaLogo(opponent.logo), dataSource: 'recorded' });
   }
   return games.sort((a, b) => a.at - b.at).map(({ at: _at, ...game }, index) => ({ ...game, game: index + 1 }));
 }

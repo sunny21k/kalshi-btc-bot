@@ -1,6 +1,8 @@
 export type NbaMetric = 'points' | 'rebounds' | 'assists' | 'threes';
 export type ResearchSide = 'over' | 'under';
 export type MinutesRange = [number, number];
+export type ResearchWindow = 5 | 10 | 20 | 'max';
+export type ResearchSeason = 'current' | 'previous';
 export type NbaTeamCode = 'ATL' | 'BOS' | 'CHI' | 'DAL' | 'GSW' | 'LAL' | 'MIA' | 'MIL' | 'OKC' | 'ORL';
 export type SportsbookClosingLine = {
   book: string;
@@ -25,6 +27,8 @@ export type NbaGame = {
   opponentName?: string;
   opponentCode?: string;
   opponentLogo?: string | null;
+  opponentId?: string;
+  season?: number;
 };
 export type NbaProfile = { id: string; name: string; role: string; initials: string; lines: Record<NbaMetric, number | null>; games: NbaGame[]; dataSource?: 'example' | 'recorded' };
 export type NbaTeam = { id: string; code: string; name: string; logo: string | null };

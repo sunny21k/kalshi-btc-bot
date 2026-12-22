@@ -34,7 +34,8 @@ export async function fetchNbaRoster(team: string, season: number, signal: Abort
   if (!/^\d+$/.test(team) || !Number.isInteger(season)) throw Error('Invalid team or season.');
   return parseNbaRoster(await read(`${SITE}/teams/${team}/roster?season=${season}`, signal, fresh), team, season);
 }
-export async function fetchNbaHistory(selection: NbaSelection, signal: AbortSignal, fresh = false) {
+export async function fetchNbaHistory(selection: NbaSelection, signal: AbortSignal, fresh = false, season = selection.matchup.season) {
   if (!/^\d+$/.test(selection.player.id)) throw Error('Invalid player.');
-  return parseNbaHistory(await read(`${HISTORY}/${selection.player.id}/gamelog?season=${selection.matchup.season}&seasontype=${selection.matchup.seasonType}`, signal, fresh), selection);
+  if (!Number.isInteger(season) || season < 1947 || season > selection.matchup.season) throw Error('Invalid NBA season.');
+  return parseNbaHistory(await read(`${HISTORY}/${selection.player.id}/gamelog?season=${season}&seasontype=${selection.matchup.seasonType}`, signal, fresh), selection, season);
 }
