@@ -185,6 +185,13 @@ table columns in both themes. `terminal.css` applies monospace numeric styling
 and compact, flat surfaces. `home.css` owns the responsive editorial landing
 page and its sample rule table. System font stacks avoid external font requests.
 
+The home page uses the generated editorial photograph in `public/images/`,
+the native `LogoMark` and favicon, and three local interactive examples in
+`components/home/`: market playback, entry-price checks, and a dated ledger.
+Examples are labeled, use no real account data, and make no API requests.
+Playback starts only after a click; decorative motion honors reduced-motion
+preferences. See [artwork notes](artwork.md) for the image source and prompt.
+
 Selecting a calendar day opens `DayTradesPanel`. Its abortable
 `GET /api/trades/day?botId=...&date=YYYY-MM-DD` reads the complete local ledger
 for that bot in New York time, including pending/unfilled/rejected attempts.
@@ -193,8 +200,18 @@ Scalp events use their individual event dates, with realized P/L from closes.
 Loading, retry, empty days, and rapid date changes do not show a previous day's
 rows. Trading settings and ledgers stay untouched.
 
+Unknown `/api` paths return JSON 404 responses instead of the HTML app shell.
+The client also identifies an HTML response from a dashboard process running
+older code and explains that the Python server needs to restart. Rebuilding
+the frontend alone cannot update Python routes. A dashboard restart currently
+stops the bots that process manages; coordinate the restart when bots are active.
+
 Initial dashboard, live room, performance bundle, replay, and decision-history
 loads show skeletons. Background refreshes keep the existing data visible.
+Replay uses a dedicated two-chart skeleton with playback controls, a timeline,
+and six facts. Live room loading uses the same quote strip and responsive
+chart/depth/bot activity/order grid as the loaded view. Neither loader shows a
+performance calendar or placeholder prices.
 Connection errors remain visible and pause the skeleton shimmer. Motion is
 subtle and respects the system's reduced-motion preference. Chart animations
 do not interpolate additional observations or hide data gaps.
