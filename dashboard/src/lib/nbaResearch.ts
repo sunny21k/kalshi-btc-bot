@@ -1,4 +1,10 @@
-import type { NbaGame, NbaMetric } from '../types/sports';
+import type { NbaGame, NbaMetric, ResearchSide } from '../types/sports';
+
+export function comparisonOutcome(value: number, line: number | null, side: ResearchSide = 'over') {
+  const result = compareResearchLine(value, line);
+  if (result === 'neutral' || result === 'push') return result;
+  return (result === 'above') === (side === 'over') ? 'match' : 'miss';
+}
 
 export function compareResearchLine(value: number, line: number | null) {
   if (line === null) return 'neutral';
