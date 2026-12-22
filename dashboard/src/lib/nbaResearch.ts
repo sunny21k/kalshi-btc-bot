@@ -1,4 +1,4 @@
-import type { NbaGame, NbaMetric, ResearchSide } from '../types/sports';
+import type { MinutesRange, NbaGame, NbaMetric, ResearchSide } from '../types/sports';
 
 export function comparisonOutcome(value: number, line: number | null, side: ResearchSide = 'over') {
   const result = compareResearchLine(value, line);
@@ -21,8 +21,8 @@ export function parseResearchLine(value: string): number | null {
   return Number.isFinite(number) && number >= 0 && number <= 200 ? number : null;
 }
 
-export function researchGames(games: NbaGame[], window: number, minimumMinutes = 0, location = 'all') {
-  return games.slice(-window).filter(game => game.minutes >= minimumMinutes && (location === 'all' || game.location === location));
+export function researchGames(games: NbaGame[], window: number, minutes: MinutesRange = [0, Infinity], location = 'all') {
+  return games.slice(-window).filter(game => Number.isFinite(game.minutes) && game.minutes >= minutes[0] && game.minutes <= minutes[1] && (location === 'all' || game.location === location));
 }
 
 export function researchSummary(games: NbaGame[], metric: NbaMetric, line: number | null) {
