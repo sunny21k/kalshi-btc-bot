@@ -1,57 +1,21 @@
-import { ArrowDown, ArrowUpRight, Plus } from 'lucide-react';
+import { ArrowUpRight, ArrowDownRight } from 'lucide-react';
+import { BRANDS } from '../../content/brands';
 import { AppLink } from '../layout/AppLink';
-import { DashboardFooter } from '../layout/DashboardFooter';
-import { LogoMark } from '../layout/LogoMark';
-import { MarketWindowDemo } from './MarketWindowDemo';
-import { RuleWorkbench } from './RuleWorkbench';
-import { DayLedgerDemo } from './DayLedgerDemo';
-import { HeroMarketPreview } from './HeroMarketPreview';
-
-const questions = [
-  { question: 'Does opening the dashboard start a bot?', answer: 'No. Choose a bot, review its settings, and start it from the workspace. Live starts ask for confirmation.' },
-  { question: 'What can I inspect after an order?', answer: 'Open its trade details to check the recorded entry reason, requested and filled quantities, fees, and result. Replay uses saved price observations; gaps stay visible.' },
-  { question: 'Can paper and live results differ?', answer: 'Yes. Live orders depend on available contracts, actual fills, and fees. Paper trades are simulated and use separate ledgers.' },
-];
+import { BrandMark } from '../layout/BrandMark';
+import { SiteFooter } from '../layout/SiteFooter';
+import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 
 export function LandingPage() {
-  const openExample = () => document.getElementById('home-replay')?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-  return <main className="home-page">
-    <section className="home-hero">
-      <div className="home-hero-copy">
-        <div className="home-eyebrow"><span className="home-edition-mark"/> KALSHI BTC / A TRADING WORKSPACE</div>
-        <h1>Review the trade.<br/><em>Replay the window.</em></h1>
-        <p>Test entry rules, follow the market, and inspect each order from decision to settlement.</p>
-        <div className="home-hero-actions"><AppLink className="home-primary-link" href="/bots">Open dashboard <ArrowUpRight size={16}/></AppLink><button className="home-secondary-link" type="button" onClick={openExample}>Try the replay <ArrowDown size={14}/></button></div>
-        <div className="home-hero-caption">15-minute BTC markets. Separate paper and live results.</div>
-      </div>
-      <div className="home-hero-terminal"><HeroMarketPreview/><p>Explore the interface. These examples do not send orders.</p></div>
-    </section>
-    <div className="home-index"><span>THE WORKSPACE</span><AppLink href="/bots">Configure bots <ArrowUpRight size={12}/></AppLink><AppLink href="/live">Watch BTC <ArrowUpRight size={12}/></AppLink><AppLink href="/info">Read the guide <ArrowUpRight size={12}/></AppLink></div>
+  return <main className="hub-page">
+    <section className="hub-hero"><div className="hub-hero-copy"><span className="home-eyebrow">{BRANDS.hub.name.toUpperCase()} / SPORTS + MARKETS</span><h1>Research the game.<br/><em>Read the market.</em></h1><p>A shared home for sports research and trading tools. Choose a workspace to begin.</p><div className="hub-hero-links"><AppLink className="home-primary-link" href="/sports">Explore sports <ArrowUpRight size={15}/></AppLink><AppLink className="home-secondary-link" href="/trading">Explore trading <ArrowUpRight size={15}/></AppLink></div><span className="hub-scope">NBA research first. BTC trading already in the workspace.</span></div><WorkspaceSwitcher/></section>
 
-    <section className="home-replay-section" id="home-replay" aria-labelledby="home-replay-title">
-      <div className="home-section-intro"><span className="home-eyebrow">01 / REPLAY THE WINDOW</span><h2 id="home-replay-title">An entry is a moment.<br/><em>The market keeps moving.</em></h2><p>Move through a sample market below. In the workspace, replay shows the observations saved around your own trades.</p></div>
-      <MarketWindowDemo/>
-      <div className="home-section-footnote"><span>Play, scrub, or jump between events.</span><AppLink href="/info/faq">How recorded replay works <ArrowUpRight size={13}/></AppLink></div>
+    <div className="hub-divider"><span>TWO AREAS. ONE STARTING POINT.</span><ArrowDownRight size={17}/><span>Choose what you want to study.</span></div>
+    <section className="hub-pathways" aria-label="Research workspaces">
+      <article className="hub-pathway hub-pathway-sports"><div className="hub-pathway-number">01</div><div className="hub-pathway-main"><div className="hub-pathway-brand"><BrandMark brand="sports" size={32}/><span>{BRANDS.sports.name}</span><small>Sports research · NBA first</small></div><h2>Start with the player.<br/><em>Inspect the game log.</em></h2><p>An NBA research area for points, rebounds, assists, threes, and minutes. Compare recent games against a line.</p><div className="hub-subjects"><span>NBA</span><span>Player research</span><span>Example prop lines</span></div><AppLink href="/sports" className="hub-pathway-link">Enter {BRANDS.sports.name} <ArrowUpRight size={16}/></AppLink></div><aside><span className="home-eyebrow">THE RESEARCH</span><dl><div><dt>Performance</dt><dd>Game-by-game stats</dd></div><div><dt>Context</dt><dd>Minutes & recent form</dd></div><div><dt>Comparison</dt><dd>Above, below, or on a line</dd></div></dl><p>The first workspace uses clearly labeled example profiles. Live NBA stats and odds are not connected yet.</p></aside></article>
+      <article className="hub-pathway hub-pathway-trading"><div className="hub-pathway-number">02</div><div className="hub-pathway-main"><div className="hub-pathway-brand"><BrandMark brand="trading" size={32}/><span>{BRANDS.trading.name}</span><small>Market research & trading</small></div><h2>Follow the market.<br/><em>Review every order.</em></h2><p>A separate home for BTC market research, paper bots, live orders, replay, and performance.</p><div className="hub-subjects"><span>BTC 15m</span><span>Paper & live</span><span>Saved trade history</span></div><AppLink href="/trading" className="hub-pathway-link">Enter {BRANDS.trading.name} <ArrowUpRight size={16}/></AppLink></div><aside><span className="home-eyebrow">THE WORKSPACE</span><dl><div><dt>Research</dt><dd>Sampled market replay</dd></div><div><dt>Execution</dt><dd>Rules, fills & fees</dd></div><div><dt>Review</dt><dd>Daily P/L & trade details</dd></div></dl><AppLink href="/trading/bots">Open existing bots <ArrowUpRight size={13}/></AppLink></aside></article>
     </section>
 
-    <section className="home-rules-section" aria-labelledby="home-rules-title">
-      <div className="home-side-note"><span className="home-eyebrow">02 / DEFINE THE ENTRY</span><h2 id="home-rules-title">Give the bot<br/><em>specific rules.</em></h2><p>Set a time window, BTC distance, side, and price range. Review the observed values beside the required ones.</p><p className="home-small-note">Try moving the example ask. The price check updates without changing a bot.</p><AppLink className="home-text-link" href="/bots">Configure a bot <ArrowUpRight size={14}/></AppLink></div>
-      <RuleWorkbench/>
-    </section>
-
-    <section className="home-ledger-section" aria-labelledby="home-ledger-title">
-      <div className="home-ledger-intro"><div><span className="home-eyebrow">03 / OPEN THE LEDGER</span><h2 id="home-ledger-title">A day of trades.<br/><em>Every order included.</em></h2></div><p>Go from a calendar date to its entries, unfilled attempts, and pending results. Open a trade to inspect the recorded details.</p></div>
-      <DayLedgerDemo/>
-      <div className="home-ledger-key"><span><i className="home-key-fill"/>Settled results</span><span><i/>Unfilled orders</span><span><i className="home-key-pending"/>Pending outcomes</span><AppLink href="/bots">Open your ledger <ArrowUpRight size={13}/></AppLink></div>
-    </section>
-
-    <section className="home-notebook" aria-labelledby="home-notebook-title">
-      <div className="home-notebook-title"><span className="home-eyebrow">PAPER → REVIEW → LIVE</span><h2 id="home-notebook-title">Test the process<br/><em>before placing orders.</em></h2><AppLink className="home-primary-link" href="/bots">Open paper bots <ArrowUpRight size={15}/></AppLink></div>
-      <div className="home-notebook-steps"><article><span>01</span><div><h3>Run a paper bot</h3><p>Record simulated entries in a separate ledger.</p></div></article><article><span>02</span><div><h3>Inspect the record</h3><p>Check skipped signals, order reasons, daily P/L, and replay.</p></div></article><article><span>03</span><div><h3>Review live settings</h3><p>Live orders use real money. Actual fills and fees can change the result.</p></div></article></div>
-    </section>
-
-    <section className="home-questions" aria-labelledby="home-questions-title"><div><span className="home-eyebrow">BEFORE YOU START</span><h2 id="home-questions-title">A few details.</h2><AppLink className="home-text-link" href="/info/faq">Read all questions <ArrowUpRight size={13}/></AppLink></div><div>{questions.map(item => <details key={item.question}><summary>{item.question}<Plus size={15}/></summary><p>{item.answer}</p></details>)}</div></section>
-    <footer className="home-footer"><div><div className="home-footer-brand"><LogoMark size={34}/><strong>Kalshi BTC</strong></div><p>Test, monitor, and review BTC trading rules.</p><small>Independent software. Not affiliated with or endorsed by Kalshi. Trading can result in losses.</small></div><nav aria-label="Footer navigation"><AppLink href="/bots">Dashboard</AppLink><AppLink href="/live">Live room</AppLink><AppLink href="/info/faq">FAQ</AppLink></nav></footer>
-    <DashboardFooter updated="" showUpdates={false}/>
+    <section className="hub-principles"><span className="home-eyebrow">A COMMON APPROACH</span><h2>Keep the evidence<br/><em>close to the decision.</em></h2><div><p>Research a player or inspect a market. Keep the source, the comparison, and the result visible.</p><p>Sports research and trading have their own pages, names, and tools. Move between them from the header.</p></div></section>
+    <SiteFooter/>
   </main>;
 }
