@@ -1,0 +1,54 @@
+.dashboard-frame { padding-top: 24px; }
+.dashboard-content { gap: 20px; }
+.surface-sidebar { background: transparent; }
+.bot-navigation { padding-top: 6px; }
+.bot-nav-heading { font-size: 9px; letter-spacing: .12em; font-weight: 500; }
+.bot-nav-grid { gap: 6px; }
+.tab-button { border-radius: 0 6px 6px 0; }
+.tab-button[aria-current='true'] { background: var(--soft-bg); }
+.bot-nav-grid .tab-button { padding-top: 12px; padding-bottom: 12px; }
+.bot-overview { border-radius: 8px; background: var(--panel-bg); border: 1px solid var(--border); padding: 4px 20px; }
+.bot-control { padding-top: 20px; }
+.bot-control-identity h2 { font-size: 20px; font-weight: 500; letter-spacing: -.04em; }
+.bot-control-description { font-size: 12px; max-width: 55ch; }
+.bot-control-identity > svg { display: none; }
+.bot-control-metadata { font-size: 10px; }
+.bot-control-action button { font-size: 11px; }
+.bot-settings-action, .bot-details-trigger { background: transparent; border-color: var(--border); font-weight: 400; border-radius: 5px; }
+.bot-control-tools { margin-top: 13px; padding-top: 10px; }
+.bot-saved-summary { font-size: 10px; }
+.trade-summary-overview dd { font-weight: 500; letter-spacing: -.03em; }
+.trade-history { border-radius: 7px; }
+.trade-table-heading { padding: 16px; background: var(--header-bg); }
+.trade-table-heading h2 { text-transform: none; letter-spacing: -.015em; font-size: 12px; font-weight: 500; }
+.trade-table td { padding-top: 12px; padding-bottom: 12px; }
+.trade-table th { padding-top: 11px; padding-bottom: 11px; }
+.table-profit { font-weight: 500; }
+.trade-detail-trigger { text-decoration: none; color: var(--muted-strong); }
+.trade-detail-trigger:hover { text-decoration: underline; text-underline-offset: 4px; }
+.trade-detail-dialog { border-radius: 10px; box-shadow: 0 25px 100px #02081040; }
+.trade-detail-header { padding-top: 22px; padding-bottom: 22px; }
+.trade-detail-header h2 { font-weight: 500; letter-spacing: -.03em; font-size: 19px; }
+.trade-detail-header button { border-color: transparent; background: var(--soft-bg); border-radius: 5px; }
+.order-execution { border-radius: 6px; }
+.room-title-row h1 { font-size: 20px; font-weight: 500; letter-spacing: -.035em; }
+.room-panel { border-radius: 7px; }
+.room-panel-heading { background: transparent; padding-top: 11px; }
+.room-market-strip { background: var(--header-bg); }
+.room-chart-caption { padding-top: 20px; }
+.room-chart-footer { padding: 16px; }
+.room-quote > strong { font-weight: 500; }
+.room-depth-row > i { border-radius: 2px; opacity: .6; }
+.room-quote-legend > i:last-of-type { background: var(--chart-line); }
+.info-content { max-width: 790px; }
+.info-introduction > h1 { font-size: clamp(28px, 4vw, 38px); font-weight: 500; letter-spacing: -.045em; }
+.info-lead { font-size: 15px; max-width: 56ch; }
+.getting-started { gap: 0; margin-top: 28px; }
+.getting-started > li { border-radius: 0; background: transparent; border: 0; border-top: 1px solid var(--row-border); padding: 22px 0; }
+.getting-started-number { background: transparent; border: 0; color: var(--muted); font-weight: 400; font-size: 11px; }
+.bot-guide-list { border-top: 1px solid var(--row-border); }
+.bot-guide-list > article { background: transparent; border: 0; border-bottom: 1px solid var(--row-border); border-radius: 0; padding: 20px 0; }
+.bot-guide-name h3 { font-weight: 500; }
+.faq-search { border-radius: 5px; }
+.release-history-version h3 { font-weight: 500; font-size: 15px; }
+@media (max-width: 700px) { .bot-overview { padding-inline: 14px; } .dashboard-frame { padding-top: 12px; } .bot-control-description { max-width: none; } }
