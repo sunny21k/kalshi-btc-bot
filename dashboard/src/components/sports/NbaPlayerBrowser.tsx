@@ -16,11 +16,11 @@ export function NbaPlayerBrowser({ selected, onSelect, onDateChange }: { selecte
   const label = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`));
   const changeDate = (next: string) => { setDate(next); setQuery(''); setOpened({}); onDateChange?.(); };
   return <aside className="nba-browser nba-desk-panel" aria-label="NBA games and players">
-    <header className="nba-panel-heading"><span><SubjectSilhouette subject="basketball" size={17}/>Games</span><button type="button" onClick={reload} aria-label="Refresh NBA games and rosters" disabled={loading}><RefreshCw size={13}/></button></header>
+    <header className="nba-panel-heading"><span><SubjectSilhouette subject="basketball" size={21}/>Games</span><button type="button" onClick={reload} aria-label="Refresh NBA games and rosters" disabled={loading}><RefreshCw size={16}/></button></header>
     <div className="nba-browser-controls">
-      <div className="nba-slate-date"><button type="button" aria-label="Previous day" onClick={() => changeDate(shiftNbaDate(date, -1))}><ChevronLeft size={14}/></button><time dateTime={date}>{label}</time><button type="button" aria-label="Next day" onClick={() => changeDate(shiftNbaDate(date, 1))}><ChevronRight size={14}/></button></div>
+      <div className="nba-slate-date"><button type="button" aria-label="Previous day" onClick={() => changeDate(shiftNbaDate(date, -1))}><ChevronLeft size={17}/></button><time dateTime={date}>{label}</time><button type="button" aria-label="Next day" onClick={() => changeDate(shiftNbaDate(date, 1))}><ChevronRight size={17}/></button></div>
       <div className="nba-slate-count"><span>{loading ? 'Loading games…' : `${games.length} games · ET`}</span><button type="button" disabled={date === today} onClick={() => changeDate(today)}>Today</button></div>
-      <label className="nba-profile-search"><Search size={13}/><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Player or team" aria-label="Search players or teams"/></label>
+      <label className="nba-profile-search"><Search size={16}/><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Player or team" aria-label="Search players or teams"/></label>
     </div>
     <div className="nba-slate-list" role="region" aria-label="Scroll NBA games and rosters" tabIndex={0} aria-busy={loading}>
       {loading && <div className="nba-roster-loading" role="status" aria-label="Loading NBA games">{[1, 2, 3].map(value => <span key={value} className="skeleton"/>)}</div>}

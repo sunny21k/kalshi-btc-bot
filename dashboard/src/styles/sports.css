@@ -47,7 +47,7 @@
 .nba-workspace-actions > a { color: var(--muted-strong); }
 .sports-example-notice { display: flex; align-items: center; gap: 7px; margin: 9px 0 12px; color: var(--muted); font-size: 11px; line-height: 1.6; }
 .sports-example-notice svg { flex-shrink: 0; }
-.nba-desk-grid { display: grid; grid-template-columns: var(--nba-browser-width) minmax(0, 1fr) minmax(0, var(--nba-filter-width)); align-items: stretch; gap: 12px; --nba-browser-width: 182px; --nba-filter-width: 355px; transition: grid-template-columns var(--duration-slow) var(--ease-out); }
+.nba-desk-grid { display: grid; grid-template-columns: var(--nba-browser-width) minmax(0, 1fr) minmax(0, var(--nba-filter-width)); align-items: stretch; gap: 12px; --nba-browser-width: 256px; --nba-filter-width: 355px; transition: grid-template-columns var(--duration-slow) var(--ease-out); }
 .nba-desk-grid.nba-filters-hidden { grid-template-columns: var(--nba-browser-width) minmax(0, 1fr) minmax(0, 0px); }
 .nba-desk-panel { background: var(--panel-bg); border: 1px solid var(--border); border-radius: var(--radius-panel); min-width: 0; }
 .nba-panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 42px; padding: 10px 13px; border-bottom: 1px solid var(--row-border); }
@@ -329,7 +329,7 @@
 .nba-filters { display: flex; flex-direction: column; width: var(--nba-filter-width); height: 100%; position: static; }
 .nba-filters > footer { margin-top: auto; }
 .nba-filters-hidden .nba-filter-slot { opacity: 0; transform: translateX(10px); visibility: hidden; overflow: hidden; pointer-events: none; transition: opacity var(--duration-normal) ease, transform var(--duration-slow) var(--ease-out), visibility 0s var(--duration-slow); }
-@media (max-width: 1350px) { .nba-desk-grid { --nba-browser-width: 174px; --nba-filter-width: 325px; } }
+@media (max-width: 1350px) { .nba-desk-grid { --nba-browser-width: 240px; --nba-filter-width: 325px; } }
 @media (max-width: 1000px) {
   .nba-desk-grid, .nba-desk-grid.nba-filters-hidden { grid-template-columns: var(--nba-browser-width) minmax(0, 1fr); }
   .nba-browser { grid-row: 1 / span 3; }

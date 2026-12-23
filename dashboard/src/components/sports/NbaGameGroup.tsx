@@ -11,8 +11,8 @@ export function NbaGameGroup({ game, rosters, query, open, selected, onToggle, o
   const expanded = open || !!search;
   return <section className="nba-matchup-group">
     <button className="nba-matchup-toggle" type="button" aria-expanded={expanded} aria-controls={`matchup-${game.id}`} onClick={onToggle}>
-      <span className="nba-matchup-teams">{[game.away, game.home].map((team, index) => <span key={team.id}>{index === 1 && <small>@</small>}{team.logo && <img src={team.logo} alt="" width="18" height="18" loading="lazy"/>}<strong>{team.code}</strong></span>)}</span>
-      <span className="nba-matchup-time">{nbaTipoff(game)}<ChevronDown size={12}/></span>
+      <span className="nba-matchup-teams">{[game.away, game.home].map((team, index) => <span key={team.id}>{index === 1 && <small>@</small>}{team.logo && <img src={team.logo} alt="" width="24" height="24" loading="lazy"/>}<strong>{team.code}</strong></span>)}</span>
+      <span className="nba-matchup-time">{nbaTipoff(game)}<ChevronDown size={15}/></span>
     </button>
     <div id={`matchup-${game.id}`} hidden={!expanded}>
       {[game.away, game.home].map(team => {
@@ -22,7 +22,7 @@ export function NbaGameGroup({ game, rosters, query, open, selected, onToggle, o
           {(!roster || roster.state === 'loading') && <div className="nba-roster-loading" role="status" aria-label={`Loading ${team.name} players`}>{[1, 2, 3].map(value => <span key={value} className="skeleton"/>)}</div>}
           {roster?.state === 'error' && <p className="nba-roster-error">{roster.error}<button type="button" onClick={onRetry}>Try again</button></p>}
           {roster?.state === 'ready' && !players.length && <p className="nba-empty-search">{search ? 'No matching players.' : 'No roster published.'}</p>}
-          {players.map(player => <button key={player.id} type="button" className="nba-roster-player" aria-pressed={selected === `espn-${player.id}`} title={player.name} onClick={() => onSelect({ player, matchup: game })}><NbaPlayerAvatar src={player.headshot}/><span className="nba-roster-player-copy"><strong>{player.name}</strong><small>{player.jersey ? `#${player.jersey} · ` : ''}{player.role}{player.status ? ` · ${player.status}` : ''}</small></span></button>)}
+          {players.map(player => <button key={player.id} type="button" className="nba-roster-player" aria-pressed={selected === `espn-${player.id}`} title={player.name} onClick={() => onSelect({ player, matchup: game })}><NbaPlayerAvatar src={player.headshot} size={36}/><span className="nba-roster-player-copy"><strong>{player.name}</strong><small>{player.jersey ? `#${player.jersey} · ` : ''}{player.role}{player.status ? ` · ${player.status}` : ''}</small></span></button>)}
         </section>;
       })}
     </div>
