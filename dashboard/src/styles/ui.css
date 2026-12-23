@@ -17,5 +17,24 @@
 .line-scrubber:disabled { color: var(--muted); cursor: not-allowed; }
 .line-scrubber-compact { min-height: 23px; gap: 3px; padding: 2px 5px; font-size: 11px; }
 .subject-image { display: inline-block; flex-shrink: 0; vertical-align: middle; object-fit: contain; }
+.minutes-range { min-width: 0; }
+.minutes-range-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 11px; color: var(--muted-strong); }
+.minutes-range-heading output { font-family: var(--font-mono); font-size: 12px; color: var(--text); font-variant-numeric: tabular-nums; }
+.minutes-range-heading output small { font-family: var(--font-label); font-size: 10px; color: var(--muted); }
+.minutes-range-track { position: relative; height: 28px; margin: 9px 7px 0; }
+.minutes-range-rail, .minutes-range-selection { position: absolute; top: 50%; height: 3px; transform: translateY(-50%); border-radius: 2px; }
+.minutes-range-rail { inset-inline: 0; background: var(--border); }
+.minutes-range-selection { background: var(--muted-strong); }
+.minutes-range-input { position: absolute; left: -7px; top: 0; z-index: 3; width: calc(100% + 14px); height: 28px; margin: 0; padding: 0; appearance: none; background: transparent; border: 0; outline: none; pointer-events: none; touch-action: none; }
+.minutes-range-input::-webkit-slider-runnable-track { height: 3px; background: transparent; border: 0; }
+.minutes-range-input::-moz-range-track { height: 3px; background: transparent; border: 0; }
+.minutes-range-input::-moz-range-progress { background: transparent; }
+.minutes-range-input::-webkit-slider-thumb { width: 14px; height: 18px; margin-top: -7.5px; appearance: none; border: 1px solid var(--muted-strong); border-radius: 3px; background: var(--panel-bg); cursor: ew-resize; pointer-events: auto; }
+.minutes-range-input::-moz-range-thumb { width: 14px; height: 18px; border: 1px solid var(--muted-strong); border-radius: 3px; background: var(--panel-bg); cursor: ew-resize; pointer-events: auto; }
+.minutes-range-input:focus-visible { outline: none; }
+.minutes-range-input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--primary); outline-offset: 2px; }
+.minutes-range-input:focus-visible::-moz-range-thumb { outline: 2px solid var(--primary); outline-offset: 2px; }
+.minutes-range-input:disabled { opacity: .4; }
+.minutes-range-scale { display: flex; justify-content: space-between; gap: 12px; margin-top: 3px; color: var(--muted); font-family: var(--font-mono); font-size: 10px; }
 @media (prefers-reduced-motion: no-preference) { .select-menu-list { animation: menu-appear 110ms ease-out; } }
 @keyframes menu-appear { from { opacity: .3; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
