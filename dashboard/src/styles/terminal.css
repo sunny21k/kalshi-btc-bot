@@ -17,20 +17,21 @@ input[type='number'] {
   letter-spacing: -.025em;
 }
 
-.surface-card, .surface-panel, .room-panel, .bot-overview,
-.performance-section, .trade-history, .order-execution,
-.day-trades-empty, .day-trades-error,
-.room-market-chart, .replay-candle-chart, .replay-quote-chart {
-  border-radius: 3px;
+.surface-card, .surface-panel, .room-panel, .bot-overview, .performance-section, .trade-history, .order-execution, .day-trades-empty, .day-trades-error {
+  border-radius: var(--radius-panel);
   box-shadow: none;
 }
-.surface-button, .primary-button, .live-button, .danger-button,
-.bot-settings-action, .bot-details-trigger, .trade-detail-header button,
-.faq-search, .performance-ranges button, .performance-modes button,
-.performance-day { border-radius: 3px; }
-.tab-button { border-radius: 0 3px 3px 0; }
-.trade-detail-dialog, .start-bot-dialog, .pnl-tooltip { border-radius: 4px; box-shadow: none; }
-.header-dashboard-link { border-radius: 3px; }
+
+.room-market-chart, .replay-candle-chart, .replay-quote-chart {
+  border-radius: var(--radius-inset);
+  box-shadow: none;
+}
+.surface-button, .primary-button, .live-button, .danger-button, .trade-detail-header button, .faq-search, .performance-ranges button, .performance-modes button, .performance-day { border-radius: var(--radius-control); }
+.bot-settings-action, .bot-details-trigger { border-radius: var(--radius-control); }
+.tab-button { border-radius: var(--radius-control); }
+.trade-detail-dialog, .start-bot-dialog { border-radius: var(--radius-dialog); box-shadow: none; }
+.pnl-tooltip { border-radius: var(--radius-menu); box-shadow: none; }
+.header-dashboard-link { border-radius: var(--radius-control); }
 :root[data-theme='dark'] .header-dashboard-link { color: var(--app-bg); }
 .performance-view-tabs button, .settings-tabs button { border-radius: 0; }
 .live-room-frame, :root[data-theme='dark'] .live-room-frame { --room-no: var(--trading-accent); }
