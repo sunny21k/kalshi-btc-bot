@@ -9,6 +9,3 @@ export function upcomingOpponent(selection: NbaSelection | null) {
   if (selection.player.teamId === selection.matchup.away.id) return selection.matchup.home;
   return null;
 }
-export function sidebarViewportHeight(viewportHeight: number, top: number) {
-  return Math.max(200, Math.floor(viewportHeight - Math.max(18, top) - 18));
-}

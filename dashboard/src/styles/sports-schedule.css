@@ -5,9 +5,9 @@
 .nba-slate-date time { font-size: 11px; font-variant-numeric: tabular-nums; }
 .nba-slate-count { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; color: var(--muted); }
 .nba-slate-count > button { padding: 3px 6px; font-size: 10px; color: var(--muted-strong); }
-.nba-browser { display: flex; flex-direction: column; min-height: 0; max-height: var(--nba-sidebar-height, calc(100dvh - 200px)); overflow: hidden; }
+.nba-browser { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .nba-browser > header, .nba-browser > .nba-browser-controls, .nba-browser > footer { flex-shrink: 0; }
-.nba-slate-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior-y: auto; scrollbar-width: thin; scrollbar-gutter: stable; }
+.nba-slate-list { flex: 0 1 auto; min-height: 0; max-height: min(70dvh, 760px); overflow-y: auto; overscroll-behavior-y: auto; scrollbar-width: thin; }
 .nba-slate-list:focus-visible { outline: 1px solid var(--muted-strong); outline-offset: -1px; }
 .nba-slate-list::-webkit-scrollbar { width: 5px; }
 .nba-slate-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
@@ -44,4 +44,4 @@
 .nba-history-loading, .nba-history-error { display: grid; gap: 15px; padding: 22px 16px; font-size: 12px; color: var(--muted); min-height: 240px; }
 .nba-history-loading > .skeleton { height: 180px; }
 .nba-browser > footer a { text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 760px) { .nba-browser-controls { grid-template-columns: 1fr; } .nba-browser { max-height: min(520px, var(--nba-sidebar-height, calc(100dvh - 32px))); } .nba-choose-player { min-height: 280px; } }
+@media (max-width: 760px) { .nba-browser-controls { grid-template-columns: 1fr; } .nba-slate-list { max-height: 390px; } .nba-choose-player { min-height: 280px; } }

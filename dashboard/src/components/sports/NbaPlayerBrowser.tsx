@@ -1,15 +1,12 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight, RefreshCw, Search } from 'lucide-react';
 import { useNbaSchedule } from '../../hooks/useNbaSchedule';
-import { useSidebarViewport } from '../../hooks/useSidebarViewport';
 import { nbaDate, nbaMatchupMatches, shiftNbaDate } from '../../lib/nbaFeed';
 import type { NbaSelection } from '../../types/sports';
 import { SubjectSilhouette } from '../ui/SubjectSilhouette';
 import { NbaGameGroup } from './NbaGameGroup';
 
 export function NbaPlayerBrowser({ selected, onSelect, onDateChange }: { selected: string; onSelect: (value: NbaSelection) => void; onDateChange?: () => void }) {
-  const sidebar = React.useRef<HTMLElement>(null);
-  useSidebarViewport(sidebar);
   const [date, setDate] = React.useState(nbaDate);
   const [query, setQuery] = React.useState('');
   const [opened, setOpened] = React.useState<Record<string, boolean>>({});
@@ -18,7 +15,7 @@ export function NbaPlayerBrowser({ selected, onSelect, onDateChange }: { selecte
   const today = nbaDate();
   const label = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`));
   const changeDate = (next: string) => { setDate(next); setQuery(''); setOpened({}); onDateChange?.(); };
-  return <aside ref={sidebar} className="nba-browser nba-desk-panel" aria-label="NBA games and players">
+  return <aside className="nba-browser nba-desk-panel" aria-label="NBA games and players">
     <header className="nba-panel-heading"><span><SubjectSilhouette subject="basketball" size={17}/>Games</span><button type="button" onClick={reload} aria-label="Refresh NBA games and rosters" disabled={loading}><RefreshCw size={13}/></button></header>
     <div className="nba-browser-controls">
       <div className="nba-slate-date"><button type="button" aria-label="Previous day" onClick={() => changeDate(shiftNbaDate(date, -1))}><ChevronLeft size={14}/></button><time dateTime={date}>{label}</time><button type="button" aria-label="Next day" onClick={() => changeDate(shiftNbaDate(date, 1))}><ChevronRight size={14}/></button></div>
