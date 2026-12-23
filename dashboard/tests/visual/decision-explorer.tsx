@@ -2,6 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { DecisionExplorer } from '../../src/components/trades/DecisionExplorer';
 import '../../src/styles/index.css';
+import './styles';
 
 const reason = 'Strong entry: NO ask outside allowed price band';
 const check = (key, label, state, actual, expected) => ({ key, label, state, actual, expected });

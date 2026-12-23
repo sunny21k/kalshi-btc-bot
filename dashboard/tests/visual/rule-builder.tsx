@@ -4,6 +4,7 @@ import { RuleMonitor } from '../../src/components/bots/RuleMonitor';
 import { BotControl } from '../../src/components/bots/BotControl';
 import { botPreferences, dashboardFixture } from '../helpers/fixtures.mjs';
 import '../../src/styles/index.css';
+import './styles';
 
 const preferences = botPreferences('btc15_dual_paper');
 const rules = preferences.entryRules;

@@ -169,3 +169,34 @@ For intermediate UI checks without recording a release:
 ```sh
 npm run build -- --no-version
 ```
+
+## Appearance and loading
+
+`src/styles/theme.css` defines the light and dark palette. Performance charts
+use `charts.css`; live candles and replay use `market-charts.css`. Shared
+loading, dialogs, motion, and workspace styles each have their own stylesheet,
+imported by `main.tsx`. Keep the import order when changing the palette.
+
+Initial dashboard, live room, performance bundle, replay, and decision-history
+loads show skeletons. Background refreshes keep the existing data visible.
+Connection errors remain visible and pause the skeleton shimmer. Motion is
+subtle and respects the system's reduced-motion preference. Chart animations
+do not interpolate additional observations or hide data gaps.
+
+Live starts open `StartBotDialog`, a native modal dialog styled to match the
+dashboard. It traps focus, supports Escape, and focuses Cancel initially.
+Reviewing or canceling sends no command. Confirmation submits a frozen copy
+of the displayed budget, cap, price range, and settings fingerprint. A changed
+fingerprint requires a new review. Commands are never automatically retried;
+pending controls prevent duplicate clicks and show actual request progress.
+
+With `npm run dev`, isolated previews are available at:
+
+- `/tests/visual/dashboard.html` for dashboard, help, and live-start review.
+- `/tests/visual/dashboard.html?mobile=1` for a 390px viewport.
+- `/tests/visual/dashboard.html?loading=1` for the initial skeleton.
+- `/tests/visual/live-room.html` for market candles and order-book depth.
+
+These pages use labeled sample data and block bot commands. They are separate
+from the production build. Run `npm test` to check cancellation, reviewed
+settings, stale fingerprints, double clicks, and command failures.

@@ -4,6 +4,7 @@ import { LiveRoomView } from '../../src/components/live/LiveRoom';
 import { DashboardHeader } from '../../src/components/layout/DashboardHeader';
 import { dashboardFixture } from '../helpers/fixtures.mjs';
 import '../../src/styles/index.css';
+import './styles';
 
 const start = Date.parse('2026-12-13T20:45:00Z'), now = start + 690000, ticker = 'KXBTC15M-26DEC131600-00';
 const points = Array.from({ length: 231 }, (_, index) => ({ time: start + index * 3000,
