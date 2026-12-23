@@ -12,6 +12,7 @@ import './styles/readability.css';
 import './styles/terminal.css';
 import './styles/home.css';
 import './styles/platform.css';
+import './styles/ui.css';
 import './styles/sports.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(<App />);
