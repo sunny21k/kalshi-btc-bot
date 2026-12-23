@@ -30,9 +30,9 @@ export type NbaGame = {
   opponentId?: string;
   season?: number;
 };
-export type NbaProfile = { id: string; name: string; role: string; initials: string; lines: Record<NbaMetric, number | null>; games: NbaGame[]; dataSource?: 'example' | 'recorded' };
+export type NbaProfile = { id: string; name: string; role: string; initials: string; headshot?: string | null; lines: Record<NbaMetric, number | null>; games: NbaGame[]; dataSource?: 'example' | 'recorded' };
 export type NbaTeam = { id: string; code: string; name: string; logo: string | null };
 export type NbaMatchup = { id: string; startsAt: string; date: string; season: number; seasonType: number; away: NbaTeam; home: NbaTeam; state: string; status: string };
-export type NbaRosterPlayer = { id: string; name: string; shortName: string; role: string; jersey: string; status: string; teamId: string };
+export type NbaRosterPlayer = { id: string; name: string; shortName: string; role: string; jersey: string; status: string; teamId: string; headshot?: string | null };
 export type NbaSelection = { player: NbaRosterPlayer; matchup: NbaMatchup };
 export type NbaRoster = { players: NbaRosterPlayer[]; state: 'loading' | 'ready' | 'error'; error?: string };

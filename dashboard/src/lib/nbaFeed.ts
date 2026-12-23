@@ -26,6 +26,12 @@ export function nbaTipoff(matchup: NbaMatchup) {
 export function nbaLogo(value: unknown) {
   try { const url = new URL(text(value)); return url.protocol === 'https:' && url.hostname === 'a.espncdn.com' ? url.href : null; } catch { return null; }
 }
+export function nbaHeadshot(value: unknown) {
+  try {
+    const url = new URL(text(value));
+    return url.origin === 'https://a.espncdn.com' && !url.username && !url.password && /^\/i\/headshots\/nba\/players\/(?:[a-z]+\/)?\d+\.(?:png|jpe?g|webp)$/i.test(url.pathname) ? url.href : null;
+  } catch { return null; }
+}
 export function nbaMatchupMatches(game: NbaMatchup, rosters: Record<string, NbaRoster>, value: string) {
   const query = value.trim().toLowerCase();
   return !query || [game.away, game.home].some(team => {
@@ -71,7 +77,7 @@ export function parseNbaRoster(payload: unknown, teamId: string, season: number)
     seen.add(playerId);
     const injury = array(athlete.injuries).map(record).map(row => text(row.status)).find(Boolean);
     const rosterStatus = record(athlete.status);
-    players.push({ id: playerId, name, shortName: text(athlete.shortName) || name, role: text(record(athlete.position).abbreviation), jersey: text(athlete.jersey), status: injury || (rosterStatus.type === 'active' ? '' : text(rosterStatus.name)), teamId });
+    players.push({ id: playerId, name, shortName: text(athlete.shortName) || name, role: text(record(athlete.position).abbreviation), jersey: text(athlete.jersey), status: injury || (rosterStatus.type === 'active' ? '' : text(rosterStatus.name)), teamId, headshot: nbaHeadshot(record(athlete.headshot).href) });
   }
   if (data.athletes.length && !players.length) throw Error('The team roster response was incomplete. Try again.');
   return players.sort((a, b) => a.name.localeCompare(b.name));
@@ -79,7 +85,7 @@ export function parseNbaRoster(payload: unknown, teamId: string, season: number)
 
 export function rosterProfile(selection: NbaSelection): NbaProfile {
   const { player } = selection;
-  return { id: `espn-${player.id}`, name: player.name, initials: '', role: player.role, lines: { points: null, rebounds: null, assists: null, threes: null }, games: [], dataSource: 'recorded' };
+  return { id: `espn-${player.id}`, name: player.name, initials: '', role: player.role, headshot: nbaHeadshot(player.headshot), lines: { points: null, rebounds: null, assists: null, threes: null }, games: [], dataSource: 'recorded' };
 }
 
 export function parseNbaHistory(payload: unknown, selection: NbaSelection, season = selection.matchup.season): NbaGame[] {

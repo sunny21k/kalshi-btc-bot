@@ -74,6 +74,25 @@ test('real player profiles start with no invented line or example stats', () => 
   assert.equal(profile.dataSource, 'recorded');
 });
 
+test('rosters preserve supplied ESPN headshots through player selection without guessing missing URLs', () => {
+  const headshot = 'https://a.espncdn.com/i/headshots/nba/players/full/100.png';
+  const players = feed.parseNbaRoster({ ...rosterPayload, athletes: [{ ...athlete, headshot: { href: headshot } }] }, '8', 2027);
+  assert.equal(players[0].headshot, headshot);
+  assert.equal(feed.rosterProfile({ player: players[0], matchup }).headshot, headshot);
+  assert.equal(player.headshot, null);
+  assert.equal(feed.rosterProfile(selection).headshot, null);
+  const invalid = feed.parseNbaRoster({ ...rosterPayload, athletes: [{ ...athlete, headshot: { href: 'https://untrusted.example/100.png' } }] }, '8', 2027);
+  assert.equal(invalid[0].headshot, null);
+});
+
+test('headshot sources accept only HTTPS ESPN NBA player images', () => {
+  const image = 'https://a.espncdn.com/i/headshots/nba/players/full/100.png';
+  assert.equal(feed.nbaHeadshot(image), image);
+  for (const source of [undefined, null, '', {}, 'javascript:alert(1)', image.replace('https:', 'http:'), image.replace('a.espncdn.com', 'a.espncdn.com.example'), image.replace('https://', 'https://user@'), image.replace('/headshots/nba/players/full/100.png', '/teamlogos/nba/500/det.png')]) {
+    assert.equal(feed.nbaHeadshot(source), null);
+  }
+});
+
 test('player logs map stat columns, exclude DNP and preseason rows, and use only games before selected tipoff', () => {
   const names = ['minutes', 'points', 'totalRebounds', 'assists', 'threePointFieldGoalsMade-threePointFieldGoalsAttempted'];
   const stats = ['31:30', '28', '7', '0', '4-9'];
