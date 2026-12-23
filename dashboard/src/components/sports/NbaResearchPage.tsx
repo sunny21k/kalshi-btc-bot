@@ -6,7 +6,7 @@ import { compareResearchLine, comparisonOutcome, parseResearchLine, researchGame
 import { snapLine } from '../../lib/lineDrag';
 import { maximumMinutes, normalizeMinutesRange } from '../../lib/minutesRange';
 import { gameDate } from '../../lib/nbaGameDetails';
-import { researchSeasonScope, researchSeasonLabel, upcomingOpponent } from '../../lib/nbaFilters';
+import { MAX_GAME_COUNT, researchSeasonScope, researchSeasonLabel, upcomingOpponent } from '../../lib/nbaFilters';
 import { appliedNbaFilters, type AppliedFilterId } from '../../lib/nbaAppliedFilters';
 import { nbaDate } from '../../lib/nbaFeed';
 import { maximumFga, playerRestContext } from '../../lib/nbaContext';
@@ -76,7 +76,7 @@ export function NbaResearchPage({ overview = false, initialProfile }: { overview
   const games = researchGames(profile.games, recentGames, minutesRange, location, h2h ? opponent?.id ?? null : null, { b2bOnly, fgaRange: fgaActive ? fgaRange : null });
   const summary = researchSummary(games, metric, line);
   const stat = NBA_METRICS.find(item => item.id === metric)!;
-  const appliedFilters = appliedNbaFilters({ season, currentSeason, window: recentGames, line, side, metric: stat.short, location, h2h, opponentCode: opponent?.code, minutes: minutesRange, maximumMinutes: minutesMaximum, b2bOnly, fgaRange, maximumFga: fgaMaximum });
+  const appliedFilters = appliedNbaFilters({ season, currentSeason, window: recentGames, location, h2h, opponentCode: opponent?.code, minutes: minutesRange, maximumMinutes: minutesMaximum, b2bOnly, fgaRange, maximumFga: fgaMaximum });
   const selectedGame = games.find(game => game.game === selectedGameId) ?? games[games.length - 1] ?? null;
   const selectedResult = selectedGame ? compareResearchLine(selectedGame[metric], line) : 'neutral';
 
@@ -109,7 +109,6 @@ export function NbaResearchPage({ overview = false, initialProfile }: { overview
       changeSeason('all');
     }
     else if (id === 'games') setRecentGames('max');
-    else if (id === 'line') setLineInput('');
     else if (id === 'location') setLocation('all');
     else if (id === 'h2h') changeH2h(false);
     else if (id === 'minutes') setMinutesRange([0, minutesMaximum]);
@@ -170,7 +169,7 @@ export function NbaResearchPage({ overview = false, initialProfile }: { overview
           <NbaGameLog name={profile.name} games={games} metric={metric} line={line} selectedGame={selectedGame} onSelectGame={inspectGame} side={side}/>
         </div>}
       </div>
-      <div className="nba-workspace-footer"><span>{BRANDS.sports.name} / NBA research</span><span>{hasProfile ? `${seasonCaption} · ${profile.games.length} recorded games · manual comparison lines` : 'Choose a game and player to begin'}</span></div>
+      <div className="nba-workspace-footer"><span>{BRANDS.sports.name} / NBA research</span><span>{hasProfile ? `${seasonCaption} · up to ${MAX_GAME_COUNT} games · manual comparison lines` : 'Choose a game and player to begin'}</span></div>
       <SiteFooter brand="sports"/>
     </main>
   );

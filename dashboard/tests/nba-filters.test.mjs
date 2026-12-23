@@ -31,6 +31,18 @@ test('Last 20 selects the newest 20 observations while Max returns every availab
   assert.equal(JSON.stringify(games), before);
 });
 
+test('Max and oversized samples never display more than the most recent 200 games', () => {
+  const history = Array.from({ length: 350 }, (_, index) => ({ ...base, game: index + 1 }));
+  const before = JSON.stringify(history);
+  for (const window of ['max', 999]) {
+    const selected = researchGames(history, window);
+    assert.equal(selected.length, 200);
+    assert.equal(selected[0].game, 151);
+    assert.equal(selected.at(-1).game, 350);
+  }
+  assert.equal(JSON.stringify(history), before);
+});
+
 test('H2H uses the upcoming opponent ID before taking the last N games and still applies minute/location filters', () => {
   const all = games.filter(game => game.opponentId === '2');
   assert.deepEqual(researchGames(games, 20, [0, Infinity], 'all', '2').map(game => game.game), all.slice(-20).map(game => game.game));

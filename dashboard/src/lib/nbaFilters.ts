@@ -5,7 +5,7 @@ export function researchSeasonYear(current: number, choice: ResearchSeason) { re
 export function researchSeasonScope(current: number, choice: ResearchSeason) { return choice === 'all' ? 'all' as const : researchSeasonYear(current, choice); }
 export function researchSeasonLabel(current: number, choice: ResearchSeason) { return choice === 'all' ? 'All seasons' : seasonLabel(researchSeasonYear(current, choice)); }
 export function lookbackLabel(window: ResearchWindow) { return window === 'max' ? 'Max' : `Last ${window}`; }
-export const MAX_GAME_COUNT = 5000;
+export const MAX_GAME_COUNT = 200;
 export function parseGameCount(value: string) {
   if (!/^\d+$/.test(value.trim())) return null;
   const count = Number(value);

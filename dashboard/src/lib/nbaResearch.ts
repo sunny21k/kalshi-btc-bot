@@ -1,5 +1,6 @@
 import type { MinutesRange, NbaGame, NbaMetric, ResearchSide } from '../types/sports';
 import { playerRestContext, type NbaContextSelection } from './nbaContext';
+import { MAX_GAME_COUNT } from './nbaFilters';
 
 export function comparisonOutcome(value: number, line: number | null, side: ResearchSide = 'over') {
   const result = compareResearchLine(value, line);
@@ -24,7 +25,8 @@ export function parseResearchLine(value: string): number | null {
 
 export function researchGames(games: NbaGame[], window: number | 'max', minutes: MinutesRange = [0, Infinity], location = 'all', opponentId: string | null = null, context: NbaContextSelection = {}) {
   const opponents = opponentId ? games.filter(game => game.opponentId === opponentId) : games;
-  const recent = window === 'max' ? opponents : Number.isInteger(window) && window > 0 ? opponents.slice(-window) : [];
+  const limit = window === 'max' ? MAX_GAME_COUNT : Number.isInteger(window) && window > 0 ? Math.min(window, MAX_GAME_COUNT) : 0;
+  const recent = limit ? opponents.slice(-limit) : [];
   const b2b = context.b2bOnly ? playerRestContext(games).b2bGames : null;
   const range = context.fgaRange;
   const validRange = !range || (Number.isInteger(range[0]) && Number.isInteger(range[1]) && range[0] >= 0 && range[1] >= range[0]);

@@ -35,7 +35,7 @@ test('filter groups support keyboard selection, opening tiles, searching, and ex
 });
 
 test('custom game counts permit positive whole values and preserve the last valid value while editing', () => {
-  for (const [value, expected] of [['37', 37], ['1', 1], ['5000', 5000], ['', null], ['0', null], ['3.5', null], ['5001', null], ['bad', null]]) assert.equal(parseGameCount(value), expected);
+  for (const [value, expected] of [['37', 37], ['1', 1], ['200', 200], ['', null], ['0', null], ['3.5', null], ['201', null], ['bad', null]]) assert.equal(parseGameCount(value), expected);
   const changes = [], drafts = [];
   const tree = NbaGameCountStepper({ value: 20, available: 82, draft: null, onDraft: value => drafts.push(value), onChange: value => changes.push(value) });
   const controls = elements(tree);
@@ -54,16 +54,22 @@ test('custom game counts permit positive whole values and preserve the last vali
   assert.equal(empty.find(node => node.type === 'input').props.value, '');
   empty.find(node => node.props['aria-label'] === 'Use one more game').props.onClick();
   assert.equal(changes.at(-1), 1);
+  const capped = elements(NbaGameCountStepper({ value: 'max', available: 264, draft: null, onDraft() {}, onChange: value => changes.push(value) }));
+  assert.equal(capped.find(node => node.type === 'input').props.value, 200);
+  assert.equal(capped.find(node => node.props['aria-label'] === 'Use one more game').props.disabled, true);
+  capped.find(node => node.props['aria-label'] === 'Use one fewer game').props.onClick();
+  assert.equal(changes.at(-1), 199);
 });
 
 test('applied chart filters describe every effective restriction and each removal emits only its own ID', () => {
   const state = { season: 'previous', currentSeason: 2027, window: 37, line: 24.5, side: 'under', metric: 'PTS', location: 'away', h2h: true, opponentCode: 'ATL', minutes: [10, 35], maximumMinutes: 40, b2bOnly: true, fgaRange: [12, 30], maximumFga: 30 };
   const filters = appliedNbaFilters(state);
-  assert.deepEqual(filters.map(filter => filter.id), ['season', 'games', 'line', 'location', 'h2h', 'minutes', 'b2b', 'fga']);
+  assert.deepEqual(filters.map(filter => filter.id), ['season', 'games', 'location', 'h2h', 'minutes', 'b2b', 'fga']);
+  assert.ok(filters.every(filter => filter.id !== 'line'));
   assert.ok(filters.some(filter => filter.label === 'Last 37'));
   const calls = [];
   const buttons = elements(NbaAppliedFilters({ filters, onRemove: id => calls.push(id) })).filter(node => node.type === 'button');
-  buttons[4].props.onClick();
+  buttons.find(button => button.props['aria-label'].includes('H2H')).props.onClick();
   assert.deepEqual(calls, ['h2h']);
   assert.deepEqual(appliedNbaFilters({ ...state, season: 'all', window: 'max', line: null, location: 'all', h2h: false, minutes: [0, 40], b2bOnly: false, fgaRange: [0, 30] }), []);
 });
