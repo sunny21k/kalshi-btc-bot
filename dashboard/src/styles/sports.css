@@ -43,15 +43,15 @@
 .nba-workspace-heading h1 { color: var(--text); font-size: 18px; font-weight: 500; letter-spacing: -.035em; margin-top: 3px; }
 .nba-workspace-heading h1 > span { display: inline-block; border-left: 1px solid var(--border); margin-left: 16px; padding-left: 16px; color: var(--muted); font-size: 12px; font-weight: 400; letter-spacing: 0; }
 .nba-workspace-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: 11px; }
-.nba-workspace-actions > button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 11px; border: 1px solid var(--border); border-radius: 3px; background: var(--control-bg); }
+.nba-workspace-actions > button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 11px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--control-bg); }
 .nba-workspace-actions > button[aria-expanded='true'] { color: var(--text); border-color: var(--muted); }
 .nba-workspace-actions > a { color: var(--muted-strong); }
 .nba-league-label { padding: 5px 0; font-family: var(--font-mono); font-weight: 600; font-size: 11px; }
 .sports-example-notice { display: flex; align-items: center; gap: 9px; margin: 10px 0 12px; color: var(--muted); font-size: 11px; line-height: 1.6; }
 .sports-example-notice svg { flex-shrink: 0; }
-.nba-desk-grid { display: grid; grid-template-columns: var(--nba-browser-width) minmax(0, 1fr) minmax(0, var(--nba-filter-width)); align-items: stretch; gap: 12px; --nba-browser-width: 182px; --nba-filter-width: 355px; transition: grid-template-columns 240ms var(--ease-out); }
+.nba-desk-grid { display: grid; grid-template-columns: var(--nba-browser-width) minmax(0, 1fr) minmax(0, var(--nba-filter-width)); align-items: stretch; gap: 12px; --nba-browser-width: 182px; --nba-filter-width: 355px; transition: grid-template-columns var(--duration-slow) var(--ease-out); }
 .nba-desk-grid.nba-filters-hidden { grid-template-columns: var(--nba-browser-width) minmax(0, 1fr) minmax(0, 0px); }
-.nba-desk-panel { background: var(--panel-bg); border: 1px solid var(--border); border-radius: 4px; min-width: 0; }
+.nba-desk-panel { background: var(--panel-bg); border: 1px solid var(--border); border-radius: var(--radius-panel); min-width: 0; }
 .nba-panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 40px; padding: 9px 12px; border-bottom: 1px solid var(--row-border); }
 .nba-panel-heading > span { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 500; }
 .nba-panel-heading h2 { font-size: 13px; font-weight: 500; }
@@ -60,12 +60,12 @@
 .nba-panel-heading > button:hover { color: var(--text); background: var(--hover-bg); }
 .nba-browser { position: sticky; top: 18px; align-self: start; grid-column: 1; grid-row: 1 / span 2; }
 .nba-browser-controls { padding: 11px 10px; border-bottom: 1px solid var(--row-border); display: grid; gap: 9px; }
-.nba-profile-search { display: flex; align-items: center; gap: 8px; padding: 7px; border: 1px solid var(--border); background: var(--control-bg); color: var(--muted); border-radius: 3px; }
+.nba-profile-search { display: flex; align-items: center; gap: 8px; padding: 7px; border: 1px solid var(--border); background: var(--control-bg); color: var(--muted); border-radius: var(--radius-control); }
 .nba-profile-search svg { flex-shrink: 0; }
 .nba-profile-search input { width: 100%; min-width: 0; background: transparent; color: var(--text); font-size: 11px; }
 .nba-role-filter { display: flex; justify-content: space-between; gap: 12px; align-items: center; font-size: 10px; color: var(--muted); }
 .nba-browser-list { padding: 7px; }
-.nba-profile-button { display: flex; align-items: center; gap: 12px; width: 100%; margin: 4px 0; padding: 10px 9px 6px; text-align: left; border: 1px solid transparent; border-radius: 3px; }
+.nba-profile-button { display: flex; align-items: center; gap: 12px; width: 100%; margin: 4px 0; padding: 10px 9px 6px; text-align: left; border: 1px solid transparent; border-radius: var(--radius-control); }
 .nba-profile-button:hover { background: var(--hover-bg); }
 .nba-profile-button[aria-pressed='true'] { background: transparent; border-color: transparent; }
 .nba-avatar { flex-shrink: 0; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--border); border-radius: 50%; background: var(--control-bg); color: var(--text); font-family: var(--font-mono); font-size: 13px; font-weight: 500; }
@@ -139,11 +139,11 @@
 .nba-filter-content fieldset { min-width: 0; }
 .nba-filter-content legend, .nba-line-field > label, .nba-location-field > span { display: block; font-size: 11px; color: var(--muted-strong); margin-bottom: 7px; }
 .nba-side-options, .nba-filter-options { display: flex; gap: 6px; }
-.nba-side-options button, .nba-filter-options button { flex: 1; min-width: 0; min-height: 29px; border: 1px solid var(--border); border-radius: 3px; color: var(--muted); font-size: 11px; background: var(--control-bg); }
+.nba-side-options button, .nba-filter-options button { flex: 1; min-width: 0; min-height: 29px; border: 1px solid var(--border); border-radius: var(--radius-control); color: var(--muted); font-size: 11px; background: var(--control-bg); }
 .nba-filter-options button[aria-pressed='true'] { background: var(--soft-bg); color: var(--text); border-color: var(--muted); }
 .nba-side-over[aria-pressed='true'] { background: var(--positive-bg); color: var(--chart-positive); border-color: var(--chart-positive); }
 .nba-side-under[aria-pressed='true'] { background: var(--positive-bg); color: var(--chart-positive); border-color: var(--chart-positive); }
-.nba-line-field > div { display: flex; border: 1px solid var(--border); border-radius: 3px; background: var(--control-bg); overflow: hidden; }
+.nba-line-field > div { display: flex; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--control-bg); overflow: hidden; }
 .nba-line-field button { display: grid; place-items: center; flex: 0 0 32px; color: var(--muted-strong); border-radius: 0; }
 .nba-line-field button:disabled { opacity: .35; }
 .nba-line-field input { width: 100%; min-width: 0; padding: 6px 0; text-align: center; background: transparent; color: var(--text); font-size: 16px; font-family: var(--font-mono); border-inline: 1px solid var(--row-border); }
@@ -243,7 +243,7 @@
 .nba-workspace-heading h1 > span { margin-left: 4px; padding-left: 12px; }
 .nba-role-filter .select-menu { flex: 1; max-width: 125px; }
 .nba-role-filter .select-menu-trigger { font-size: 10px; }
-.nba-profile-card { border: 1px solid transparent; border-radius: 3px; margin: 3px 0; }
+.nba-profile-card { border: 1px solid transparent; border-radius: var(--radius-inset); margin: 3px 0; }
 .nba-profile-card[data-selected='true'] { background: var(--soft-bg); border-color: var(--border); }
 .nba-profile-card .nba-profile-button { margin: 0; border: 0; background: transparent; }
 .nba-profile-card .nba-profile-button:hover { background: var(--hover-bg); }
@@ -268,17 +268,17 @@
 }
 @media (pointer: coarse) { .line-scrubber { min-height: 32px; } .nba-filter-options button, .nba-side-options button, .select-menu-trigger { min-height: 34px; } }
 /* The chart and filter occupy one shared row; history sits below both. */
-.nba-filter-slot { grid-column: 3; grid-row: 1; min-width: 0; align-self: stretch; opacity: 1; transform: translateX(0); visibility: visible; transition: opacity 180ms ease, transform 240ms var(--ease-out), visibility 0s; }
+.nba-filter-slot { grid-column: 3; grid-row: 1; min-width: 0; align-self: stretch; opacity: 1; transform: translateX(0); visibility: visible; transition: opacity var(--duration-normal) ease, transform var(--duration-slow) var(--ease-out), visibility 0s; }
 .nba-filter-moving { overflow: hidden; }
 .nba-filters { display: flex; flex-direction: column; width: var(--nba-filter-width); height: 100%; position: static; }
 .nba-filters > footer { margin-top: auto; }
-.nba-filters-hidden .nba-filter-slot { opacity: 0; transform: translateX(10px); visibility: hidden; overflow: hidden; pointer-events: none; transition: opacity 180ms ease, transform 240ms var(--ease-out), visibility 0s 240ms; }
+.nba-filters-hidden .nba-filter-slot { opacity: 0; transform: translateX(10px); visibility: hidden; overflow: hidden; pointer-events: none; transition: opacity var(--duration-normal) ease, transform var(--duration-slow) var(--ease-out), visibility 0s var(--duration-slow); }
 @media (max-width: 1350px) { .nba-desk-grid { --nba-browser-width: 174px; --nba-filter-width: 325px; } }
 @media (max-width: 1000px) {
   .nba-desk-grid, .nba-desk-grid.nba-filters-hidden { grid-template-columns: var(--nba-browser-width) minmax(0, 1fr); }
   .nba-browser { grid-row: 1 / span 3; }
-  .nba-filter-slot { grid-column: 2; grid-row: 1; max-height: 650px; transition: opacity 180ms ease, transform 240ms var(--ease-out), max-height 240ms var(--ease-out), visibility 0s; }
-  .nba-filters-hidden .nba-filter-slot { max-height: 0; transition: opacity 180ms ease, transform 240ms var(--ease-out), max-height 240ms var(--ease-out), visibility 0s 240ms; }
+  .nba-filter-slot { grid-column: 2; grid-row: 1; max-height: 650px; transition: opacity var(--duration-normal) ease, transform var(--duration-slow) var(--ease-out), max-height var(--duration-slow) var(--ease-out), visibility 0s; }
+  .nba-filters-hidden .nba-filter-slot { max-height: 0; transition: opacity var(--duration-normal) ease, transform var(--duration-slow) var(--ease-out), max-height var(--duration-slow) var(--ease-out), visibility 0s var(--duration-slow); }
   .nba-chart-panel { grid-column: 2; grid-row: 2; }
   .nba-secondary-content { grid-column: 2; grid-row: 3; }
   .nba-filters { width: 100%; height: auto; }

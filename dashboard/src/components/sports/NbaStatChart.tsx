@@ -40,7 +40,7 @@ export function NbaStatChart({ games, metric, line, variant = 'compact', selecte
         return (
           <g key={game.game} className={onSelectGame ? 'nba-game-bar' : undefined} role={onSelectGame ? 'button' : undefined} tabIndex={onSelectGame ? 0 : undefined} aria-label={onSelectGame ? label : undefined} aria-pressed={onSelectGame ? selectedGame === game.game : undefined} onClick={onSelectGame ? () => onSelectGame(game.game) : undefined} onKeyDown={onSelectGame ? event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelectGame(game.game); } } : undefined}>
             <title>{label}</title>
-            <rect x={x + step * .07} y={y(game[metric])} width={step * .86} height={Math.max(1, baseline - y(game[metric]))} rx="3" className={`nba-bar-${result}`} data-outcome={outcome}/>
+            <rect x={x + step * .07} y={y(game[metric])} width={step * .86} height={Math.max(1, baseline - y(game[metric]))} rx="5" className={`nba-bar-${result}`} data-outcome={outcome}/>
             <text x={x + step * .50} y={y(game[metric]) - 9} textAnchor="middle" className={`nba-value-${result}`} data-outcome={outcome}>{game[metric]}</text>
             <text x={x + step * .50} y={baseline + 22} textAnchor="middle">G{game.game}</text>
             {expanded && <text x={x + step * .50} y={baseline + 40} textAnchor="middle" className="nba-chart-location">{game.location === 'home' ? 'HOME' : 'AWAY'}</text>}
@@ -50,7 +50,7 @@ export function NbaStatChart({ games, metric, line, variant = 'compact', selecte
       {line !== null && (
         <g className="nba-reference-line">
           <line x1="44" x2={width - 18} y1={y(line)} y2={y(line)} className="nba-line"/>
-          <g>{onLineChange ? <foreignObject x="1" y={y(line) - 12} width="53" height="25" className="nba-line-handle"><LineScrubber value={line} label="Chart comparison line" compact onChange={onLineChange}/></foreignObject> : <><rect x="2" y={y(line) - 11} width="37" height="22" rx="3" className="nba-line-badge"/><text x="20.5" y={y(line) + 4} textAnchor="middle" className="nba-line-label">{line}</text></>}</g>
+          <g>{onLineChange ? <foreignObject x="1" y={y(line) - 12} width="53" height="25" className="nba-line-handle"><LineScrubber value={line} label="Chart comparison line" compact onChange={onLineChange}/></foreignObject> : <><rect x="2" y={y(line) - 11} width="37" height="22" rx="5" className="nba-line-badge"/><text x="20.5" y={y(line) + 4} textAnchor="middle" className="nba-line-label">{line}</text></>}</g>
           <text x={width - 20} y="17" textAnchor="end" className="nba-line-label">EXAMPLE LINE {line}</text>
         </g>
       )}
