@@ -89,6 +89,11 @@ export function rosterProfile(selection: NbaSelection): NbaProfile {
   return { id: `espn-${player.id}`, name: player.name, initials: '', role: player.role, headshot: nbaHeadshot(player.headshot), team, lines: { points: null, rebounds: null, assists: null, threes: null }, games: [], dataSource: 'recorded' };
 }
 
+export function availableNbaSeasons(payload: unknown, latest: number) {
+  const filter = array(record(payload).filters).map(record).find(row => row.name === 'season');
+  return [...new Set(array(filter?.options).map(record).map(row => numeric(row.value)).filter((year): year is number => year !== null && Number.isInteger(year) && year >= 1947 && year <= latest))].sort((a, b) => b - a);
+}
+
 export function parseNbaHistory(payload: unknown, selection: NbaSelection, season = selection.matchup.season): NbaGame[] {
   const data = record(payload), names = array(data.names).map(text), events = record(data.events);
   if (!Array.isArray(data.seasonTypes) || !names.length) throw Error('Player game history is not available.');
@@ -121,7 +126,7 @@ export function parseNbaHistory(payload: unknown, selection: NbaSelection, seaso
     const ownScore = numeric(home ? event.homeTeamScore : event.awayTeamScore), opponentScore = numeric(home ? event.awayTeamScore : event.homeTeamScore);
     const opponent = record(event.opponent);
     seen.add(eventId);
-    games.push({ game: 0, at, season, playedOn: nbaDate(new Date(at)), location: home ? 'home' : 'away', minutes: Number(minutes!.toFixed(2)), points: points!, rebounds: rebounds!, assists: assists!, threes: threes!, fieldGoalAttempts, score: ownScore !== null && opponentScore !== null ? { team: ownScore, opponent: opponentScore } : null, opponentId: id(opponent.id), opponentName: text(opponent.displayName), opponentCode: text(opponent.abbreviation), opponentLogo: nbaLogo(opponent.logo), dataSource: 'recorded' });
+    games.push({ game: 0, eventId, at, season, playedOn: nbaDate(new Date(at)), location: home ? 'home' : 'away', minutes: Number(minutes!.toFixed(2)), points: points!, rebounds: rebounds!, assists: assists!, threes: threes!, fieldGoalAttempts, score: ownScore !== null && opponentScore !== null ? { team: ownScore, opponent: opponentScore } : null, opponentId: id(opponent.id), opponentName: text(opponent.displayName), opponentCode: text(opponent.abbreviation), opponentLogo: nbaLogo(opponent.logo), dataSource: 'recorded' });
   }
   return games.sort((a, b) => a.at - b.at).map(({ at: _at, ...game }, index) => ({ ...game, game: index + 1 }));
 }

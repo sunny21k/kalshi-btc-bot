@@ -1,8 +1,9 @@
 export type NbaMetric = 'points' | 'rebounds' | 'assists' | 'threes';
 export type ResearchSide = 'over' | 'under';
 export type MinutesRange = [number, number];
-export type ResearchWindow = 5 | 10 | 20 | 'max';
-export type ResearchSeason = 'current' | 'previous';
+export type ResearchWindow = number | 'max';
+export type ResearchSeason = 'current' | 'previous' | 'all';
+export type ResearchSeasonScope = number | 'all';
 export type NbaTeamCode = 'ATL' | 'BOS' | 'CHI' | 'DAL' | 'GSW' | 'LAL' | 'MIA' | 'MIL' | 'OKC' | 'ORL';
 export type SportsbookClosingLine = {
   book: string;
@@ -13,6 +14,7 @@ export type SportsbookClosingLine = {
 };
 export type NbaGame = {
   game: number;
+  eventId?: string;
   location: 'home' | 'away';
   minutes: number;
   points: number;
