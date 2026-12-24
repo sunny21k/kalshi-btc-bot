@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bitcoin, Radio, WifiOff } from 'lucide-react';
+import { Radio, WifiOff } from 'lucide-react';
 import type { LiveRoomData, RoomTrade } from '../../types/liveRoom';
 import { BOT_NAMES } from '../../content/bots';
 import { useLiveRoom } from '../../hooks/useLiveRoom';
@@ -10,6 +10,7 @@ import { RoomBotActivity } from './RoomBotActivity';
 import { RoomTrades } from './RoomTrades';
 import { TradeDetails } from '../trades/TradeDetails';
 import { LiveRoomSkeleton } from '../loading/Skeleton';
+import { SubjectImage } from '../ui/SubjectImage';
 
 export function LiveRoom() {
   const state = useLiveRoom();
@@ -31,7 +32,7 @@ export function LiveRoomView({ data, now, error = '' }: { data: LiveRoomData | n
   if (!data) return <LiveRoomSkeleton error={error} />;
   return <div className="live-room">
     <header className="room-title-row"><div><Radio size={17} /><h1>Live trading room</h1><span className={`room-feed-state room-state-${state}`} role="status"><i />{labels[state]}</span></div><div className="room-clock">{roomClock(now)} <span>New York</span></div></header>
-    <section className="room-market-strip room-panel" aria-label="Current BTC market prices"><div className="room-instrument"><Bitcoin size={24} /><div><strong>Bitcoin <span>15m</span></strong><small title={market?.ticker}>{market?.ticker || 'Finding an open market…'}</small></div></div>
+    <section className="room-market-strip room-panel" aria-label="Current BTC market prices"><div className="room-instrument"><SubjectImage subject="bitcoin" size={25}/><div><strong>Bitcoin <span>15m</span></strong><small title={market?.ticker}>{market?.ticker || 'Finding an open market…'}</small></div></div>
       <div className={`room-quote ${!btcFresh ? 'room-data-stale' : ''}`}><span>BTC / USD</span><strong>{roomMoney(data?.btc?.price)}</strong><small>Coinbase{data?.btc && !btcFresh ? ' · delayed' : ''}</small></div>
       <div className="room-quote"><span>Target</span><strong>{roomMoney(market?.targetPrice)}</strong><small>Market strike</small></div>
       <div className={`room-quote ${!btcFresh ? 'room-data-stale' : ''}`}><span>BTC vs target</span><strong className={difference === null ? '' : difference >= 0 ? 'room-yes-text' : 'room-no-text'}>{roomMoney(difference, true)}</strong><small>{difference === null ? 'Awaiting target' : difference >= 0 ? 'Above target' : 'Below target'}</small></div>

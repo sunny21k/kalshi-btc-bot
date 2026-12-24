@@ -5,6 +5,7 @@ import { MarketWindowDemo } from '../home/MarketWindowDemo';
 import { RuleWorkbench } from '../home/RuleWorkbench';
 import { DayLedgerDemo } from '../home/DayLedgerDemo';
 import { BRANDS } from '../../content/brands';
+import { SubjectImage } from '../ui/SubjectImage';
 import { HeroMarketPreview } from '../home/HeroMarketPreview';
 
 const questions = [
@@ -18,7 +19,7 @@ export function TradingLandingPage() {
   return <main className="home-page trading-landing">
     <section className="home-hero">
       <div className="home-hero-copy">
-        <div className="home-eyebrow"><span className="home-edition-mark"/> {BRANDS.trading.name.toUpperCase()} / MARKET RESEARCH &amp; TRADING</div>
+        <div className="home-eyebrow"><SubjectImage subject="bitcoin" size={18}/> {BRANDS.trading.name.toUpperCase()} / MARKET RESEARCH &amp; TRADING</div>
         <h1>Review the trade.<br/><em>Replay the window.</em></h1>
         <p>Test entry rules, follow the market, and inspect each order from decision to settlement.</p>
         <div className="home-hero-actions"><AppLink className="home-primary-link" href="/trading/bots">Open dashboard <ArrowUpRight size={16}/></AppLink><button className="home-secondary-link" type="button" onClick={openExample}>Try the replay <ArrowDown size={14}/></button></div>

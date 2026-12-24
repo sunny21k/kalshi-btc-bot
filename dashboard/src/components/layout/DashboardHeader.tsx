@@ -5,6 +5,7 @@ import { BRANDS } from '../../content/brands';
 import { pageBrand } from '../../lib/navigation';
 import { AppLink } from './AppLink';
 import { BrandMark } from './BrandMark';
+import { SubjectImage } from '../ui/SubjectImage';
 
 type Props = {
   theme: string;
@@ -39,6 +40,6 @@ export function DashboardHeader({ theme, onToggleTheme, sync, syncRequestPending
         {area === 'trading' && sync?.running && <button onClick={onStopRefresh} disabled={stopRequestPending || sync.stopping} title="Stop only the results refresh; keep saved updates" className="surface-button platform-results-button"><Square size={14}/>{stopRequestPending || sync.stopping ? 'Stopping...' : 'Stop refresh'}</button>}
       </div>
     </div>
-    {context.length > 0 && <div className="platform-context-row"><span>{brand.label}</span><nav aria-label={`${brand.name} navigation`}>{context.map(item => <AppLink key={item.page} href={item.href} aria-current={activePage === item.page ? 'page' : undefined}>{item.label}</AppLink>)}</nav>{activePage === 'sports' && <AppLink className="platform-context-action" href="/sports/nba">Open NBA research <ArrowUpRight size={12}/></AppLink>}{activePage === 'trading' && <AppLink className="platform-context-action" href="/trading/bots">Open bots <ArrowUpRight size={12}/></AppLink>}</div>}
+    {context.length > 0 && <div className="platform-context-row"><span>{brand.label}</span><nav aria-label={`${brand.name} navigation`}>{context.map(item => <AppLink key={item.page} href={item.href} aria-current={activePage === item.page ? 'page' : undefined}>{item.page === 'nba' && <SubjectImage subject="basketball" size={15}/>}{item.label}</AppLink>)}</nav>{activePage === 'sports' && <AppLink className="platform-context-action" href="/sports/nba">Open NBA research <ArrowUpRight size={12}/></AppLink>}{activePage === 'trading' && <AppLink className="platform-context-action" href="/trading/bots">Open bots <ArrowUpRight size={12}/></AppLink>}</div>}
   </header>;
 }
