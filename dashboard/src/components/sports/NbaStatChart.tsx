@@ -1,9 +1,9 @@
 import React from 'react';
 import { NBA_TEAMS } from '../../content/nbaTeams';
-import { gameDate } from '../../lib/nbaGameDetails';
+import { gameDate, type TooltipPoint } from '../../lib/nbaGameDetails';
 import { compareResearchLine, comparisonOutcome, RESEARCH_RESULT_LABELS } from '../../lib/nbaResearch';
 import { LineScrubber } from '../ui/LineScrubber';
-import { NbaGameDetails } from './NbaGameDetails';
+import { NbaGamePreview } from './NbaGamePreview';
 import { NbaGameTooltip } from './NbaGameTooltip';
 import type { NbaGame, NbaMetric, ResearchSide } from '../../types/sports';
 
@@ -22,7 +22,7 @@ type Props = {
 type PlotProps = Props & {
   inspectedGame?: number;
   tooltipId?: string;
-  onInspectGame?: (game: number, anchor: SVGGraphicsElement) => void;
+  onInspectGame?: (game: number, anchor: SVGGraphicsElement, pointer?: TooltipPoint | null) => void;
   onLeaveGame?: () => void;
   onDismiss?: () => void;
 };
@@ -55,10 +55,10 @@ export function NbaChartPlot({ games, metric, line, variant = 'compact', selecte
         const label = `Game ${game.game}: ${gameDate(game.playedOn)}${team ? ` ${game.location === 'away' ? 'at' : 'vs'} ${team.name}` : ''} · ${game[metric]} ${metric}${line === null ? '' : ` · ${RESEARCH_RESULT_LABELS[result]} (${line})`}`;
         return (
           <g key={game.game} data-nba-game={game.game} data-inspected={inspectedGame === game.game} className={interactive ? 'nba-game-bar' : undefined} role={interactive ? 'button' : undefined} tabIndex={interactive ? 0 : undefined} aria-label={interactive ? label : undefined} aria-describedby={inspectedGame === game.game ? tooltipId : undefined} aria-pressed={onSelectGame ? selectedGame === game.game : undefined}
-            onPointerEnter={onInspectGame ? event => { if (event.pointerType !== 'touch') onInspectGame(game.game, event.currentTarget); } : undefined} onPointerLeave={onLeaveGame}
-            onFocus={onInspectGame ? event => onInspectGame(game.game, event.currentTarget) : undefined} onBlur={onLeaveGame}
+            onPointerEnter={onInspectGame ? event => { if (event.pointerType !== 'touch') onInspectGame(game.game, event.currentTarget, { x: event.clientX, y: event.clientY }); } : undefined} onPointerLeave={onLeaveGame}
+            onFocus={onInspectGame ? event => onInspectGame(game.game, event.currentTarget, event.currentTarget.matches?.(':focus-visible') ? null : undefined) : undefined} onBlur={onLeaveGame}
             onClick={interactive ? event => { onSelectGame?.(game.game); onInspectGame?.(game.game, event.currentTarget); } : undefined}
-            onKeyDown={interactive ? event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelectGame?.(game.game); onInspectGame?.(game.game, event.currentTarget); } else if (event.key === 'Escape') onDismiss?.(); } : undefined}>
+            onKeyDown={interactive ? event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelectGame?.(game.game); onInspectGame?.(game.game, event.currentTarget, null); } else if (event.key === 'Escape') onDismiss?.(); } : undefined}>
             {!onInspectGame && <title>{label}</title>}
             {interactive && <rect className="nba-bar-hitarea" x={x} y="22" width={step} height={height - 24}/>}
             <rect data-bar-body="true" x={x + step * .07} y={y(game[metric])} width={step * .86} height={Math.max(1, baseline - y(game[metric]))} rx="5" className={`nba-bar-${result}`} data-outcome={outcome}/>
@@ -84,14 +84,20 @@ export function NbaChartPlot({ games, metric, line, variant = 'compact', selecte
 }
 
 export function NbaStatChart(props: Props) {
-  const [inspection, setInspection] = React.useState<{ game: number; anchor: SVGGraphicsElement } | null>(null);
+  const [inspection, setInspection] = React.useState<{ game: number; anchor: SVGGraphicsElement; pointer: TooltipPoint | null } | null>(null);
   const root = React.useRef<HTMLDivElement>(null);
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const tooltipId = React.useId();
   const cancelDismiss = React.useCallback(() => { if (timer.current !== null) clearTimeout(timer.current); timer.current = null; }, []);
   const dismiss = React.useCallback(() => { cancelDismiss(); setInspection(null); }, [cancelDismiss]);
   const leave = React.useCallback(() => { cancelDismiss(); timer.current = setTimeout(() => { timer.current = null; setInspection(previous => previous && document.activeElement === previous.anchor ? previous : null); }, 120); }, [cancelDismiss]);
-  const inspect = React.useCallback((game: number, anchor: SVGGraphicsElement) => { cancelDismiss(); setInspection(previous => previous?.game === game && previous.anchor === anchor ? previous : { game, anchor }); }, [cancelDismiss]);
+  const inspect = React.useCallback((game: number, anchor: SVGGraphicsElement, pointer?: TooltipPoint | null) => {
+    cancelDismiss();
+    setInspection(previous => {
+      if (previous?.game === game && previous.anchor === anchor) return pointer === undefined ? previous : { ...previous, pointer };
+      return { game, anchor, pointer: pointer ?? null };
+    });
+  }, [cancelDismiss]);
   const gameKey = props.games.map(game => game.game).join(',');
   React.useEffect(() => { dismiss(); }, [props.name, props.metric, gameKey, dismiss]);
   React.useEffect(() => () => cancelDismiss(), [cancelDismiss]);
@@ -104,8 +110,8 @@ export function NbaStatChart(props: Props) {
     return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onOutside); };
   }, [inspection, tooltipId, dismiss]);
   const game = props.games.find(item => item.game === inspection?.game);
-  return <div ref={root} className={`nba-chart-frame nba-chart-frame-${props.variant ?? 'compact'}`} onPointerDown={event => { if (event.target instanceof Element && root.current?.contains(event.target) && !event.target.closest('[data-nba-game]')) dismiss(); }}>
+  return <div ref={root} className={`nba-chart-frame nba-chart-frame-${props.variant ?? 'compact'}`} data-inspecting={!!inspection} onPointerDown={event => { if (event.target instanceof Element && root.current?.contains(event.target) && !event.target.closest('[data-nba-game]')) dismiss(); }}>
     <NbaChartPlot {...props} inspectedGame={inspection?.game} tooltipId={tooltipId} onInspectGame={inspect} onLeaveGame={leave} onDismiss={dismiss}/>
-    {inspection && game && <NbaGameTooltip id={tooltipId} anchor={inspection.anchor} onEnter={cancelDismiss} onLeave={leave} onDismiss={dismiss}><NbaGameDetails game={game} name={props.name ?? 'Player'} metric={props.metric} line={props.line} side={props.side ?? 'over'} compact/></NbaGameTooltip>}
+    {inspection && game && <NbaGameTooltip id={tooltipId} anchor={inspection.anchor} pointer={inspection.pointer} onEnter={cancelDismiss} onLeave={leave} onDismiss={dismiss}><NbaGamePreview game={game} name={props.name ?? 'Player'} metric={props.metric} line={props.line} side={props.side ?? 'over'}/></NbaGameTooltip>}
   </div>;
 }
