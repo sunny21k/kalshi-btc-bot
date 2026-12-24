@@ -64,10 +64,10 @@ export function PerformanceChart({ points, mode, onModeChange, bounds, stats, se
                 tick={{ fill: 'var(--muted)', fontSize: 10 }} axisLine={false} tickLine={false} />
               <ReferenceLine y={0} stroke="var(--muted)" strokeOpacity={0.28} />
               {selectedDate && <ReferenceLine x={new Date(`${selectedDate}T00:00:00Z`).getTime()} stroke="var(--muted)" strokeDasharray="3 3" />}
-              <Tooltip cursor={mode === 'daily' ? { fill: 'var(--soft-bg)', radius: 5 } : { stroke: 'var(--muted)', strokeOpacity: .4, strokeDasharray: '3 4' }}
+              <Tooltip cursor={mode === 'daily' ? { fill: 'var(--soft-bg)', radius: 7 } : { stroke: 'var(--muted)', strokeOpacity: .4, strokeDasharray: '3 4' }}
                 content={(props) => <PnlTooltip active={props.active} point={props.payload?.[0]?.payload as ChartPoint | undefined} mode={mode} />} />
               {mode === 'daily' ? (
-                <Bar dataKey="daily" name="Daily P/L" maxBarSize={24} radius={[4, 4, 4, 4]} isAnimationActive={false}>
+                <Bar dataKey="daily" name="Daily P/L" maxBarSize={24} radius={[6, 6, 6, 6]} isAnimationActive={false}>
                   {points.map((point) => <Cell key={point.date} fill={point.daily > 0 ? 'var(--chart-positive)' : point.daily < 0 ? 'var(--chart-negative)' : 'var(--muted)'} fillOpacity={selectedDate && point.date !== selectedDate ? .35 : .85} />)}
                 </Bar>
               ) : <Area type="linear" dataKey="cumulative" name="Cumulative P/L" stroke={color} fill={`url(#${fillId})`} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" dot={points.length === 1 ? { r: 3 } : false} activeDot={{ r: 4, stroke: 'var(--panel-bg)', strokeWidth: 3 }} isAnimationActive={false} />}

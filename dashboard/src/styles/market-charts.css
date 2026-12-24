@@ -1,4 +1,4 @@
-.room-market-chart, .replay-candle-chart, .replay-quote-chart { border-radius: 5px; }
+.room-market-chart, .replay-candle-chart, .replay-quote-chart { border-radius: var(--radius-inset); }
 .room-grid, .replay-grid { stroke-dasharray: 2 6; opacity: .7; }
 .room-candle-up rect, .room-candle-down rect, .replay-candle-up rect, .replay-candle-down rect { fill-opacity: .78; stroke: none; }
 .room-candle-up line, .room-candle-down line, .replay-candle-up line, .replay-candle-down line { stroke-linecap: round; opacity: .85; }
