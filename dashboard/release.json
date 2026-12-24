@@ -1,12 +1,17 @@
 {
-  "version": "1.2.0",
-  "sourceHash": "52120d342f7e57df73ed7fbd3942550f9a55e8dc363153eafdfaeab9bd305104",
+  "version": "1.3.1",
+  "sourceHash": "1764e9e4f27deaf19e5eb3195aadeae740ec9fda5caa653cab32ec67a150c7e0",
   "releases": [
     {
-      "version": "1.2.0",
+      "version": "1.3.1",
       "date": "2026-12-24",
       "title": "Dashboard update",
       "changes": [
+        "Reworked the landing page with serif headings, compact rule tables, and direct links to the workspace.",
+        "Applied matte light and dark surfaces, 3px corners, and monospace market prices and P/L.",
+        "Added a landing page with an interactive workspace preview and links to bots, live markets, and help.",
+        "Click a calendar date to review every trade and order attempt for that day, with verified P/L and trade details.",
+        "Improved text contrast, label sizes, and table spacing in light and dark modes.",
         "Refined chart colors, rounded daily bars, cumulative area charts, and sampled market candles.",
         "Added skeletons for dashboard, live room, replay, and decision history loading.",
         "Replaced browser confirmation with a live-start review dialog and clear command progress.",
