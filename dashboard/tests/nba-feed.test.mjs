@@ -72,6 +72,7 @@ test('real player profiles start with no invented line or example stats', () => 
   assert.deepEqual(profile.lines, { points: null, rebounds: null, assists: null, threes: null });
   assert.deepEqual(profile.games, []);
   assert.equal(profile.dataSource, 'recorded');
+  assert.equal(profile.team.code, 'DET');
 });
 
 test('rosters preserve supplied ESPN headshots through player selection without guessing missing URLs', () => {
@@ -94,8 +95,8 @@ test('headshot sources accept only HTTPS ESPN NBA player images', () => {
 });
 
 test('player logs map stat columns, exclude DNP and preseason rows, and use only games before selected tipoff', () => {
-  const names = ['minutes', 'points', 'totalRebounds', 'assists', 'threePointFieldGoalsMade-threePointFieldGoalsAttempted'];
-  const stats = ['31:30', '28', '7', '0', '4-9'];
+  const names = ['minutes', 'points', 'totalRebounds', 'assists', 'threePointFieldGoalsMade-threePointFieldGoalsAttempted', 'fieldGoalsMade-fieldGoalsAttempted'];
+  const stats = ['31:30', '28', '7', '0', '4-9', '10-19'];
   const details = { gameDate: '2026-12-29T00:00Z', atVs: 'at', homeTeamScore: '105', awayTeamScore: '110', opponent: home };
   const payload = { names, events: { '1': details, '2': { ...details, gameDate: '2026-12-31T02:00Z' }, '3': details }, seasonTypes: [{ displayName: '2026-27 Regular Season', categories: [{ events: [{ eventId: '1', stats }, { eventId: '1', stats }, { eventId: '2', stats }, { eventId: '3', stats: ['DNP', '—', '—', '—', '—'] }] }] }, { displayName: '2026-27 Preseason', categories: [{ events: [{ eventId: '3', stats }] }] }] };
   const games = feed.parseNbaHistory(payload, selection);
@@ -105,6 +106,7 @@ test('player logs map stat columns, exclude DNP and preseason rows, and use only
   assert.deepEqual(games[0].score, { team: 110, opponent: 105 });
   assert.equal(games[0].opponentName, 'Detroit Pistons');
   assert.equal(games[0].closingLines, undefined);
+  assert.equal(games[0].fieldGoalAttempts, 19);
   assert.throws(() => feed.parseNbaHistory({}, selection), /not available/);
 });
 

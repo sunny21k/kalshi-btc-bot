@@ -85,7 +85,8 @@ export function parseNbaRoster(payload: unknown, teamId: string, season: number)
 
 export function rosterProfile(selection: NbaSelection): NbaProfile {
   const { player } = selection;
-  return { id: `espn-${player.id}`, name: player.name, initials: '', role: player.role, headshot: nbaHeadshot(player.headshot), lines: { points: null, rebounds: null, assists: null, threes: null }, games: [], dataSource: 'recorded' };
+  const team = [selection.matchup.away, selection.matchup.home].find(team => team.id === player.teamId) ?? null;
+  return { id: `espn-${player.id}`, name: player.name, initials: '', role: player.role, headshot: nbaHeadshot(player.headshot), team, lines: { points: null, rebounds: null, assists: null, threes: null }, games: [], dataSource: 'recorded' };
 }
 
 export function parseNbaHistory(payload: unknown, selection: NbaSelection, season = selection.matchup.season): NbaGame[] {
@@ -111,12 +112,16 @@ export function parseNbaHistory(payload: unknown, selection: NbaSelection, seaso
     const points = stat('points'), rebounds = stat('totalRebounds'), assists = stat('assists');
     const shooting = text(stats[names.indexOf('threePointFieldGoalsMade-threePointFieldGoalsAttempted')]);
     const threes = /^\d+-\d+$/.test(shooting) ? Number(shooting.split('-')[0]) : stat('threePointFieldGoalsMade');
+    const fieldGoals = text(stats[names.indexOf('fieldGoalsMade-fieldGoalsAttempted')]);
+    const [made, attempted] = /^\d+-\d+$/.test(fieldGoals) ? fieldGoals.split('-').map(Number) : [null, null];
+    const attempts = attempted !== null && made !== null && made <= attempted ? attempted : stat('fieldGoalAttempts');
+    const fieldGoalAttempts = attempts !== null && Number.isInteger(attempts) && attempts >= 0 ? attempts : null;
     if ([minutes, points, rebounds, assists, threes].some(value => value === null || value < 0)) continue;
     const home = event.atVs === 'vs';
     const ownScore = numeric(home ? event.homeTeamScore : event.awayTeamScore), opponentScore = numeric(home ? event.awayTeamScore : event.homeTeamScore);
     const opponent = record(event.opponent);
     seen.add(eventId);
-    games.push({ game: 0, at, season, playedOn: nbaDate(new Date(at)), location: home ? 'home' : 'away', minutes: Number(minutes!.toFixed(2)), points: points!, rebounds: rebounds!, assists: assists!, threes: threes!, score: ownScore !== null && opponentScore !== null ? { team: ownScore, opponent: opponentScore } : null, opponentId: id(opponent.id), opponentName: text(opponent.displayName), opponentCode: text(opponent.abbreviation), opponentLogo: nbaLogo(opponent.logo), dataSource: 'recorded' });
+    games.push({ game: 0, at, season, playedOn: nbaDate(new Date(at)), location: home ? 'home' : 'away', minutes: Number(minutes!.toFixed(2)), points: points!, rebounds: rebounds!, assists: assists!, threes: threes!, fieldGoalAttempts, score: ownScore !== null && opponentScore !== null ? { team: ownScore, opponent: opponentScore } : null, opponentId: id(opponent.id), opponentName: text(opponent.displayName), opponentCode: text(opponent.abbreviation), opponentLogo: nbaLogo(opponent.logo), dataSource: 'recorded' });
   }
   return games.sort((a, b) => a.at - b.at).map(({ at: _at, ...game }, index) => ({ ...game, game: index + 1 }));
 }

@@ -1,4 +1,5 @@
 import type { MinutesRange, NbaGame, NbaMetric, ResearchSide } from '../types/sports';
+import { playerRestContext, type NbaContextSelection } from './nbaContext';
 
 export function comparisonOutcome(value: number, line: number | null, side: ResearchSide = 'over') {
   const result = compareResearchLine(value, line);
@@ -21,10 +22,12 @@ export function parseResearchLine(value: string): number | null {
   return Number.isInteger(number * 2) && number >= 0 && number <= 200 ? number : null;
 }
 
-export function researchGames(games: NbaGame[], window: number | 'max', minutes: MinutesRange = [0, Infinity], location = 'all', opponentId: string | null = null) {
+export function researchGames(games: NbaGame[], window: number | 'max', minutes: MinutesRange = [0, Infinity], location = 'all', opponentId: string | null = null, context: NbaContextSelection = {}) {
   const opponents = opponentId ? games.filter(game => game.opponentId === opponentId) : games;
   const recent = window === 'max' ? opponents : Number.isInteger(window) && window > 0 ? opponents.slice(-window) : [];
-  return recent.filter(game => Number.isFinite(game.minutes) && game.minutes >= minutes[0] && game.minutes <= minutes[1] && (location === 'all' || game.location === location));
+  const b2b = context.b2bOnly ? playerRestContext(games).b2bGames : null;
+  const minimumFga = Number.isFinite(context.minimumFga) ? Math.max(0, Math.floor(context.minimumFga!)) : 0;
+  return recent.filter(game => Number.isFinite(game.minutes) && game.minutes >= minutes[0] && game.minutes <= minutes[1] && (location === 'all' || game.location === location) && (!b2b || b2b.has(game.game)) && (!minimumFga || (typeof game.fieldGoalAttempts === 'number' && Number.isFinite(game.fieldGoalAttempts) && game.fieldGoalAttempts >= minimumFga)));
 }
 
 export function researchSummary(games: NbaGame[], metric: NbaMetric, line: number | null) {
