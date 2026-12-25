@@ -1,7 +1,16 @@
 {
-  "version": "1.4.0",
-  "sourceHash": "b98e0f8f8832e362c7b1b656a21b6b011213a430c7d52ceaeb5736276baf4797",
+  "version": "1.4.1",
+  "sourceHash": "0c6bcacf414e914a3893231788d0e1f716f2a89fae6220142869e6edf5bca907",
   "releases": [
+    {
+      "version": "1.4.1",
+      "date": "2026-12-25",
+      "title": "Dashboard update",
+      "changes": [
+        "Made unfilled-order details specific to recorded price, size, cancellation reasons, and timestamps.",
+        "Replaced the landing-page photograph with an interactive trading-interface example."
+      ]
+    },
     {
       "version": "1.4.0",
       "date": "2026-12-24",
