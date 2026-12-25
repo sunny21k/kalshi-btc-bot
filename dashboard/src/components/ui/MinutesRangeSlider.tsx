@@ -2,9 +2,9 @@ import React from 'react';
 import { formatMinutes, minutesLimit, moveMinutesHandle, normalizeMinutesRange } from '../../lib/minutesRange';
 import type { MinutesRange } from '../../types/sports';
 
-type Props = { value: MinutesRange; maximum: number; onChange: (value: MinutesRange) => void };
+type Props = { value: MinutesRange; maximum: number; onChange: (value: MinutesRange) => void; compact?: boolean };
 
-export function MinutesRangeSlider({ value, maximum, onChange }: Props) {
+export function MinutesRangeSlider({ value, maximum, onChange, compact = false }: Props) {
   const id = React.useId();
   const [activeHandle, setActiveHandle] = React.useState<'lower' | 'upper'>('upper');
   const limit = minutesLimit(maximum);
@@ -12,7 +12,7 @@ export function MinutesRangeSlider({ value, maximum, onChange }: Props) {
   const percent = (minutes: number) => limit > 0 ? minutes / limit * 100 : 0;
   return (
     <div className="minutes-range" role="group" aria-label="Minutes range">
-      <div className="minutes-range-heading"><span>Minutes</span><output htmlFor={`${id}-lower ${id}-upper`}>{formatMinutes(lower)} – {formatMinutes(upper)} <small>min</small></output></div>
+      <div className={compact ? 'minutes-range-heading sr-only' : 'minutes-range-heading'}><span>Minutes</span><output htmlFor={`${id}-lower ${id}-upper`}>{formatMinutes(lower)} – {formatMinutes(upper)} <small>min</small></output></div>
       <div className="minutes-range-track">
         <div className="minutes-range-rail"/><div className="minutes-range-selection" style={{ left: `${percent(lower)}%`, width: `${percent(upper) - percent(lower)}%` }}/>
         <input id={`${id}-lower`} type="range" className="minutes-range-input minutes-range-lower" min="0" max={limit} step="0.5" value={lower} disabled={limit <= 0} aria-label="Minutes from" aria-valuemax={upper} aria-valuetext={`${formatMinutes(lower)} minutes`} style={{ zIndex: activeHandle === 'lower' || lower >= limit ? 4 : 2 }} onFocus={() => setActiveHandle('lower')} onChange={event => onChange(moveMinutesHandle([lower, upper], 'lower', Number(event.target.value), limit))}/>
