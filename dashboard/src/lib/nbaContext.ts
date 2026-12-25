@@ -17,4 +17,4 @@ export function maximumFga(games: NbaGame[]) {
   return games.reduce((maximum, game) => Number.isInteger(game.fieldGoalAttempts) && game.fieldGoalAttempts! >= 0 ? Math.max(maximum, game.fieldGoalAttempts!) : maximum, 0);
 }
 
-export type NbaContextSelection = { b2bOnly?: boolean; minimumFga?: number };
+export type NbaContextSelection = { b2bOnly?: boolean; fgaRange?: [number, number] | null };

@@ -11,7 +11,7 @@ const { appliedNbaFilters } = await loadModule('../../src/lib/nbaAppliedFilters.
 const { parseGameCount, mergeSeasonGames } = await loadModule('../../src/lib/nbaFilters.ts');
 const render = (Component, props) => renderToStaticMarkup(React.createElement(Component, props));
 const elements = element => React.isValidElement(element) ? [element, ...React.Children.toArray(element.props.children).flatMap(elements)] : [];
-const context = { b2bOnly: true, restAvailable: true, onB2bChange() {}, minimumFga: 12, maximumFga: 30, fgaAvailable: true, onFgaChange() {} };
+const context = { b2bOnly: true, restAvailable: true, onB2bChange() {}, fgaRange: [12, 30], maximumFga: 30, fgaAvailable: true, onFgaChange() {} };
 const props = { id: 'groups', group: 'all', query: '', open: null, minutes: [10, 35], maximumMinutes: 40, onMinutesChange() {}, h2h: false, opponent: { id: '1', code: 'ATL', name: 'Atlanta Hawks', logo: null }, onH2hChange() {}, context, onGroup() {}, onQuery() {}, onOpen() {} };
 
 test('filter groups support keyboard selection, opening tiles, searching, and explicit unavailable data', () => {
@@ -21,10 +21,11 @@ test('filter groups support keyboard selection, opening tiles, searching, and ex
   controls.find(node => node.props.className === 'nba-filter-tile').props.onClick();
   assert.deepEqual(calls, ['matchup', 'minutes']);
   const searched = render(NbaFilterGroupsPanel, { ...props, query: 'field goal' });
-  assert.match(searched, /FGA filter: 12\+/);
+  assert.match(searched, /FGA filter: 12–30/);
   assert.doesNotMatch(searched, /Minutes range filter/);
   const shots = render(NbaFilterGroupsPanel, { ...props, group: 'shooting', open: 'fga' });
-  assert.match(shots, /Minimum field-goal attempts/);
+  assert.match(shots, /Field-goal attempts from/);
+  assert.match(shots, /Field-goal attempts to/);
   assert.doesNotMatch(shots, /Head to head filter/);
   const all = render(NbaFilterGroupsPanel, props);
   assert.match(all, /Defense \/ position filter: No data/);
@@ -56,7 +57,7 @@ test('custom game counts permit positive whole values and preserve the last vali
 });
 
 test('applied chart filters describe every effective restriction and each removal emits only its own ID', () => {
-  const state = { season: 'previous', currentSeason: 2027, window: 37, line: 24.5, side: 'under', metric: 'PTS', location: 'away', h2h: true, opponentCode: 'ATL', minutes: [10, 35], maximumMinutes: 40, b2bOnly: true, minimumFga: 12 };
+  const state = { season: 'previous', currentSeason: 2027, window: 37, line: 24.5, side: 'under', metric: 'PTS', location: 'away', h2h: true, opponentCode: 'ATL', minutes: [10, 35], maximumMinutes: 40, b2bOnly: true, fgaRange: [12, 30], maximumFga: 30 };
   const filters = appliedNbaFilters(state);
   assert.deepEqual(filters.map(filter => filter.id), ['season', 'games', 'line', 'location', 'h2h', 'minutes', 'b2b', 'fga']);
   assert.ok(filters.some(filter => filter.label === 'Last 37'));
@@ -64,7 +65,7 @@ test('applied chart filters describe every effective restriction and each remova
   const buttons = elements(NbaAppliedFilters({ filters, onRemove: id => calls.push(id) })).filter(node => node.type === 'button');
   buttons[4].props.onClick();
   assert.deepEqual(calls, ['h2h']);
-  assert.deepEqual(appliedNbaFilters({ ...state, season: 'all', window: 'max', line: null, location: 'all', h2h: false, minutes: [0, 40], b2bOnly: false, minimumFga: 0 }), []);
+  assert.deepEqual(appliedNbaFilters({ ...state, season: 'all', window: 'max', line: null, location: 'all', h2h: false, minutes: [0, 40], b2bOnly: false, fgaRange: [0, 30] }), []);
 });
 
 test('multi-season games merge chronologically, deduplicate event IDs, and retain unique selection IDs', () => {

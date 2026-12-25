@@ -26,8 +26,9 @@ export function researchGames(games: NbaGame[], window: number | 'max', minutes:
   const opponents = opponentId ? games.filter(game => game.opponentId === opponentId) : games;
   const recent = window === 'max' ? opponents : Number.isInteger(window) && window > 0 ? opponents.slice(-window) : [];
   const b2b = context.b2bOnly ? playerRestContext(games).b2bGames : null;
-  const minimumFga = Number.isFinite(context.minimumFga) ? Math.max(0, Math.floor(context.minimumFga!)) : 0;
-  return recent.filter(game => Number.isFinite(game.minutes) && game.minutes >= minutes[0] && game.minutes <= minutes[1] && (location === 'all' || game.location === location) && (!b2b || b2b.has(game.game)) && (!minimumFga || (typeof game.fieldGoalAttempts === 'number' && Number.isFinite(game.fieldGoalAttempts) && game.fieldGoalAttempts >= minimumFga)));
+  const range = context.fgaRange;
+  const validRange = !range || (Number.isInteger(range[0]) && Number.isInteger(range[1]) && range[0] >= 0 && range[1] >= range[0]);
+  return recent.filter(game => Number.isFinite(game.minutes) && game.minutes >= minutes[0] && game.minutes <= minutes[1] && (location === 'all' || game.location === location) && (!b2b || b2b.has(game.game)) && validRange && (!range || (typeof game.fieldGoalAttempts === 'number' && Number.isFinite(game.fieldGoalAttempts) && game.fieldGoalAttempts >= range[0] && game.fieldGoalAttempts <= range[1])));
 }
 
 export function researchSummary(games: NbaGame[], metric: NbaMetric, line: number | null) {

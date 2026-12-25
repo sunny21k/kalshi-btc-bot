@@ -10,6 +10,7 @@ import { researchSeasonScope, researchSeasonLabel, upcomingOpponent } from '../.
 import { appliedNbaFilters, type AppliedFilterId } from '../../lib/nbaAppliedFilters';
 import { nbaDate } from '../../lib/nbaFeed';
 import { maximumFga, playerRestContext } from '../../lib/nbaContext';
+import { normalizeNumberRange } from '../../lib/numberRange';
 import type { MinutesRange, NbaMetric, NbaProfile, NbaSelection, ResearchSeason, ResearchWindow } from '../../types/sports';
 import { useNbaPlayerHistory } from '../../hooks/useNbaPlayerHistory';
 import { AppLink } from '../layout/AppLink';
@@ -42,7 +43,7 @@ export function NbaResearchPage({ overview = false, initialProfile }: { overview
   const [lineOverrides, setLineOverrides] = React.useState<Record<string, string>>({});
   const [playerMinutes, setPlayerMinutes] = React.useState<Record<string, MinutesRange>>({});
   const [b2bOnly, setB2bOnly] = React.useState(false);
-  const [playerFga, setPlayerFga] = React.useState<Record<string, number>>({});
+  const [playerFga, setPlayerFga] = React.useState<Record<string, MinutesRange>>({});
   const [location, setLocation] = React.useState('all');
   const [side, setSide] = React.useState<'over' | 'under'>('over');
   const [filtersOpen, setFiltersOpen] = React.useState(true);
@@ -69,12 +70,13 @@ export function NbaResearchPage({ overview = false, initialProfile }: { overview
   const setMinutesRange = (value: MinutesRange) => setPlayerMinutes(previous => ({ ...previous, [minutesKey]: normalizeMinutesRange(value, minutesMaximum) }));
   const fgaMaximum = maximumFga(profile.games);
   const fgaAvailable = profile.games.some(game => Number.isInteger(game.fieldGoalAttempts) && game.fieldGoalAttempts! >= 0);
-  const minimumFga = Math.min(fgaMaximum, playerFga[minutesKey] ?? 0);
+  const fgaRange = normalizeNumberRange(playerFga[minutesKey] ?? [0, fgaMaximum], fgaMaximum);
+  const fgaActive = fgaRange[0] > 0 || fgaRange[1] < fgaMaximum;
   const restContext = playerRestContext(profile.games);
-  const games = researchGames(profile.games, recentGames, minutesRange, location, h2h ? opponent?.id ?? null : null, { b2bOnly, minimumFga });
+  const games = researchGames(profile.games, recentGames, minutesRange, location, h2h ? opponent?.id ?? null : null, { b2bOnly, fgaRange: fgaActive ? fgaRange : null });
   const summary = researchSummary(games, metric, line);
   const stat = NBA_METRICS.find(item => item.id === metric)!;
-  const appliedFilters = appliedNbaFilters({ season, currentSeason, window: recentGames, line, side, metric: stat.short, location, h2h, opponentCode: opponent?.code, minutes: minutesRange, maximumMinutes: minutesMaximum, b2bOnly, minimumFga });
+  const appliedFilters = appliedNbaFilters({ season, currentSeason, window: recentGames, line, side, metric: stat.short, location, h2h, opponentCode: opponent?.code, minutes: minutesRange, maximumMinutes: minutesMaximum, b2bOnly, fgaRange, maximumFga: fgaMaximum });
   const selectedGame = games.find(game => game.game === selectedGameId) ?? games[games.length - 1] ?? null;
   const selectedResult = selectedGame ? compareResearchLine(selectedGame[metric], line) : 'neutral';
 
@@ -98,7 +100,12 @@ export function NbaResearchPage({ overview = false, initialProfile }: { overview
         else delete next[allKey];
         return next;
       });
-      setPlayerFga(previous => ({ ...previous, [allKey]: minimumFga }));
+      setPlayerFga(previous => {
+        const next = { ...previous };
+        if (fgaActive) next[allKey] = fgaRange;
+        else delete next[allKey];
+        return next;
+      });
       changeSeason('all');
     }
     else if (id === 'games') setRecentGames('max');
@@ -107,7 +114,7 @@ export function NbaResearchPage({ overview = false, initialProfile }: { overview
     else if (id === 'h2h') changeH2h(false);
     else if (id === 'minutes') setMinutesRange([0, minutesMaximum]);
     else if (id === 'b2b') setB2bOnly(false);
-    else if (id === 'fga') setPlayerFga(previous => ({ ...previous, [minutesKey]: 0 }));
+    else if (id === 'fga') setPlayerFga(previous => ({ ...previous, [minutesKey]: [0, fgaMaximum] }));
   };
   const resetFilters = () => {
     setRecentGames(20);
@@ -149,7 +156,7 @@ export function NbaResearchPage({ overview = false, initialProfile }: { overview
         </section>
 
         <div className={`nba-filter-slot${filtersMoving ? ' nba-filter-moving' : ''}`} aria-hidden={!filtersOpen} inert={!filtersOpen}>
-          {hasProfile ? <NbaFilters lineInput={lineInput} onLineChange={setLineInput} window={recentGames} onWindowChange={setRecentGames} season={season} currentSeason={currentSeason} onSeasonChange={changeSeason} h2h={h2h} opponent={opponent} onH2hChange={changeH2h} matchingGames={games.length} availableGames={h2h && opponent ? profile.games.filter(game => game.opponentId === opponent.id).length : profile.games.length} loading={history.loading} minutesRange={minutesRange} maximumMinutes={minutesMaximum} onMinutesChange={setMinutesRange} location={location} onLocationChange={setLocation} side={side} onSideChange={setSide} onReset={resetFilters} context={{ b2bOnly, restAvailable: restContext.available, onB2bChange: setB2bOnly, minimumFga, maximumFga: fgaMaximum, fgaAvailable, onFgaChange: value => setPlayerFga(previous => ({ ...previous, [minutesKey]: value })) }} onClose={() => { changeFilters(false); filtersButton.current?.focus(); }}/> : <aside id="nba-filters" className="nba-filters nba-desk-panel" aria-label="Research filters"><header className="nba-panel-heading"><h2>Filters</h2></header><p className="nba-empty-search">Choose a player to compare a line and filter their games.</p></aside>}
+          {hasProfile ? <NbaFilters lineInput={lineInput} onLineChange={setLineInput} window={recentGames} onWindowChange={setRecentGames} season={season} currentSeason={currentSeason} onSeasonChange={changeSeason} h2h={h2h} opponent={opponent} onH2hChange={changeH2h} matchingGames={games.length} availableGames={h2h && opponent ? profile.games.filter(game => game.opponentId === opponent.id).length : profile.games.length} loading={history.loading} minutesRange={minutesRange} maximumMinutes={minutesMaximum} onMinutesChange={setMinutesRange} location={location} onLocationChange={setLocation} side={side} onSideChange={setSide} onReset={resetFilters} context={{ b2bOnly, restAvailable: restContext.available, onB2bChange: setB2bOnly, fgaRange, maximumFga: fgaMaximum, fgaAvailable, onFgaChange: value => setPlayerFga(previous => ({ ...previous, [minutesKey]: normalizeNumberRange(value, fgaMaximum) })) }} onClose={() => { changeFilters(false); filtersButton.current?.focus(); }}/> : <aside id="nba-filters" className="nba-filters nba-desk-panel" aria-label="Research filters"><header className="nba-panel-heading"><h2>Filters</h2></header><p className="nba-empty-search">Choose a player to compare a line and filter their games.</p></aside>}
         </div>
         {hasProfile && !history.loading && !history.error && <div className="nba-secondary-content">
           {gameDetailsOpen && selectedGame && <section id="nba-selected-game" className="nba-selected-game nba-desk-panel" aria-label="Selected game details"><header className="nba-panel-heading"><h2>Selected game</h2><button type="button" aria-label="Close selected game details" onClick={() => setGameDetailsOpen(false)}><X size={14}/></button></header><NbaGameDetails game={selectedGame} name={profile.name} metric={metric} line={line} side={side}/></section>}

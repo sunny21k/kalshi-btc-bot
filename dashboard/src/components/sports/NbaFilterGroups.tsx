@@ -18,11 +18,12 @@ type PanelProps = Props & { id: string; group: Group; query: string; open: Filte
 export function NbaFilterGroupsPanel(props: PanelProps) {
   const { id, group, query, open, context } = props;
   const minutesActive = props.minutes[0] > 0 || props.minutes[1] < props.maximumMinutes;
+  const fgaActive = !!context && (context.fgaRange[0] > 0 || context.fgaRange[1] < context.maximumFga);
   const filters: Array<{ id: Filter; group: Group; label: string; value: string; active: boolean; search: string; disabled?: boolean }> = [
     { id: 'minutes', group: 'workload', label: 'Minutes', value: minutesActive ? `${formatMinutes(props.minutes[0])}–${formatMinutes(props.minutes[1])}` : 'Any', active: minutesActive, search: 'minutes playing time' },
     { id: 'b2b', group: 'workload', label: 'Player B2B', value: context?.b2bOnly ? 'On' : 'Any', active: !!context?.b2bOnly, search: 'b2b back to back rest appearances', disabled: !context },
     { id: 'h2h', group: 'matchup', label: 'Head to head', value: props.h2h ? props.opponent?.code ?? 'On' : 'Any', active: props.h2h, search: 'h2h head to head opponent matchup' },
-    { id: 'fga', group: 'shooting', label: 'FGA', value: !context || context.fgaAvailable === false ? 'No data' : context.minimumFga ? `${context.minimumFga}+` : 'Any', active: !!context?.minimumFga, search: 'fga field goal attempts shooting', disabled: !context },
+    { id: 'fga', group: 'shooting', label: 'FGA', value: !context || context.fgaAvailable === false ? 'No data' : fgaActive ? `${context.fgaRange[0]}–${context.fgaRange[1]}` : 'Any', active: fgaActive, search: 'fga field goal attempts shooting', disabled: !context },
     { id: 'defense', group: 'matchup', label: 'Defense / position', value: 'No data', active: false, search: 'def defense versus vs position opponent ranking', disabled: true },
   ];
   const visible = filters.filter(filter => (group === 'all' || filter.group === group) && filter.search.includes(query.trim().toLowerCase()));

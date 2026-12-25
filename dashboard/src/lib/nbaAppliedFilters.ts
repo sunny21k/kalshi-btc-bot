@@ -8,7 +8,7 @@ type Selection = {
   season: ResearchSeason; currentSeason: number; window: ResearchWindow;
   line: number | null; side: 'over' | 'under'; metric: string; location: string;
   h2h: boolean; opponentCode?: string; minutes: MinutesRange; maximumMinutes: number;
-  b2bOnly: boolean; minimumFga: number;
+  b2bOnly: boolean; fgaRange: [number, number]; maximumFga: number;
 };
 
 export function appliedNbaFilters(value: Selection): AppliedNbaFilter[] {
@@ -20,6 +20,6 @@ export function appliedNbaFilters(value: Selection): AppliedNbaFilter[] {
   if (value.h2h) filters.push({ id: 'h2h', label: `H2H${value.opponentCode ? ` · ${value.opponentCode}` : ''}` });
   if (value.minutes[0] > 0 || value.minutes[1] < value.maximumMinutes) filters.push({ id: 'minutes', label: `${formatMinutes(value.minutes[0])}–${formatMinutes(value.minutes[1])} min` });
   if (value.b2bOnly) filters.push({ id: 'b2b', label: 'Player B2B' });
-  if (value.minimumFga > 0) filters.push({ id: 'fga', label: `FGA ≥ ${value.minimumFga}` });
+  if (value.fgaRange[0] > 0 || value.fgaRange[1] < value.maximumFga) filters.push({ id: 'fga', label: `FGA ${value.fgaRange[0]}–${value.fgaRange[1]}` });
   return filters;
 }
