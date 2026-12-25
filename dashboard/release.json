@@ -1,12 +1,13 @@
 {
-  "version": "1.4.1",
-  "sourceHash": "0c6bcacf414e914a3893231788d0e1f716f2a89fae6220142869e6edf5bca907",
+  "version": "1.4.2",
+  "sourceHash": "2996a69e6e34a84b05a3eb3a3daa3025c275d996a865841e00425dd80f633127",
   "releases": [
     {
-      "version": "1.4.1",
+      "version": "1.4.2",
       "date": "2026-12-25",
       "title": "Dashboard update",
       "changes": [
+        "Simplified trade explanations and moved detailed price, size, and timing evidence into an expandable section.",
         "Made unfilled-order details specific to recorded price, size, cancellation reasons, and timestamps.",
         "Replaced the landing-page photograph with an interactive trading-interface example."
       ]
