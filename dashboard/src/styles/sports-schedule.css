@@ -27,8 +27,7 @@
 .nba-team-roster > header { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 6px; color: var(--muted); font-size: 9px; }
 .nba-team-roster > header > span:last-child { font-family: var(--font-mono); }
 .nba-roster-player { display: flex; align-items: center; gap: 7px; width: 100%; padding: 8px 6px; text-align: left; border: 1px solid transparent; border-radius: var(--radius-control); }
-.nba-roster-player > svg { color: var(--muted); }
-.nba-roster-player > span { min-width: 0; display: grid; gap: 3px; }
+.nba-roster-player-copy { min-width: 0; display: grid; gap: 3px; }
 .nba-roster-player strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-size: 11px; font-weight: 400; }
 .nba-roster-player small { color: var(--muted); font-size: 9px; line-height: 1.4; }
 .nba-roster-player:hover { background: var(--hover-bg); }

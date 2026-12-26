@@ -67,6 +67,8 @@
 .nba-profile-button:hover { background: var(--hover-bg); }
 .nba-profile-button[aria-pressed='true'] { background: transparent; border-color: transparent; }
 .nba-avatar { flex-shrink: 0; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--border); border-radius: 50%; background: var(--control-bg); color: var(--text); font-family: var(--font-mono); font-size: 13px; font-weight: 500; }
+.nba-player-avatar { display: inline-grid; place-items: center; flex: none; overflow: hidden; border: 1px solid var(--row-border); border-radius: 50%; background: var(--control-bg); color: var(--muted); }
+.nba-player-avatar > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
 .nba-profile-copy { display: grid; min-width: 0; gap: 4px; }
 .nba-profile-copy strong { font-size: 12px; font-weight: 500; }
 .nba-profile-copy > small { color: var(--muted); font-size: 10px; }

@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react';
 import { nbaMatchupMatches, nbaTipoff } from '../../lib/nbaFeed';
 import type { NbaMatchup, NbaRoster, NbaSelection } from '../../types/sports';
-import { SubjectSilhouette } from '../ui/SubjectSilhouette';
+import { NbaPlayerAvatar } from './NbaPlayerAvatar';
 
 type Props = { game: NbaMatchup; rosters: Record<string, NbaRoster>; query: string; open: boolean; selected: string; onToggle: () => void; onSelect: (value: NbaSelection) => void; onRetry: () => void };
 export function NbaGameGroup({ game, rosters, query, open, selected, onToggle, onSelect, onRetry }: Props) {
@@ -22,7 +22,7 @@ export function NbaGameGroup({ game, rosters, query, open, selected, onToggle, o
           {(!roster || roster.state === 'loading') && <div className="nba-roster-loading" role="status" aria-label={`Loading ${team.name} players`}>{[1, 2, 3].map(value => <span key={value} className="skeleton"/>)}</div>}
           {roster?.state === 'error' && <p className="nba-roster-error">{roster.error}<button type="button" onClick={onRetry}>Try again</button></p>}
           {roster?.state === 'ready' && !players.length && <p className="nba-empty-search">{search ? 'No matching players.' : 'No roster published.'}</p>}
-          {players.map(player => <button key={player.id} type="button" className="nba-roster-player" aria-pressed={selected === `espn-${player.id}`} title={player.name} onClick={() => onSelect({ player, matchup: game })}><SubjectSilhouette subject="players" size={20}/><span><strong>{player.name}</strong><small>{player.jersey ? `#${player.jersey} · ` : ''}{player.role}{player.status ? ` · ${player.status}` : ''}</small></span></button>)}
+          {players.map(player => <button key={player.id} type="button" className="nba-roster-player" aria-pressed={selected === `espn-${player.id}`} title={player.name} onClick={() => onSelect({ player, matchup: game })}><NbaPlayerAvatar src={player.headshot}/><span className="nba-roster-player-copy"><strong>{player.name}</strong><small>{player.jersey ? `#${player.jersey} · ` : ''}{player.role}{player.status ? ` · ${player.status}` : ''}</small></span></button>)}
         </section>;
       })}
     </div>
