@@ -54,6 +54,6 @@ test('a selected roster player carries the same photo into the player header alo
   const header = render(NbaPlayerSummary, { profile, games: [], metric: 'points', line: null, side: 'over' });
   assert.ok(header.includes(headshot));
   assert.match(header, /loading="eager"/);
-  assert.match(header, /width="32" height="32"/);
+  assert.match(header, /width="56" height="56"/);
   assert.match(header, /Test Player/);
 });

@@ -63,9 +63,11 @@ test('bar motion preserves the previous center, baseline and size before settlin
   assert.equal(barMotion(next, next).changed, false);
 });
 
-test('the selected player header includes their team logo beside the player photo', () => {
+test('the selected player header places the team logo with the team name under the player name', () => {
   const profile = { id: 'test', name: 'Test Player', role: 'G', initials: '', team: { id: '8', name: 'Detroit Pistons', code: 'DET', logo: 'https://a.espncdn.com/i/teamlogos/nba/500/det.png' } };
   const html = renderToStaticMarkup(React.createElement(NbaPlayerSummary, { profile, games: [], metric: 'points', line: null, side: 'over' }));
   assert.match(html, /alt="Detroit Pistons logo"/);
   assert.match(html, /class="nba-player-team-logo"/);
+  assert.match(html, /class="nba-player-meta"/);
+  assert.match(html, /<span>Detroit Pistons<\/span>/);
 });

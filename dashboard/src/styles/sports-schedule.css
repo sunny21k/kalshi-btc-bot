@@ -8,8 +8,8 @@
 .nba-team-roster .nba-roster-player[aria-pressed='true'] { border-color: color-mix(in srgb, var(--nba-team-color) 35%, var(--border)); background: color-mix(in srgb, var(--nba-team-color) 8%, var(--panel-bg)); box-shadow: inset 2px 0 0 var(--nba-team-color); }
 .nba-player-identity[data-team] .nba-player-avatar { border-color: var(--nba-team-color); background: color-mix(in srgb, var(--nba-team-color) 8%, var(--control-bg)); }
 .nba-player-team-logo { display: grid; place-items: center; flex: none; width: 24px; height: 24px; }
-.nba-player-team-logo img { width: 24px; height: 24px; object-fit: contain; }
-.nba-player-team-logo abbr { display: grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--row-border); border-radius: 4px; background: var(--control-bg); color: var(--nba-team-ink); font: 9px var(--font-mono); text-decoration: none; }
+.nba-player-team-logo img { width: 100%; height: 100%; object-fit: contain; }
+.nba-player-team-logo abbr { display: grid; place-items: center; width: 100%; height: 100%; border: 1px solid var(--row-border); border-radius: 4px; background: var(--control-bg); color: var(--nba-team-ink); font-family: var(--font-mono); text-decoration: none; }
 .nba-slate-date { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
 .nba-slate-date > button { display: grid; place-items: center; width: 32px; height: 32px; color: var(--muted-strong); }
 .nba-slate-date > button:hover, .nba-slate-count > button:hover { background: var(--hover-bg); color: var(--text); }
