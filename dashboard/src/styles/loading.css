@@ -1,8 +1,8 @@
-.skeleton { display: block; flex-shrink: 0; overflow: hidden; position: relative; max-width: 100%; border-radius: 4px; background: var(--skeleton-base); }
+.skeleton { display: block; flex-shrink: 0; overflow: hidden; position: relative; max-width: 100%; border-radius: var(--radius-small); background: var(--skeleton-base); }
 .skeleton::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, var(--skeleton-light) 50%, transparent 80%); transform: translateX(-100%); animation: skeleton-sweep 1.8s ease-in-out infinite; opacity: .55; }
 @keyframes skeleton-sweep { to { transform: translateX(100%); } }
 [data-stalled='true'] .skeleton::after { animation: none; display: none; }
-.loading-chart { min-width: 0; padding: 22px; border: 1px solid var(--border); border-radius: 9px; background: var(--panel-bg); }
+.loading-chart { min-width: 0; padding: 22px; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--panel-bg); }
 .loading-heading { display: flex; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
 .loading-heading > div { display: grid; gap: 13px; }
 .loading-chart-grid { display: grid; grid-template-columns: minmax(0, 1fr) 30%; gap: 30px; }
@@ -13,7 +13,7 @@
 .loading-stat-row > div { min-width: 0; display: grid; gap: 12px; }
 .loading-sidebar { display: grid; align-content: start; gap: 16px; padding: 24px 16px; }
 .loading-controls { display: grid; gap: 18px; padding: 26px 22px; border-bottom: 1px solid var(--border); }
-.loading-table { padding: 24px 22px; border: 1px solid var(--border); border-radius: 7px; background: var(--panel-bg); }
+.loading-table { padding: 24px 22px; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--panel-bg); }
 .loading-table-row { display: grid; grid-template-columns: 1fr 2fr 1fr 1fr; gap: 24px; padding: 17px 0; border-bottom: 1px solid var(--row-border); }
 .loading-table > .skeleton { margin-bottom: 14px; }
 .loading-room { display: grid; gap: 15px; }

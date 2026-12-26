@@ -1,9 +1,10 @@
-.start-bot-dialog { position: fixed; inset: 0; margin: auto; width: min(520px, calc(100vw - 32px)); max-height: min(850px, 90dvh); overflow: auto; border: 1px solid var(--border); border-radius: 11px; padding: 0; background: var(--panel-bg); color: var(--text); box-shadow: 0 28px 100px #02081040; }
+.start-bot-dialog { position: fixed; inset: 0; margin: auto; width: min(520px, calc(100vw - 32px)); max-height: min(850px, 90dvh); overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-dialog); padding: 0; background: var(--panel-bg); color: var(--text); box-shadow: 0 28px 100px #02081040; }
 .start-bot-dialog::backdrop { background: #060d16a6; backdrop-filter: blur(4px); }
+.start-bot-dialog > header, .trade-detail-header { border-top-left-radius: inherit; border-top-right-radius: inherit; }
 .start-bot-dialog > header { display: flex; justify-content: space-between; gap: 20px; padding: 27px 28px 22px; border-bottom: 1px solid var(--row-border); }
 .start-dialog-eyebrow { display: block; margin-bottom: 10px; color: var(--warning); font-size: 10px; font-weight: 500; letter-spacing: .13em; }
 .start-bot-dialog h2 { font-size: 23px; font-weight: 500; letter-spacing: -.04em; }
-.start-bot-dialog > header > button { align-self: flex-start; display: grid; place-items: center; padding: 5px; color: var(--muted); border-radius: 4px; }
+.start-bot-dialog > header > button { align-self: flex-start; display: grid; place-items: center; padding: 5px; color: var(--muted); border-radius: var(--radius-control); }
 .start-bot-dialog > header > button:hover { color: var(--text); background: var(--hover-bg); }
 .start-dialog-body { padding: 22px 28px; }
 .start-dialog-body > p { font-size: 13px; line-height: 1.75; color: var(--muted-strong); }

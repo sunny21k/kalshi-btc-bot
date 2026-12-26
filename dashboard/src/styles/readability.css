@@ -2,7 +2,7 @@ body { font-size: 14px; line-height: 1.6; }
 .app-navigation a { font-size: 14px; }
 .app-brand { text-decoration: none; }
 .app-brand > span { font-size: 20px; }
-.header-dashboard-link { display: inline-flex; align-items: center; padding: 9px 15px; border-radius: 5px; background: var(--primary); color: var(--panel-bg); font-size: 13px; font-weight: 600; }
+.header-dashboard-link { display: inline-flex; align-items: center; padding: 9px 15px; border-radius: var(--radius-control); background: var(--primary); color: var(--panel-bg); font-size: 13px; font-weight: 600; }
 :root[data-theme='dark'] .header-dashboard-link { color: #10291f; }
 .bot-nav-heading { font-size: 11px; color: var(--muted-strong); }
 .bot-nav-title { font-size: 14px; }
@@ -73,7 +73,7 @@ body { font-size: 14px; line-height: 1.6; }
 .day-trade-summary dt { color: var(--muted); font-size: 12px; margin-bottom: 7px; }
 .day-trade-summary dd { font-size: 25px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .day-trades-note { margin: 15px 0; color: var(--muted-strong); font-size: 12px; line-height: 1.8; }
-.day-trades-empty, .day-trades-error { padding: 35px 20px; background: var(--soft-bg); border: 1px solid var(--border); border-radius: 6px; margin-top: 20px; }
+.day-trades-empty, .day-trades-error { padding: 35px 20px; background: var(--soft-bg); border: 1px solid var(--border); border-radius: var(--radius-panel); margin-top: 20px; }
 .day-trades-empty h3 { font-size: 17px; font-weight: 500; }
 .day-trades-empty p { margin-top: 7px; color: var(--muted); }
 .day-trades-error button { margin-top: 13px; border: 1px solid var(--border); padding: 8px 12px; }
