@@ -1,13 +1,14 @@
 import { NBA_METRICS } from '../../content/nbaDemo';
-import { compareResearchLine, RESEARCH_RESULT_LABELS } from '../../lib/nbaResearch';
-import type { NbaGame, NbaMetric } from '../../types/sports';
+import { compareResearchLine, comparisonOutcome, RESEARCH_RESULT_LABELS } from '../../lib/nbaResearch';
+import { SubjectImage } from '../ui/SubjectImage';
+import type { NbaGame, NbaMetric, ResearchSide } from '../../types/sports';
 
-type Props = { name: string; games: NbaGame[]; metric: NbaMetric; line: number | null; selectedGame: NbaGame | null; onSelectGame: (game: number) => void };
+type Props = { name: string; games: NbaGame[]; metric: NbaMetric; line: number | null; selectedGame: NbaGame | null; onSelectGame: (game: number) => void; side?: ResearchSide };
 
-export function NbaGameLog({ name, games, metric, line, selectedGame, onSelectGame }: Props) {
+export function NbaGameLog({ name, games, metric, line, selectedGame, onSelectGame, side = 'over' }: Props) {
   return (
     <section className="nba-log nba-desk-panel">
-      <header className="nba-panel-heading"><h2>Example game log</h2><small>{games.length} games · newest first</small></header>
+      <header className="nba-panel-heading"><h2><SubjectImage subject="ledger" size={16}/>Example game log</h2><small>{games.length} games · newest first</small></header>
       <div className="nba-log-scroll" role="region" aria-label="Example game statistics" tabIndex={0}>
         <table>
           <caption className="sr-only">{name} example game log</caption>
@@ -16,7 +17,7 @@ export function NbaGameLog({ name, games, metric, line, selectedGame, onSelectGa
             {games.slice().reverse().map(game => {
               const result = compareResearchLine(game[metric], line);
               return (
-                <tr key={game.game} className={`nba-result-${result}`} data-selected={selectedGame?.game === game.game}>
+                <tr key={game.game} className={`nba-result-${result}`} data-selected={selectedGame?.game === game.game} data-outcome={comparisonOutcome(game[metric], line, side)}>
                   <th><button type="button" aria-pressed={selectedGame?.game === game.game} onClick={() => onSelectGame(game.game)}>Game {game.game}</button></th>
                   <td>{game.location === 'home' ? 'Home' : 'Away'}</td><td>{game.minutes}</td>
                   {NBA_METRICS.map(item => <td key={item.id} className={metric === item.id ? 'nba-current-stat' : ''}>{game[item.id]}</td>)}
