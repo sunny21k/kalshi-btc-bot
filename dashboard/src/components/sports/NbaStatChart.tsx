@@ -40,10 +40,10 @@ export function NbaStatChart({ games, metric, line, variant = 'compact', selecte
         return (
           <g key={game.game} className={onSelectGame ? 'nba-game-bar' : undefined} role={onSelectGame ? 'button' : undefined} tabIndex={onSelectGame ? 0 : undefined} aria-label={onSelectGame ? label : undefined} aria-pressed={onSelectGame ? selectedGame === game.game : undefined} onClick={onSelectGame ? () => onSelectGame(game.game) : undefined} onKeyDown={onSelectGame ? event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelectGame(game.game); } } : undefined}>
             <title>{label}</title>
-            <rect x={x + step * .16} y={y(game[metric])} width={step * .62} height={Math.max(1, baseline - y(game[metric]))} rx="3" className={`nba-bar-${result}`} data-outcome={outcome}/>
-            <text x={x + step * .47} y={y(game[metric]) - 9} textAnchor="middle" className={`nba-value-${result}`} data-outcome={outcome}>{game[metric]}</text>
-            <text x={x + step * .47} y={baseline + 22} textAnchor="middle">G{game.game}</text>
-            {expanded && <text x={x + step * .47} y={baseline + 40} textAnchor="middle" className="nba-chart-location">{game.location === 'home' ? 'HOME' : 'AWAY'}</text>}
+            <rect x={x + step * .07} y={y(game[metric])} width={step * .86} height={Math.max(1, baseline - y(game[metric]))} rx="3" className={`nba-bar-${result}`} data-outcome={outcome}/>
+            <text x={x + step * .50} y={y(game[metric]) - 9} textAnchor="middle" className={`nba-value-${result}`} data-outcome={outcome}>{game[metric]}</text>
+            <text x={x + step * .50} y={baseline + 22} textAnchor="middle">G{game.game}</text>
+            {expanded && <text x={x + step * .50} y={baseline + 40} textAnchor="middle" className="nba-chart-location">{game.location === 'home' ? 'HOME' : 'AWAY'}</text>}
           </g>
         );
       })}
