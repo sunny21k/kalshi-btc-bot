@@ -1,48 +1,34 @@
 import React from 'react';
-import { Search } from 'lucide-react';
-import { NBA_METRICS } from '../../content/nbaDemo';
-import { parseResearchLine } from '../../lib/nbaResearch';
-import type { NbaMetric, NbaProfile } from '../../types/sports';
-import { LineScrubber } from '../ui/LineScrubber';
-import { SelectMenu } from '../ui/SelectMenu';
-import { SubjectImage } from '../ui/SubjectImage';
+import { ChevronLeft, ChevronRight, RefreshCw, Search } from 'lucide-react';
+import { useNbaSchedule } from '../../hooks/useNbaSchedule';
+import { nbaDate, nbaMatchupMatches, shiftNbaDate } from '../../lib/nbaFeed';
+import type { NbaSelection } from '../../types/sports';
+import { SubjectSilhouette } from '../ui/SubjectSilhouette';
+import { NbaGameGroup } from './NbaGameGroup';
 
-const POSITIONS = [{ value: 'all', label: 'All positions' }, ...['Guard', 'Wing', 'Center'].map(value => ({ value, label: value }))];
-type Props = {
-  profiles: NbaProfile[];
-  selected: NbaProfile;
-  metric: NbaMetric;
-  onSelect: (profile: NbaProfile) => void;
-  getLine: (profile: NbaProfile) => string;
-  onLineChange: (profile: NbaProfile, value: number) => void;
-};
-
-export function NbaPlayerBrowser({ profiles, selected, metric, onSelect, getLine, onLineChange }: Props) {
+export function NbaPlayerBrowser({ selected, onSelect, onDateChange }: { selected: string; onSelect: (value: NbaSelection) => void; onDateChange?: () => void }) {
+  const [date, setDate] = React.useState(nbaDate);
   const [query, setQuery] = React.useState('');
-  const [role, setRole] = React.useState('all');
-  const matches = profiles.filter(profile =>
-    (role === 'all' || profile.role === role) &&
-    `${profile.name} ${profile.role}`.toLowerCase().includes(query.trim().toLowerCase()),
-  );
-  const stat = NBA_METRICS.find(item => item.id === metric)!;
-
-  return (
-    <aside className="nba-browser nba-desk-panel" aria-label="Example player profiles">
-      <header className="nba-panel-heading"><span><SubjectImage subject="players" size={17}/>Players</span><small>{matches.length} examples</small></header>
-      <div className="nba-browser-controls">
-        <label className="nba-profile-search"><Search size={14}/><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search players" aria-label="Search example player profiles"/></label>
-        <div className="nba-role-filter"><span>Position</span><SelectMenu label="Position" value={role} options={POSITIONS} onChange={setRole}/></div>
-      </div>
-      <div className="nba-browser-list">
-        {matches.map(profile => (
-          <article className="nba-profile-card" key={profile.id} data-selected={selected.id === profile.id}>
-            <button type="button" className="nba-profile-button" aria-pressed={selected.id === profile.id} onClick={() => onSelect(profile)}><span className="nba-avatar">{profile.initials}</span><span className="nba-profile-copy"><strong>{profile.name}</strong><small>{profile.role} · fictional</small></span></button>
-            <div className="nba-profile-card-line"><span>Example line</span><LineScrubber value={parseResearchLine(getLine(profile))} label={`${profile.name} ${stat.label.toLowerCase()} line`} unit={stat.short} compact onStart={() => onSelect(profile)} onChange={value => onLineChange(profile, value)}/></div>
-          </article>
-        ))}
-        {!matches.length && <p className="nba-empty-search">No examples match. Try another name or position.</p>}
-      </div>
-      <footer>Drag a line to adjust it.</footer>
-    </aside>
-  );
+  const [opened, setOpened] = React.useState<Record<string, boolean>>({});
+  const { games, rosters, loading, error, reload } = useNbaSchedule(date);
+  const matches = games.filter(game => nbaMatchupMatches(game, rosters, query));
+  const today = nbaDate();
+  const label = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`));
+  const changeDate = (next: string) => { setDate(next); setQuery(''); setOpened({}); onDateChange?.(); };
+  return <aside className="nba-browser nba-desk-panel" aria-label="NBA games and players">
+    <header className="nba-panel-heading"><span><SubjectSilhouette subject="basketball" size={17}/>Games</span><button type="button" onClick={reload} aria-label="Refresh NBA games and rosters" disabled={loading}><RefreshCw size={13}/></button></header>
+    <div className="nba-browser-controls">
+      <div className="nba-slate-date"><button type="button" aria-label="Previous day" onClick={() => changeDate(shiftNbaDate(date, -1))}><ChevronLeft size={14}/></button><time dateTime={date}>{label}</time><button type="button" aria-label="Next day" onClick={() => changeDate(shiftNbaDate(date, 1))}><ChevronRight size={14}/></button></div>
+      <div className="nba-slate-count"><span>{loading ? 'Loading games…' : `${games.length} games · ET`}</span><button type="button" disabled={date === today} onClick={() => changeDate(today)}>Today</button></div>
+      <label className="nba-profile-search"><Search size={13}/><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Player or team" aria-label="Search players or teams"/></label>
+    </div>
+    <div className="nba-slate-list" aria-busy={loading}>
+      {loading && <div className="nba-roster-loading" role="status" aria-label="Loading NBA games">{[1, 2, 3].map(value => <span key={value} className="skeleton"/>)}</div>}
+      {error && <p className="nba-roster-error" role="alert">{error}<button type="button" onClick={reload}>Try again</button></p>}
+      {!loading && !error && !games.length && <p className="nba-empty-search">No games published for this date. Try another day.</p>}
+      {!loading && !error && games.length > 0 && !matches.length && <p className="nba-empty-search">No players or teams match. Try another search.</p>}
+      {matches.map((game, index) => <NbaGameGroup key={game.id} game={game} rosters={rosters} query={query} open={opened[game.id] ?? index === 0} selected={selected} onToggle={() => setOpened(previous => ({ ...previous, [game.id]: !(previous[game.id] ?? index === 0) }))} onSelect={onSelect} onRetry={reload}/>)}
+    </div>
+    <footer>Rosters, not confirmed lineups.<br/><a href="https://www.espn.com/nba/schedule" target="_blank" rel="noreferrer">Schedule & rosters · ESPN</a></footer>
+  </aside>;
 }

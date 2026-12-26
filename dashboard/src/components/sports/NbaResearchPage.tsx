@@ -1,15 +1,16 @@
 import React from 'react';
 import { Info, SlidersHorizontal, X } from 'lucide-react';
 import { BRANDS } from '../../content/brands';
-import { NBA_DEMO_NOTICE, NBA_DEMO_PROFILES, NBA_METRICS } from '../../content/nbaDemo';
+import { NBA_DEMO_NOTICE, NBA_METRICS } from '../../content/nbaDemo';
 import { compareResearchLine, comparisonOutcome, parseResearchLine, researchGames, researchSummary, RESEARCH_RESULT_LABELS } from '../../lib/nbaResearch';
 import { snapLine } from '../../lib/lineDrag';
 import { maximumMinutes, normalizeMinutesRange } from '../../lib/minutesRange';
 import { gameDate } from '../../lib/nbaGameDetails';
-import type { MinutesRange, NbaMetric, NbaProfile } from '../../types/sports';
+import type { MinutesRange, NbaMetric, NbaProfile, NbaSelection } from '../../types/sports';
+import { useNbaPlayerHistory } from '../../hooks/useNbaPlayerHistory';
 import { AppLink } from '../layout/AppLink';
 import { SiteFooter } from '../layout/SiteFooter';
-import { SubjectImage } from '../ui/SubjectImage';
+import { SubjectSilhouette } from '../ui/SubjectSilhouette';
 import { NbaFilters } from './NbaFilters';
 import { NbaGameLog } from './NbaGameLog';
 import { NbaGameDetails } from './NbaGameDetails';
@@ -18,8 +19,12 @@ import { NbaPlayerBrowser } from './NbaPlayerBrowser';
 import { NbaPlayerSummary } from './NbaPlayerSummary';
 import { NbaStatChart } from './NbaStatChart';
 
-export function NbaResearchPage({ overview = false }: { overview?: boolean }) {
-  const [profile, setProfile] = React.useState(NBA_DEMO_PROFILES[0]);
+const EMPTY_PROFILE: NbaProfile = { id: '', name: 'Choose a player', initials: '', role: '', lines: { points: null, rebounds: null, assists: null, threes: null }, games: [], dataSource: 'recorded' };
+export function NbaResearchPage({ overview = false, initialProfile }: { overview?: boolean; initialProfile?: NbaProfile }) {
+  const [selection, setSelection] = React.useState<NbaSelection | null>(null);
+  const history = useNbaPlayerHistory(selection);
+  const profile = history.profile ?? initialProfile ?? EMPTY_PROFILE;
+  const hasProfile = !!profile.id;
   const [metric, setMetric] = React.useState<NbaMetric>('points');
   const [recentGames, setRecentGames] = React.useState(10);
   const [lineOverrides, setLineOverrides] = React.useState<Record<string, string>>({});
@@ -40,8 +45,8 @@ export function NbaResearchPage({ overview = false }: { overview?: boolean }) {
   const [gameDetailsOpen, setGameDetailsOpen] = React.useState(false);
   const inspectGame = (game: number) => { setSelectedGameId(game); setGameDetailsOpen(true); };
   const lineKey = `${profile.id}:${metric}`;
-  const getLine = (item: NbaProfile) => lineOverrides[`${item.id}:${metric}`] ?? String(snapLine(item.lines[metric]));
-  const lineInput = getLine(profile);
+  const defaultLine = profile.lines[metric];
+  const lineInput = lineOverrides[lineKey] ?? (defaultLine === null ? '' : String(snapLine(defaultLine)));
   const setLineInput = (value: string) => setLineOverrides(previous => ({ ...previous, [lineKey]: value }));
   const line = parseResearchLine(lineInput);
   const minutesMaximum = maximumMinutes(profile.games);
@@ -53,15 +58,11 @@ export function NbaResearchPage({ overview = false }: { overview?: boolean }) {
   const selectedGame = games.find(game => game.game === selectedGameId) ?? games[games.length - 1] ?? null;
   const selectedResult = selectedGame ? compareResearchLine(selectedGame[metric], line) : 'neutral';
 
-  const selectProfile = (value: NbaProfile) => {
-    if (value.id === profile.id) return;
-    setProfile(value);
+  const selectProfile = (value: NbaSelection) => {
+    if (value.player.id === selection?.player.id && value.matchup.id === selection.matchup.id) return;
+    setSelection(value);
     setSelectedGameId(null);
     setGameDetailsOpen(false);
-  };
-  const changeProfileLine = (item: NbaProfile, value: number) => {
-    selectProfile(item);
-    setLineOverrides(previous => ({ ...previous, [`${item.id}:${metric}`]: String(snapLine(value)) }));
   };
   const selectMetric = (value: NbaMetric) => {
     setMetric(value);
@@ -70,7 +71,7 @@ export function NbaResearchPage({ overview = false }: { overview?: boolean }) {
     setRecentGames(10);
     setMinutesRange([0, minutesMaximum]);
     setLocation('all');
-    setLineInput(String(snapLine(profile.lines[metric])));
+    setLineInput(defaultLine === null ? '' : String(snapLine(defaultLine)));
     setSide('over');
     setSelectedGameId(null);
     setGameDetailsOpen(false);
@@ -79,28 +80,30 @@ export function NbaResearchPage({ overview = false }: { overview?: boolean }) {
   return (
     <main className="nba-research-page" data-side={side}>
       <header className="nba-workspace-heading">
-        <div><h1><SubjectImage subject="basketball" size={22}/>{overview ? 'Sports research' : 'NBA research'}<span>Player props</span></h1></div>
+        <div><h1><SubjectSilhouette subject="basketball" size={22}/>{overview ? 'Sports research' : 'NBA research'}<span>Player props</span></h1></div>
         <div className="nba-workspace-actions">{overview && <AppLink href="/sports/nba">NBA workspace</AppLink>}<button ref={filtersButton} type="button" aria-expanded={filtersOpen} aria-controls="nba-filters" onClick={() => changeFilters(!filtersOpen)}><SlidersHorizontal size={14}/>Filters</button></div>
       </header>
-      <p className="sports-example-notice" role="note"><Info size={14}/>{NBA_DEMO_NOTICE}</p>
+      <p className="sports-example-notice" role="note"><Info size={14}/>{initialProfile && !selection ? NBA_DEMO_NOTICE : 'NBA schedules, rosters, and game logs from ESPN. Rosters are not confirmed lineups. Sportsbook lines are not connected.'}</p>
 
       <div className={`nba-desk-grid${filtersOpen ? '' : ' nba-filters-hidden'}`}>
-        <NbaPlayerBrowser profiles={NBA_DEMO_PROFILES} selected={profile} metric={metric} onSelect={selectProfile} getLine={getLine} onLineChange={changeProfileLine}/>
-        <section className="nba-chart-panel nba-desk-panel" aria-label="Selected example profile">
+        <NbaPlayerBrowser selected={profile.id} onSelect={selectProfile} onDateChange={() => { setSelection(null); setSelectedGameId(null); setGameDetailsOpen(false); }}/>
+        <section className="nba-chart-panel nba-desk-panel" aria-label="Selected player">
           <div className="nba-metric-tabs" role="group" aria-label="Player statistic">{NBA_METRICS.map(item => <button key={item.id} type="button" aria-pressed={metric === item.id} onClick={() => selectMetric(item.id)}>{item.label}</button>)}</div>
-          <NbaPlayerSummary profile={profile} metric={metric} games={games} line={line} side={side}/>
-          <div className="nba-chart-heading"><h2>{stat.label} by game</h2><span>{games.length} games · oldest first</span></div>
+          {hasProfile ? <><NbaPlayerSummary profile={profile} metric={metric} games={games} line={line} side={side}/>
+          {history.loading ? <div className="nba-history-loading" role="status"><span>Loading {profile.name} game log…</span><span className="skeleton"/></div> : history.error ? <div className="nba-history-error" role="alert"><p>{history.error}</p><button type="button" onClick={history.reload}>Try again</button></div> : <>
+          <div className="nba-chart-heading"><h2>{stat.label} by game</h2><span>{games.length} games · {selection ? 'before selected tipoff' : 'oldest first'}</span></div>
           <div className="nba-chart-scroll" role="region" aria-label="Game chart" tabIndex={0}><NbaStatChart name={profile.name} games={games} metric={metric} line={line} variant="workspace" selectedGame={selectedGame?.game} onSelectGame={inspectGame} side={side} onLineChange={value => setLineInput(String(snapLine(value)))}/></div>
           <div className={`nba-game-inspector nba-result-${selectedResult}`} data-outcome={selectedGame ? comparisonOutcome(selectedGame[metric], line, side) : 'neutral'} aria-live="polite">
             {selectedGame ? <><strong>{gameDate(selectedGame.playedOn, true)}</strong><NbaOpponent game={selectedGame}/><span>{selectedGame.minutes} MIN</span><strong className="nba-inspector-value">{selectedGame[metric]} {stat.short}</strong><span className="nba-inspector-result">{RESEARCH_RESULT_LABELS[selectedResult]}{line === null ? '' : ` · ${String(line)} line`}</span><button type="button" aria-expanded={gameDetailsOpen} aria-controls="nba-selected-game" onClick={() => setGameDetailsOpen(!gameDetailsOpen)}>Game details</button></> : <span>Adjust the filters to inspect a game.</span>}
           </div>
           <footer className="nba-chart-legend"><span className="nba-over-count"><i className="nba-legend-above"/>Over line: {summary.above ?? '—'}</span><span className="nba-under-count"><i className="nba-legend-below"/>Under line: {summary.below ?? '—'}</span><span className="nba-push-count"><i className="nba-legend-push"/>On line: {summary.on ?? '—'}</span><small>Hover to preview · click for details</small></footer>
+          </>}</> : <div className="nba-choose-player"><SubjectSilhouette subject="players" size={44}/><h2>Choose a player</h2><p>Open a game on the left, then choose a player to load their game log.</p></div>}
         </section>
 
         <div className={`nba-filter-slot${filtersMoving ? ' nba-filter-moving' : ''}`} aria-hidden={!filtersOpen} inert={!filtersOpen}>
-          <NbaFilters lineInput={lineInput} onLineChange={setLineInput} window={recentGames} onWindowChange={setRecentGames} minutesRange={minutesRange} maximumMinutes={minutesMaximum} onMinutesChange={setMinutesRange} location={location} onLocationChange={setLocation} side={side} onSideChange={setSide} onReset={resetFilters} onClose={() => { changeFilters(false); filtersButton.current?.focus(); }}/>
+          {hasProfile ? <NbaFilters lineInput={lineInput} onLineChange={setLineInput} window={recentGames} onWindowChange={setRecentGames} minutesRange={minutesRange} maximumMinutes={minutesMaximum} onMinutesChange={setMinutesRange} location={location} onLocationChange={setLocation} side={side} onSideChange={setSide} onReset={resetFilters} onClose={() => { changeFilters(false); filtersButton.current?.focus(); }}/> : <aside id="nba-filters" className="nba-filters nba-desk-panel" aria-label="Research filters"><header className="nba-panel-heading"><h2>Filters</h2></header><p className="nba-empty-search">Choose a player to compare a line and filter their games.</p></aside>}
         </div>
-        <div className="nba-secondary-content">
+        {hasProfile && !history.loading && !history.error && <div className="nba-secondary-content">
           {gameDetailsOpen && selectedGame && <section id="nba-selected-game" className="nba-selected-game nba-desk-panel" aria-label="Selected game details"><header className="nba-panel-heading"><h2>Selected game</h2><button type="button" aria-label="Close selected game details" onClick={() => setGameDetailsOpen(false)}><X size={14}/></button></header><NbaGameDetails game={selectedGame} name={profile.name} metric={metric} line={line} side={side}/></section>}
           <section className="nba-location-splits nba-desk-panel" aria-label="Home and away comparison">
             <header><h2>Home / away</h2><span>Within current filters</span></header>
@@ -110,9 +113,9 @@ export function NbaResearchPage({ overview = false }: { overview?: boolean }) {
             })}</div>
           </section>
           <NbaGameLog name={profile.name} games={games} metric={metric} line={line} selectedGame={selectedGame} onSelectGame={inspectGame} side={side}/>
-        </div>
+        </div>}
       </div>
-      <div className="nba-workspace-footer"><span>{BRANDS.sports.name} / NBA research</span><span>NBA betting research preview · {profile.games.length} available example games per profile</span></div>
+      <div className="nba-workspace-footer"><span>{BRANDS.sports.name} / NBA research</span><span>{hasProfile ? `${profile.games.length} recorded games · manual comparison lines` : 'Choose a game and player to begin'}</span></div>
       <SiteFooter brand="sports"/>
     </main>
   );
