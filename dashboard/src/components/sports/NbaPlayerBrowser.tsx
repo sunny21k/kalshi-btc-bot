@@ -42,7 +42,7 @@ export function NbaPlayerBrowser({ profiles, selected, metric, onSelect, getLine
         ))}
         {!matches.length && <p className="nba-empty-search">No examples match. Try another name or position.</p>}
       </div>
-      <footer>Drag a line up or down.<br/>Example profiles · NBA feed not connected.</footer>
+      <footer>Drag a line to adjust it.</footer>
     </aside>
   );
 }

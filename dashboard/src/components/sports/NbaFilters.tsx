@@ -36,7 +36,7 @@ export function NbaFilters(props: Props) {
         <div className="nba-location-field"><span>Location</span><SelectMenu label="Location" value={props.location} options={LOCATIONS} onChange={props.onLocationChange}/></div>
         <MinutesRangeSlider value={props.minutesRange} maximum={props.maximumMinutes} onChange={props.onMinutesChange}/>
       </div>
-      <footer>Latest {props.window} example games. Minutes use the full available player log. Green matches your selected side.</footer>
+      <footer>Last {props.window} games · Green matches {props.side}.</footer>
     </aside>
   );
 }

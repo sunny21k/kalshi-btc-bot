@@ -79,8 +79,8 @@ export function NbaResearchPage({ overview = false }: { overview?: boolean }) {
   return (
     <main className="nba-research-page" data-side={side}>
       <header className="nba-workspace-heading">
-        <div><span className="nba-workspace-kicker">SPORTS RESEARCH / NBA</span><h1><SubjectImage subject="basketball" size={22}/>{overview ? 'Sports research' : 'NBA research'}<span>Player props</span></h1></div>
-        <div className="nba-workspace-actions"><span className="nba-league-label">NBA</span>{overview && <AppLink href="/sports/nba">NBA workspace</AppLink>}<button ref={filtersButton} type="button" aria-expanded={filtersOpen} aria-controls="nba-filters" onClick={() => changeFilters(!filtersOpen)}><SlidersHorizontal size={14}/>Filters</button></div>
+        <div><h1><SubjectImage subject="basketball" size={22}/>{overview ? 'Sports research' : 'NBA research'}<span>Player props</span></h1></div>
+        <div className="nba-workspace-actions">{overview && <AppLink href="/sports/nba">NBA workspace</AppLink>}<button ref={filtersButton} type="button" aria-expanded={filtersOpen} aria-controls="nba-filters" onClick={() => changeFilters(!filtersOpen)}><SlidersHorizontal size={14}/>Filters</button></div>
       </header>
       <p className="sports-example-notice" role="note"><Info size={14}/>{NBA_DEMO_NOTICE}</p>
 
@@ -89,7 +89,7 @@ export function NbaResearchPage({ overview = false }: { overview?: boolean }) {
         <section className="nba-chart-panel nba-desk-panel" aria-label="Selected example profile">
           <div className="nba-metric-tabs" role="group" aria-label="Player statistic">{NBA_METRICS.map(item => <button key={item.id} type="button" aria-pressed={metric === item.id} onClick={() => selectMetric(item.id)}>{item.label}</button>)}</div>
           <NbaPlayerSummary profile={profile} metric={metric} games={games} line={line} side={side}/>
-          <div className="nba-chart-heading"><h2>{stat.label} by game</h2><span>{games.length} of last {recentGames} games · oldest → newest</span></div>
+          <div className="nba-chart-heading"><h2>{stat.label} by game</h2><span>{games.length} games · oldest first</span></div>
           <div className="nba-chart-scroll" role="region" aria-label="Game chart" tabIndex={0}><NbaStatChart name={profile.name} games={games} metric={metric} line={line} variant="workspace" selectedGame={selectedGame?.game} onSelectGame={inspectGame} side={side} onLineChange={value => setLineInput(String(snapLine(value)))}/></div>
           <div className={`nba-game-inspector nba-result-${selectedResult}`} data-outcome={selectedGame ? comparisonOutcome(selectedGame[metric], line, side) : 'neutral'} aria-live="polite">
             {selectedGame ? <><strong>{gameDate(selectedGame.playedOn, true)}</strong><NbaOpponent game={selectedGame}/><span>{selectedGame.minutes} MIN</span><strong className="nba-inspector-value">{selectedGame[metric]} {stat.short}</strong><span className="nba-inspector-result">{RESEARCH_RESULT_LABELS[selectedResult]}{line === null ? '' : ` · ${String(line)} line`}</span><button type="button" aria-expanded={gameDetailsOpen} aria-controls="nba-selected-game" onClick={() => setGameDetailsOpen(!gameDetailsOpen)}>Game details</button></> : <span>Adjust the filters to inspect a game.</span>}
