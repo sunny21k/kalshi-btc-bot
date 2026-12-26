@@ -99,11 +99,11 @@
 .nba-chart-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; padding: 4px 14px 0; }
 .nba-chart-heading h2 { font-size: 12px; font-weight: 400; color: var(--muted-strong); }
 .nba-chart-heading > span { font-size: 10px; color: var(--muted); }
-.nba-chart-scroll { overflow-x: auto; padding: 6px 10px 0; flex: 1; display: flex; align-items: center; }
+.nba-chart-scroll { overflow-x: hidden; min-width: 0; padding: 6px 10px 0; flex: 1; display: flex; align-items: center; }
 .nba-stat-chart { display: block; width: 100%; }
 .nba-chart-frame { width: 100%; min-width: 0; }
-.nba-chart-frame-workspace { min-width: 560px; }
-.nba-stat-chart-workspace { min-width: 560px; max-height: 240px; }
+.nba-chart-frame-workspace { min-width: 0; max-width: 100%; }
+.nba-stat-chart-workspace { min-width: 0; max-width: 100%; height: 240px; }
 .nba-stat-chart text { fill: var(--muted); font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
 .nba-grid { stroke: var(--row-border); stroke-width: 1; stroke-opacity: .65; }
 .nba-bar-above { fill: var(--nba-over-color, var(--chart-positive)); }
@@ -114,8 +114,9 @@
 .nba-stat-chart .nba-value-below { fill: var(--nba-under-color, var(--chart-negative)); font-weight: 600; }
 .nba-stat-chart .nba-value-push { fill: var(--warning); font-weight: 600; }
 .nba-stat-chart-workspace .nba-value-above, .nba-stat-chart-workspace .nba-value-below, .nba-stat-chart-workspace .nba-value-push { font-size: 15px; }
-.nba-stat-chart .nba-chart-opponent { font-size: 13px; fill: var(--text); }
-.nba-stat-chart .nba-chart-date { font-size: 12px; }
+.nba-stat-chart .nba-chart-opponent { font-size: 11px; fill: var(--text); }
+.nba-stat-chart .nba-chart-date { font-size: 10px; }
+.nba-stat-chart .nba-chart-density-note { font-size: 10px; }
 .nba-game-bar { cursor: pointer; outline: none; }
 .nba-game-bar[aria-pressed='true'] > [data-bar-body], .nba-game-bar[data-inspected='true'] > [data-bar-body] { stroke: var(--text); stroke-width: 1.5; }
 .nba-game-bar:focus-visible > [data-bar-body] { stroke: var(--text); stroke-width: 3; }
@@ -263,7 +264,7 @@
   .nba-avatar-large { width: 32px; height: 32px; font-size: 14px; }
   .nba-player-averages { gap: 27px; }
   .nba-chart-heading { padding-inline: 16px; }
-  .nba-stat-chart-workspace { max-height: 225px; }
+  .nba-stat-chart-workspace { height: 240px; }
   .nba-game-inspector { padding-inline: 16px; gap: 10px; }
   .nba-chart-legend { padding-inline: 16px; gap: 13px; }
   .nba-chart-legend > small { flex-basis: 100%; margin: 0; }
@@ -351,7 +352,6 @@
 .nba-comparison-rate > small { font-size: 9px; white-space: nowrap; }
 .nba-player-averages > div { display: flex; align-items: baseline; gap: 6px; }
 .nba-filter-content > .minutes-range, .nba-filter-content > .nba-input-help { grid-column: 1 / -1; }
-.nba-stat-chart-workspace text { font-size: 12px; }
 @media (max-width: 480px) {
   .nba-player-averages { flex-wrap: wrap; justify-content: flex-start; gap: 9px 15px; }
   .nba-player-summary { padding: 10px 12px; }

@@ -1,6 +1,7 @@
 import React from 'react';
 import { gameDate, gameOpponent, type TooltipPoint } from '../../lib/nbaGameDetails';
 import { compareResearchLine, comparisonOutcome, RESEARCH_RESULT_LABELS } from '../../lib/nbaResearch';
+import { nbaChartLayout } from '../../lib/nbaChartLayout';
 import { LineScrubber } from '../ui/LineScrubber';
 import { NbaGamePreview } from './NbaGamePreview';
 import { NbaGameTooltip } from './NbaGameTooltip';
@@ -19,6 +20,7 @@ type Props = {
 };
 
 type PlotProps = Props & {
+  plotWidth?: number;
   inspectedGame?: number;
   tooltipId?: string;
   onInspectGame?: (game: number, anchor: SVGGraphicsElement, pointer?: TooltipPoint | null) => void;
@@ -26,19 +28,16 @@ type PlotProps = Props & {
   onDismiss?: () => void;
 };
 
-export function NbaChartPlot({ games, metric, line, variant = 'compact', selectedGame, onSelectGame, side = 'over', onLineChange, inspectedGame, tooltipId, onInspectGame, onLeaveGame, onDismiss }: PlotProps) {
+export function NbaChartPlot({ games, metric, line, variant = 'compact', selectedGame, onSelectGame, side = 'over', onLineChange, inspectedGame, tooltipId, onInspectGame, onLeaveGame, onDismiss, plotWidth }: PlotProps) {
   const expanded = variant === 'workspace';
-  const width = expanded ? Math.max(830, games.length * 44 + 70) : 570;
-  const height = expanded ? 240 : 210;
-  const baseline = height - (expanded ? 64 : 35);
+  const { width, height, baseline, step, dense, labels, showValues, logoSize } = nbaChartLayout(games.length, plotWidth ?? (expanded ? 830 : 570), expanded);
   const chartHeight = baseline - 36;
   const maximum = Math.max(1, Math.ceil(Math.max(1, ...games.map(game => game[metric]), line ?? 0) * 1.18 / 4) * 4);
   const y = (value: number) => baseline - value / maximum * chartHeight;
-  const step = (width - 70) / Math.max(1, games.length);
   const title = `${games.some(game => game.dataSource === 'recorded') ? 'Recorded' : 'Illustrative'} ${metric} game log${line === null ? '' : ` compared with a ${line} comparison line`}`;
 
   return (
-    <svg className={`nba-stat-chart nba-stat-chart-${variant}`} viewBox={`0 0 ${width} ${height}`} data-side={side} role={onSelectGame || onInspectGame ? 'group' : 'img'} aria-label={title}>
+    <svg className={`nba-stat-chart nba-stat-chart-${variant}`} viewBox={`0 0 ${width} ${height}`} data-side={side} data-density={dense ? 'dense' : 'standard'} role={onSelectGame || onInspectGame ? 'group' : 'img'} aria-label={title}>
       {[0, 1, 2, 3, 4].map(i => (
         <g key={i}>
           <line x1="44" x2={width - 18} y1={y(maximum * i / 4)} y2={y(maximum * i / 4)} className="nba-grid"/>
@@ -61,15 +60,16 @@ export function NbaChartPlot({ games, metric, line, variant = 'compact', selecte
             {!onInspectGame && <title>{label}</title>}
             {interactive && <rect className="nba-bar-hitarea" x={x} y="22" width={step} height={height - 24}/>}
             <rect data-bar-body="true" x={x + step * .07} y={y(game[metric])} width={step * .86} height={Math.max(1, baseline - y(game[metric]))} rx="5" className={`nba-bar-${result}`} data-outcome={outcome}/>
-            <text x={x + step * .50} y={y(game[metric]) - 9} textAnchor="middle" className={`nba-value-${result}`} data-outcome={outcome}>{game[metric]}</text>
-            {expanded ? <>
-              {team?.logo && <image href={team.logo} x={x + step * .50 - 12} y={baseline + 6} width="24" height="24" aria-hidden="true"/>}
-              <text x={x + step * .50} y={baseline + 43} textAnchor="middle" className="nba-chart-opponent">{team ? `${game.location === 'away' ? '@' : 'vs'} ${team.code}` : '—'}</text>
-              <text x={x + step * .50} y={baseline + 57} textAnchor="middle" className="nba-chart-date">{game.playedOn ? gameDate(game.playedOn, true) : '—'}</text>
-            </> : <text x={x + step * .50} y={baseline + 22} textAnchor="middle">G{game.game}</text>}
+            {(showValues || (inspectedGame !== undefined ? inspectedGame === game.game : selectedGame === game.game)) && <text x={x + step * .50} y={y(game[metric]) - 9} textAnchor="middle" className={`nba-value-${result}`} data-outcome={outcome}>{game[metric]}</text>}
+            {expanded && labels.has(index) ? <>
+              {team?.logo && <image href={team.logo} x={x + step * .50 - logoSize / 2} y={baseline + 6} width={logoSize} height={logoSize} aria-hidden="true"/>}
+              <text x={x + step * .50} y={baseline + 42} textAnchor="middle" className="nba-chart-opponent">{team ? `${game.location === 'away' ? '@' : 'vs'} ${team.code}` : '—'}</text>
+              <text x={x + step * .50} y={baseline + 56} textAnchor="middle" className="nba-chart-date">{game.playedOn ? gameDate(game.playedOn, true) : '—'}</text>
+            </> : !expanded && labels.has(index) ? <text x={x + step * .50} y={baseline + 22} textAnchor="middle">G{game.game}</text> : null}
           </g>
         );
       })}
+      {dense && <text x={width / 2} y={height - 7} textAnchor="middle" className="nba-chart-density-note">{games.length} games</text>}
       {line !== null && (
         <g className="nba-reference-line">
           <line x1="44" x2={width - 18} y1={y(line)} y2={y(line)} className="nba-line"/>
@@ -85,8 +85,19 @@ export function NbaChartPlot({ games, metric, line, variant = 'compact', selecte
 export function NbaStatChart(props: Props) {
   const [inspection, setInspection] = React.useState<{ game: number; anchor: SVGGraphicsElement; pointer: TooltipPoint | null } | null>(null);
   const root = React.useRef<HTMLDivElement>(null);
+  const [plotWidth, setPlotWidth] = React.useState<number>();
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const tooltipId = React.useId();
+  React.useEffect(() => {
+    const node = root.current;
+    if (!node) return;
+    const measure = () => { const width = node.getBoundingClientRect().width; if (width > 0) setPlotWidth(Math.max(160, Math.round(width))); };
+    measure();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(node);
+    window.addEventListener('resize', measure);
+    return () => { observer?.disconnect(); window.removeEventListener('resize', measure); };
+  }, []);
   const cancelDismiss = React.useCallback(() => { if (timer.current !== null) clearTimeout(timer.current); timer.current = null; }, []);
   const dismiss = React.useCallback(() => { cancelDismiss(); setInspection(null); }, [cancelDismiss]);
   const leave = React.useCallback(() => { cancelDismiss(); timer.current = setTimeout(() => { timer.current = null; setInspection(previous => previous && document.activeElement === previous.anchor ? previous : null); }, 120); }, [cancelDismiss]);
@@ -109,8 +120,8 @@ export function NbaStatChart(props: Props) {
     return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onOutside); };
   }, [inspection, tooltipId, dismiss]);
   const game = props.games.find(item => item.game === inspection?.game);
-  return <div ref={root} className={`nba-chart-frame nba-chart-frame-${props.variant ?? 'compact'}`} style={props.variant === 'workspace' ? { minWidth: Math.max(560, props.games.length * 34 + 70) } : undefined} data-inspecting={!!inspection} onPointerDown={event => { if (event.target instanceof Element && root.current?.contains(event.target) && !event.target.closest('[data-nba-game]')) dismiss(); }}>
-    <NbaChartPlot {...props} inspectedGame={inspection?.game} tooltipId={tooltipId} onInspectGame={inspect} onLeaveGame={leave} onDismiss={dismiss}/>
+  return <div ref={root} className={`nba-chart-frame nba-chart-frame-${props.variant ?? 'compact'}`} data-inspecting={!!inspection} onPointerDown={event => { if (event.target instanceof Element && root.current?.contains(event.target) && !event.target.closest('[data-nba-game]')) dismiss(); }}>
+    <NbaChartPlot {...props} plotWidth={plotWidth} inspectedGame={inspection?.game} tooltipId={tooltipId} onInspectGame={inspect} onLeaveGame={leave} onDismiss={dismiss}/>
     {inspection && game && <NbaGameTooltip id={tooltipId} anchor={inspection.anchor} pointer={inspection.pointer} onEnter={cancelDismiss} onLeave={leave} onDismiss={dismiss}><NbaGamePreview game={game} name={props.name ?? 'Player'} metric={props.metric} line={props.line} side={props.side ?? 'over'}/></NbaGameTooltip>}
   </div>;
 }

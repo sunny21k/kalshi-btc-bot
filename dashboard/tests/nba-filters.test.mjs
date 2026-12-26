@@ -5,12 +5,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { loadModule } from './helpers/load-module.mjs';
 
 const { researchGames } = await loadModule('../../src/lib/nbaResearch.ts');
-const { upcomingOpponent, researchSeasonYear, seasonLabel, sidebarViewportHeight } = await loadModule('../../src/lib/nbaFilters.ts');
+const { upcomingOpponent, researchSeasonYear, seasonLabel } = await loadModule('../../src/lib/nbaFilters.ts');
+const { nbaChartLayout } = await loadModule('../../src/lib/nbaChartLayout.ts');
 const { parseNbaHistory } = await loadModule('../../src/lib/nbaFeed.ts');
 const { fetchNbaHistory } = await loadModule('../../src/api/nba.ts');
 const { NbaFilters } = await loadModule('../../src/components/sports/NbaFilters.tsx');
 const { NbaMinutesFilterPanel } = await loadModule('../../src/components/sports/NbaMinutesFilter.tsx');
-const { NbaStatChart } = await loadModule('../../src/components/sports/NbaStatChart.tsx');
+const { NbaChartPlot, NbaStatChart } = await loadModule('../../src/components/sports/NbaStatChart.tsx');
 const { NBA_DEMO_PROFILES } = await loadModule('../../src/content/nbaDemo.ts');
 const render = (Component, props) => renderToStaticMarkup(React.createElement(Component, props));
 const base = NBA_DEMO_PROFILES[0].games[0];
@@ -98,17 +99,37 @@ test('Minutes starts as an inert collapsed disclosure and reveals two half-minut
   assert.equal((open.match(/step="0.5"/g) ?? []).length, 2);
 });
 
-test('Max charts retain every bar and expand their coordinate width instead of overlapping season labels', () => {
+test('Max charts keep every game in the same width instead of expanding sideways', () => {
   const html = render(NbaStatChart, { games, metric: 'points', line: 24.5, variant: 'workspace' });
   assert.equal((html.match(/data-nba-game=/g) ?? []).length, 90);
   const width = Number(html.match(/viewBox="0 0 (\d+) 240"/)[1]);
-  assert.ok(width > 830);
+  assert.equal(width, 830);
+  assert.doesNotMatch(html, /style="min-width/);
+  assert.match(html, /data-density="dense"/);
+  assert.doesNotMatch(html, /class="nba-chart-date"|class="nba-chart-opponent"/);
+  assert.match(html, /Dec 4, 2026 at Los Angeles Lakers/);
 });
 
-test('the rail height ends above the visible window bottom and expands when the page reaches its sticky position', () => {
-  assert.equal(sidebarViewportHeight(800, 180), 602);
-  assert.equal(sidebarViewportHeight(800, 18), 764);
-  assert.equal(sidebarViewportHeight(600, 120), 462);
-  assert.equal(sidebarViewportHeight(800, -50), 764);
-  assert.ok(sidebarViewportHeight(400, 190) >= 200);
+test('responsive chart slots stay within the available width for short and full-season logs', () => {
+  for (const width of [240, 320, 560, 830, 1200]) for (const count of [0, 10, 20, 50, 51, 90, 110]) {
+    const layout = nbaChartLayout(count, width);
+    assert.equal(layout.width, width);
+    assert.equal(layout.height, 240);
+    assert.ok(layout.step * count <= width - 70 + .001);
+    assert.equal(layout.dense, count > 50);
+    if (count > 50) assert.equal(layout.labels.size, 0);
+    else if (count) { assert.ok(layout.labels.has(0)); assert.ok(layout.labels.has(count - 1)); }
+  }
+});
+
+test('dense charts keep inspection and selection while avoiding overlapping value and date labels', () => {
+  const props = { games, metric: 'points', line: 24.5, variant: 'workspace', plotWidth: 400, selectedGame: 90, inspectedGame: 2, onSelectGame() {} };
+  const html = render(NbaChartPlot, props);
+  assert.match(html, /viewBox="0 0 400 240"/);
+  assert.equal((html.match(/data-nba-game=/g) ?? []).length, 90);
+  assert.equal((html.match(/class="nba-value-/g) ?? []).length, 1);
+  assert.equal((html.match(/role="button"/g) ?? []).length, 90);
+  const normal = render(NbaChartPlot, { ...props, games: games.slice(0, 50) });
+  assert.match(normal, /class="nba-chart-date"/);
+  assert.match(normal, /class="nba-chart-opponent"/);
 });
