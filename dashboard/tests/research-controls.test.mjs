@@ -45,27 +45,27 @@ test('Under game-log results use the same match and miss classification as the c
   assert.equal((html.match(/<tr[^>]*data-outcome="push"/g) ?? []).length, 1);
 });
 
-test('vertical line drags move in half-point steps, ignore jitter, and stop at the supported bounds', () => {
-  assert.equal(lineFromDrag(24.5, -16), 25.5);
-  assert.equal(lineFromDrag(24.5, 16), 23.5);
-  assert.equal(lineFromDrag(24.5, 7), 24.5);
-  assert.equal(lineFromDrag(24.5, -7), 24.5);
-  assert.equal(lineFromDrag(24.2, 0), 24.2);
+test('vertical line drags move in whole-number steps, ignore jitter, and stop at the supported bounds', () => {
+  assert.equal(lineFromDrag(25, -16), 27);
+  assert.equal(lineFromDrag(25, 16), 23);
+  assert.equal(lineFromDrag(25, 7), 25);
+  assert.equal(lineFromDrag(25, -7), 25);
+  assert.equal(lineFromDrag(24.2, 0), 24);
   assert.equal(lineFromDrag(0, 1000), 0);
   assert.equal(lineFromDrag(200, -1000), 200);
   assert.equal(lineFromDrag(100, -10000), 200);
 });
 
-test('keyboard line adjustments use the same bounds and half-point units as dragging', () => {
-  assert.equal(lineFromKey(24.5, 'ArrowUp'), 25);
-  assert.equal(lineFromKey(24.5, 'ArrowDown'), 24);
-  assert.equal(lineFromKey(24.5, 'PageUp'), 29.5);
-  assert.equal(lineFromKey(24.5, 'PageDown'), 19.5);
-  assert.equal(lineFromKey(24.5, 'Home'), 0);
-  assert.equal(lineFromKey(24.5, 'End'), 200);
+test('keyboard line adjustments use the same bounds and whole-number units as dragging', () => {
+  assert.equal(lineFromKey(25, 'ArrowUp'), 26);
+  assert.equal(lineFromKey(25, 'ArrowDown'), 24);
+  assert.equal(lineFromKey(25, 'PageUp'), 30);
+  assert.equal(lineFromKey(25, 'PageDown'), 20);
+  assert.equal(lineFromKey(25, 'Home'), 0);
+  assert.equal(lineFromKey(25, 'End'), 200);
   assert.equal(lineFromKey(0, 'ArrowDown'), 0);
   assert.equal(lineFromKey(200, 'ArrowUp'), 200);
-  assert.equal(lineFromKey(24.5, 'Escape'), null);
+  assert.equal(lineFromKey(25, 'Escape'), null);
 });
 
 test('line scrubbers expose vertical slider values including zero, and disable missing values', () => {

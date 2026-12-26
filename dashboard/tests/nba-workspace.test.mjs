@@ -19,7 +19,7 @@ function elements(element) {
 }
 
 function filterProps(overrides = {}) {
-  return { lineInput: '24.5', window: 10, minutesRange: [0, 38], maximumMinutes: 38, location: 'all', side: 'over', onLineChange() {}, onWindowChange() {}, onMinutesChange() {}, onLocationChange() {}, onSideChange() {}, onReset() {}, onClose() {}, ...overrides };
+  return { lineInput: '25', window: 10, minutesRange: [0, 38], maximumMinutes: 38, location: 'all', side: 'over', onLineChange() {}, onWindowChange() {}, onMinutesChange() {}, onLocationChange() {}, onSideChange() {}, onReset() {}, onClose() {}, ...overrides };
 }
 
 test('sports workspace exposes the player browser, interactive chart and working filter panel without trading controls', () => {
@@ -66,16 +66,16 @@ test('selecting chart bars works with click, Enter and Space, while other keys d
 test('line adjustment buttons respect the supported bounds and do not enable actions for invalid lines', () => {
   for (const [lineInput, decreaseDisabled, increaseDisabled] of [['0', true, false], ['200', false, true], ['', true, true]]) {
     const controls = elements(NbaFilters(filterProps({ lineInput }))).filter(node => node.type === 'button');
-    const decrease = controls.find(node => node.props['aria-label'] === 'Decrease example line by 0.5');
-    const increase = controls.find(node => node.props['aria-label'] === 'Increase example line by 0.5');
+    const decrease = controls.find(node => node.props['aria-label'] === 'Decrease example line by 1');
+    const increase = controls.find(node => node.props['aria-label'] === 'Increase example line by 1');
     assert.equal(decrease.props.disabled, decreaseDisabled);
     assert.equal(increase.props.disabled, increaseDisabled);
   }
   const calls = [];
   const buttons = elements(NbaFilters(filterProps({ onLineChange: value => calls.push(value) }))).filter(node => node.type === 'button');
-  buttons.find(node => node.props['aria-label'] === 'Decrease example line by 0.5').props.onClick();
-  buttons.find(node => node.props['aria-label'] === 'Increase example line by 0.5').props.onClick();
-  assert.deepEqual(calls, ['24.0', '25.0']);
+  buttons.find(node => node.props['aria-label'] === 'Decrease example line by 1').props.onClick();
+  buttons.find(node => node.props['aria-label'] === 'Increase example line by 1').props.onClick();
+  assert.deepEqual(calls, ['24', '26']);
 });
 
 test('controlled filters show effective selections and propagate the selected window and minutes', () => {
