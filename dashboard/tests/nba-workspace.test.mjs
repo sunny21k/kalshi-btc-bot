@@ -97,10 +97,10 @@ test('controlled filters show effective selections and propagate the selected wi
   const last5 = buttons.find(node => node.props['aria-label'] === 'Last 5');
   assert.equal(last5.props['aria-pressed'], true);
   last5.props.onClick();
-  const minutes = controls.find(node => Array.isArray(node.props.value));
-  assert.deepEqual(minutes.props.value, [20, 35]);
-  assert.equal(minutes.props.maximum, 38);
-  minutes.props.onChange([25, 32]);
+  const minutes = controls.find(node => Array.isArray(node.props.minutes));
+  assert.deepEqual(minutes.props.minutes, [20, 35]);
+  assert.equal(minutes.props.maximumMinutes, 38);
+  minutes.props.onMinutesChange([25, 32]);
   assert.equal(buttons.find(node => node.props.children === 'Under').props['aria-pressed'], true);
   assert.deepEqual(calls, [['window', 5], ['minutes', [25, 32]]]);
 });

@@ -36,8 +36,47 @@
 .nba-minutes-panel > div { min-height: 0; overflow: hidden; }
 .nba-minutes-panel .minutes-range { padding: 2px 2px 4px; }
 .nba-minutes-disclosure[data-open='true'] > .nba-minutes-panel { grid-template-rows: 1fr; opacity: 1; }
-.nba-context-filters { display: grid; gap: 8px; padding-top: 10px; margin-top: 2px; border-top: 1px solid var(--nba-filter-border); }
-.nba-context-filters h3 { color: var(--muted); font-size: 9px; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; }
+.nba-extra-filter-controls { display: grid; gap: 8px; }
+.nba-games-controls { display: grid; grid-template-columns: minmax(0, 1fr) 80px; align-items: center; gap: 6px; min-width: 0; }
+.nba-filters .nba-lookback-options button { padding-inline: 1px; }
+.nba-game-count { display: flex; align-items: center; min-width: 0; height: 28px; overflow: hidden; border: 1px solid var(--nba-filter-border); border-radius: 7px; }
+.nba-game-count[data-active='true'] { background: var(--soft-bg); }
+.nba-game-count button { display: grid; place-items: center; flex: 0 0 18px; height: 100%; color: var(--muted-strong); border-radius: 0; }
+.nba-game-count button:hover { background: var(--hover-bg); }
+.nba-game-count input { appearance: textfield; min-width: 0; width: 100%; height: 100%; padding: 0; text-align: center; background: transparent; color: var(--text); font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+.nba-game-count input::-webkit-inner-spin-button, .nba-game-count input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.nba-game-count input[aria-invalid='true'] { color: var(--warning); }
+.nba-filter-browser { display: grid; gap: 9px; padding-top: 11px; margin-top: 2px; border-top: 1px solid var(--nba-filter-border); }
+.nba-filter-search { display: flex; align-items: center; gap: 7px; height: 29px; padding: 0 8px; border: 1px solid var(--nba-filter-border); border-radius: 6px; color: var(--muted); }
+.nba-filter-search input { width: 100%; min-width: 0; color: var(--text); background: transparent; font-size: 11px; }
+.nba-filter-search input::placeholder { color: var(--muted); }
+.nba-filter-group-tabs { display: grid; grid-template-columns: 1.15fr 1fr 1fr .7fr; min-width: 0; border-bottom: 1px solid var(--nba-filter-border); }
+.nba-filter-group-tabs button { min-width: 0; min-height: 35px; padding: 6px 2px 9px; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.nba-filter-group-tabs button:hover { color: var(--text); }
+.nba-filter-group-tabs button[aria-selected='true'] { border-bottom-color: var(--muted-strong); color: var(--text); font-weight: 500; }
+.nba-filter-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.nba-filter-tile { display: flex; flex-direction: column; justify-content: center; gap: 5px; min-width: 0; min-height: 45px; padding: 7px 9px; text-align: left; border: 1px solid var(--nba-filter-border); border-radius: 6px; background: var(--control-bg); }
+.nba-filter-tile > span { font-size: 11px; line-height: 1.25; }
+.nba-filter-tile > small { display: flex; align-items: center; justify-content: space-between; gap: 5px; color: var(--muted); font-family: var(--font-mono); font-size: 10px; font-variant-numeric: tabular-nums; }
+.nba-filter-tile:hover { background: var(--hover-bg); }
+.nba-filter-tile[aria-expanded='true'] { border-color: var(--muted-strong); }
+.nba-filter-tile[data-active='true'] > small { color: var(--text); }
+.nba-filter-tile[data-active='true'] > span::before { content: ''; display: inline-block; width: 4px; height: 4px; margin: 0 6px 2px 0; border-radius: 50%; background: var(--muted-strong); }
+.nba-filters .nba-filter-tile:disabled { opacity: .65; cursor: default; }
+.nba-filter-tile[aria-expanded='true'] > small svg { transform: rotate(180deg); }
+.nba-filter-expanded:not([hidden]) { margin-top: 7px; padding: 10px 8px; border: 1px solid var(--nba-filter-border); border-radius: 6px; background: var(--panel-bg); }
+.nba-filter-no-match { padding: 10px 0; font-size: 11px; color: var(--muted); }
+.nba-filter-footer .nba-filter-summary { margin-top: 0; padding-top: 0; border-top: 0; }
+.nba-applied-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding: 7px 14px 9px; border-bottom: 1px solid var(--row-border); }
+.nba-applied-label { margin-right: 3px; font-size: 10px; color: var(--muted); }
+.nba-applied-filters button { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 3px 6px 3px 8px; border: 1px solid var(--row-border); border-radius: 5px; background: var(--control-bg); color: var(--muted-strong); font-size: 10px; font-variant-numeric: tabular-nums; }
+.nba-applied-filters button:hover { border-color: var(--muted); color: var(--text); background: var(--hover-bg); }
+.nba-applied-filters button svg { flex-shrink: 0; }
+.nba-applied-empty { font-size: 10px; color: var(--muted); }
+.nba-history-warning { display: flex; align-items: baseline; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--row-border); color: var(--muted-strong); font-size: 11px; line-height: 1.5; }
+.nba-history-warning button { flex-shrink: 0; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) { .nba-filter-expanded:not([hidden]) { animation: nba-filter-reveal var(--duration-fast) var(--ease-out); } }
+@keyframes nba-filter-reveal { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: translateY(0); } }
 .nba-fga-control { display: flex; align-items: center; gap: 10px; min-width: 0; height: 28px; }
 .nba-fga-control input { flex: 1; width: 100%; min-width: 0; height: 20px; appearance: none; background: transparent; }
 .nba-fga-control input::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: var(--nba-filter-border); }
@@ -49,8 +88,9 @@
 .nba-filter-row > .nba-context-missing { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; color: var(--muted); font-size: 10px; }
 .nba-context-missing:focus-visible { outline: 1px solid var(--text); outline-offset: 2px; }
 @media (max-width: 1000px) { .nba-filters { height: auto; } }
+@media (max-width: 400px) { .nba-filter-row { grid-template-columns: 60px minmax(0, 1fr); gap: 6px; } .nba-games-controls { grid-template-columns: minmax(0, 1fr) 76px; } }
 @media (pointer: coarse) {
-  .nba-filters .nba-filter-options, .nba-filters .nba-side-options, .nba-compare-controls .nba-line-field > div { height: 34px; }
+  .nba-filters .nba-filter-options, .nba-filters .nba-side-options, .nba-compare-controls .nba-line-field > div, .nba-game-count { height: 34px; }
   .nba-compare-controls .nba-line-field input { height: 32px; }
   .nba-minutes-tab { min-height: 34px; }
 }

@@ -11,6 +11,7 @@ const { parseNbaHistory } = await loadModule('../../src/lib/nbaFeed.ts');
 const { fetchNbaHistory } = await loadModule('../../src/api/nba.ts');
 const { NbaFilters } = await loadModule('../../src/components/sports/NbaFilters.tsx');
 const { NbaMinutesFilterPanel } = await loadModule('../../src/components/sports/NbaMinutesFilter.tsx');
+const { NbaFilterGroupsPanel } = await loadModule('../../src/components/sports/NbaFilterGroups.tsx');
 const { NbaChartPlot, NbaStatChart } = await loadModule('../../src/components/sports/NbaStatChart.tsx');
 const { NBA_DEMO_PROFILES } = await loadModule('../../src/content/nbaDemo.ts');
 const render = (Component, props) => renderToStaticMarkup(React.createElement(Component, props));
@@ -71,14 +72,15 @@ test('lookback, season and H2H controls expose their effective state and propaga
   buttons.find(button => button.props.children === 'Max').props.onClick();
   const season = controls.find(node => node.props['aria-label'] === 'Season');
   React.Children.toArray(season.props.children)[1].props.onClick();
-  buttons.find(button => button.props.title === 'Head to head against Away team').props.onClick();
+  const grouped = elements(NbaFilterGroupsPanel({ id: 'test', group: 'all', query: '', open: 'h2h', minutes: [0, 40], maximumMinutes: 40, onMinutesChange() {}, opponent: away, h2h: false, onH2hChange: value => calls.push(value), onGroup() {}, onQuery() {}, onOpen() {} }));
+  grouped.find(button => button.props.title === 'Head to head against Away team').props.onClick();
   assert.deepEqual(calls, ['max', 'previous', true]);
   const html = render(NbaFilters, { ...props, window: 'max', h2h: true, matchingGames: 3 });
   assert.match(html, /<strong>3<\/strong> matching games/);
   assert.match(html, /Max · BBB/);
   assert.match(html, /2026–27/);
   assert.match(html, /2025–26/);
-  const noOpponent = elements(NbaFilters({ ...props, opponent: null })).find(node => node.type === 'button' && node.props.title === 'Choose a player from a scheduled game');
+  const noOpponent = elements(NbaFilterGroupsPanel({ id: 'test', group: 'all', query: '', open: 'h2h', minutes: [0, 40], maximumMinutes: 40, onMinutesChange() {}, opponent: null, h2h: false, onH2hChange() {}, onGroup() {}, onQuery() {}, onOpen() {} })).find(node => node.type === 'button' && node.props.title === 'Choose a player from a scheduled game');
   assert.equal(noOpponent.props.disabled, true);
 });
 
