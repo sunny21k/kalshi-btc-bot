@@ -1,8 +1,10 @@
-import { Moon, RefreshCw, Square, Sun } from 'lucide-react';
+import { Moon, RefreshCw, Square, Sun, ArrowUpRight } from 'lucide-react';
 import type { ResultSync } from '../../types/dashboard';
 import type { AppPage } from '../../types/navigation';
+import { BRANDS } from '../../content/brands';
+import { pageBrand } from '../../lib/navigation';
 import { AppLink } from './AppLink';
-import { LogoMark } from './LogoMark';
+import { BrandMark } from './BrandMark';
 
 type Props = {
   theme: string;
@@ -17,52 +19,26 @@ type Props = {
 };
 
 export function DashboardHeader({ theme, onToggleTheme, sync, syncRequestPending, stopRequestPending, onUpdateResults, onStopRefresh, activePage = 'bots', dashboardReady = true }: Props) {
-  return (
-    <header className={`surface-header border-b px-4 py-3${activePage === 'home' ? ' landing-header' : ''}`}>
-      <div className={`mx-auto flex ${activePage === 'live' ? 'max-w-[1416px]' : 'max-w-[1180px]'} flex-wrap items-center justify-between gap-3`}>
-        <div className="app-header-navigation">
-          <AppLink href="/" aria-label="Kalshi BTC home" className="app-brand flex items-center gap-2">
-            <LogoMark size={29} />
-            <span className="text-lg font-semibold tracking-tight">Kalshi BTC</span>
-          </AppLink>
-          <nav className="app-navigation" aria-label="Main navigation">
-            <AppLink href="/" aria-current={activePage === 'home' ? 'page' : undefined}>Home</AppLink>
-            <AppLink href="/bots" aria-current={activePage === 'bots' ? 'page' : undefined}>Bots</AppLink>
-            <AppLink href="/live" aria-current={activePage === 'live' ? 'page' : undefined}>Live</AppLink>
-            <AppLink href="/info" aria-current={activePage === 'info' ? 'page' : undefined}>Info & FAQ</AppLink>
-          </nav>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {activePage === 'home' && <AppLink className="header-dashboard-link" href="/bots">Open dashboard</AppLink>}
-          <button
-            onClick={onToggleTheme}
-            className="surface-button inline-flex items-center gap-2 border px-3 py-2 text-sm font-medium"
-          >
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-            {theme === 'dark' ? 'Light' : 'Dark'}
-          </button>
-          {(activePage === 'bots' || sync?.running) && <button
-            onClick={onUpdateResults}
-            disabled={!dashboardReady || syncRequestPending || sync?.running}
-            title="Update fills, fees, settlements, and P/L"
-            className="surface-button inline-flex min-w-[152px] items-center justify-center gap-2 border px-3 py-2 text-sm font-medium disabled:cursor-wait disabled:opacity-70"
-          >
-            <RefreshCw size={16} className={syncRequestPending || sync?.running ? 'animate-spin' : ''} />
-            {syncRequestPending || sync?.running ? 'Updating...' : 'Update results'}
-          </button>}
-          {sync?.running && (
-            <button
-              onClick={onStopRefresh}
-              disabled={stopRequestPending || sync.stopping}
-              title="Stop only the results refresh; keep saved updates"
-              className="surface-button inline-flex min-w-[128px] items-center justify-center gap-2 border px-3 py-2 text-sm font-medium disabled:cursor-wait disabled:opacity-70"
-            >
-              <Square size={15} />
-              {stopRequestPending || sync.stopping ? 'Stopping...' : 'Stop refresh'}
-            </button>
-          )}
-        </div>
+  const area = pageBrand(activePage), brand = BRANDS[area];
+  const context = area === 'sports' ? [
+    { page: 'sports', href: '/sports', label: 'Sports home' },
+    { page: 'nba', href: '/sports/nba', label: 'NBA research' },
+  ] : area === 'trading' ? [
+    { page: 'trading', href: '/trading', label: 'Trading home' },
+    { page: 'bots', href: '/trading/bots', label: 'Bots' },
+    { page: 'live', href: '/trading/live', label: 'Live market' },
+    { page: 'info', href: '/trading/info', label: 'Info & FAQ' },
+  ] : [];
+  return <header className={`surface-header platform-header platform-header-${area}`}>
+    <div className={`platform-topbar ${activePage === 'live' || activePage === 'nba' ? 'platform-topbar-wide' : ''}`}>
+      <AppLink href={brand.href} aria-label={`${brand.name} home`} className="app-brand platform-wordmark"><BrandMark brand={area} size={29}/><span>{brand.name}</span></AppLink>
+      <nav className="platform-domain-nav" aria-label="Research areas"><AppLink href="/" aria-current={activePage === 'home' ? 'page' : undefined}>Home</AppLink><AppLink href="/sports" aria-current={activePage === 'sports' ? 'page' : area === 'sports' ? 'true' : undefined}>Sports research</AppLink><AppLink href="/trading" aria-current={activePage === 'trading' ? 'page' : area === 'trading' ? 'true' : undefined}>Trading</AppLink></nav>
+      <div className="platform-header-tools">
+        <button onClick={onToggleTheme} className="surface-button platform-theme-button">{theme === 'dark' ? <Sun size={15}/> : <Moon size={15}/>} {theme === 'dark' ? 'Light' : 'Dark'}</button>
+        {area === 'trading' && (activePage === 'bots' || sync?.running) && <button onClick={onUpdateResults} disabled={!dashboardReady || syncRequestPending || sync?.running} title="Update fills, fees, settlements, and P/L" className="surface-button platform-results-button"><RefreshCw size={15} className={syncRequestPending || sync?.running ? 'animate-spin' : ''}/>{syncRequestPending || sync?.running ? 'Updating...' : 'Update results'}</button>}
+        {area === 'trading' && sync?.running && <button onClick={onStopRefresh} disabled={stopRequestPending || sync.stopping} title="Stop only the results refresh; keep saved updates" className="surface-button platform-results-button"><Square size={14}/>{stopRequestPending || sync.stopping ? 'Stopping...' : 'Stop refresh'}</button>}
       </div>
-    </header>
-  );
+    </div>
+    {context.length > 0 && <div className="platform-context-row"><span>{brand.label}</span><nav aria-label={`${brand.name} navigation`}>{context.map(item => <AppLink key={item.page} href={item.href} aria-current={activePage === item.page ? 'page' : undefined}>{item.label}</AppLink>)}</nav>{activePage === 'sports' && <AppLink className="platform-context-action" href="/sports/nba">Open NBA research <ArrowUpRight size={12}/></AppLink>}{activePage === 'trading' && <AppLink className="platform-context-action" href="/trading/bots">Open bots <ArrowUpRight size={12}/></AppLink>}</div>}
+  </header>;
 }

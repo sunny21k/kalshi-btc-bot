@@ -5,7 +5,7 @@ import { AppLink } from '../layout/AppLink';
 
 export function RoomBotActivity({ data, mode }: { data: LiveRoomData | null; mode: string }) {
   const bots = (data?.bots ?? []).filter(bot => !mode || bot.mode === mode);
-  return <section className="room-bots room-panel" aria-label="Bot activity in the live room"><header className="room-panel-heading"><h2>Bot activity</h2><AppLink href="/bots">Manage</AppLink></header>
+  return <section className="room-bots room-panel" aria-label="Bot activity in the live room"><header className="room-panel-heading"><h2>Bot activity</h2><AppLink href="/trading/bots">Manage</AppLink></header>
     {bots.map(bot => {
       const runtime = bot.runtime, decision = runtime.decision;
       const sameMarket = !!data?.market && runtime.market?.ticker === data.market.ticker;

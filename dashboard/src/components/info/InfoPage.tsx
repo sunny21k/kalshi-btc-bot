@@ -5,6 +5,7 @@ import { AppLink } from '../layout/AppLink';
 import type { InfoSection } from '../../types/navigation';
 import { FaqSection } from './FaqSection';
 import { ReleaseHistory } from './ReleaseHistory';
+import { BRANDS } from '../../content/brands';
 
 export function InfoPage({ section = 'overview' }: { section?: InfoSection }) {
   return (
@@ -12,14 +13,14 @@ export function InfoPage({ section = 'overview' }: { section?: InfoSection }) {
       <aside className="info-sidebar">
         <div className="info-sidebar-label">Info & FAQ</div>
         <nav aria-label="Help contents">{INFO_SECTIONS.map(item => (
-          <AppLink key={item.id} href={`/info/${item.id}`} aria-current={section === item.id ? 'location' : undefined}>{item.label}</AppLink>
+          <AppLink key={item.id} href={`/trading/info/${item.id}`} aria-current={section === item.id ? 'location' : undefined}>{item.label}</AppLink>
         ))}</nav>
-        <AppLink className="info-return-link" href="/bots">Back to bots <ArrowUpRight size={13} /></AppLink>
+        <AppLink className="info-return-link" href="/trading/bots">Back to bots <ArrowUpRight size={13} /></AppLink>
       </aside>
       <article className="info-content">
         <section className="info-section info-introduction" id="info/overview" aria-labelledby="info-title">
           <div className="info-eyebrow">Product guide</div>
-          <h1 id="info-title">Get to know Kalshi BTC.</h1>
+          <h1 id="info-title">Get to know {BRANDS.trading.name}.</h1>
           <p className="info-lead">A guide to the bots, the controls, and the results you see on your dashboard.</p>
           <ol className="getting-started">{GETTING_STARTED.map((step, index) => (
             <li key={step.title}><span className="getting-started-number">0{index + 1}</span><div><h2>{step.title}</h2><p>{step.description}</p></div></li>
