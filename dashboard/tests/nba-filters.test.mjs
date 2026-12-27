@@ -118,20 +118,25 @@ test('Max charts keep every game in the same width instead of expanding sideways
   assert.equal(width, 830);
   assert.doesNotMatch(html, /style="min-width/);
   assert.match(html, /data-density="dense"/);
-  assert.doesNotMatch(html, /class="nba-chart-date"|class="nba-chart-opponent"/);
+  assert.match(html, /class="nba-chart-date"/);
+  assert.match(html, /class="nba-chart-opponent"/);
   assert.match(html, /Dec 4, 2026 at Los Angeles Lakers/);
 });
 
 test('responsive chart slots stay within the available width for short and full-season logs', () => {
-  for (const width of [240, 320, 560, 830, 1200]) for (const count of [0, 10, 20, 50, 51, 90, 110]) {
+  for (const width of [160, 240, 320, 560, 830, 1200, 5000]) for (const count of [0, 10, 20, 50, 51, 90, 110]) {
     const layout = nbaChartLayout(count, width);
     assert.equal(layout.width, width);
     assert.equal(layout.height, 240);
     assert.ok(layout.step * count <= width - 70 + .001);
-    assert.equal(layout.dense, count > 50);
-    if (count > 50) assert.equal(layout.labels.size, 0);
-    else if (count) { assert.ok(layout.labels.has(0)); assert.ok(layout.labels.has(count - 1)); }
+    assert.equal(layout.dense, count > layout.labels.size);
+    assert.equal(layout.baseline, 176);
+    if (count) assert.ok(layout.labels.size > 0);
+    if (layout.labels.size > 1) { assert.ok(layout.labels.has(0)); assert.ok(layout.labels.has(count - 1)); }
+    const labels = [...layout.labels].sort((a, b) => a - b);
+    for (let index = 1; index < labels.length; index++) assert.ok((labels[index] - labels[index - 1]) * layout.step >= 54 - .001);
   }
+  assert.equal(nbaChartLayout(90, 5000).labels.size, 90);
 });
 
 test('dense charts keep inspection and selection while avoiding overlapping value and date labels', () => {

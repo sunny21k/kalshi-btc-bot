@@ -103,6 +103,8 @@
 .nba-chart-heading > span { font-size: 10px; color: var(--muted); }
 .nba-chart-scroll { overflow-x: hidden; min-width: 0; padding: 6px 10px 0; flex: 1; display: flex; align-items: center; }
 .nba-stat-chart { display: block; width: 100%; }
+.nba-chart-bars [data-bar-body] { transition: fill 140ms ease; }
+@media (prefers-reduced-motion: reduce) { .nba-chart-bars [data-bar-body] { transition: none; } }
 .nba-chart-frame { width: 100%; min-width: 0; }
 .nba-chart-frame-workspace { min-width: 0; max-width: 100%; }
 .nba-stat-chart-workspace { min-width: 0; max-width: 100%; height: 240px; }

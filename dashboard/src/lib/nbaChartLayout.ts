@@ -2,12 +2,16 @@
 export function nbaChartLayout(count: number, availableWidth: number, workspace = true) {
   const width = Math.max(160, Math.round(availableWidth));
   const height = workspace ? 240 : 210;
-  const dense = workspace && count > 50;
-  const baseline = height - (workspace && !dense ? 64 : 32);
+  const baseline = height - (workspace ? 64 : 32);
   const step = (width - 70) / Math.max(1, count);
-  const labelBudget = Math.max(2, Math.floor((width - 70) / 46));
-  const labelCount = Math.min(count, labelBudget);
+  const stride = Math.max(1, Math.ceil(54 / step));
   const labels = new Set<number>();
-  if (!dense) for (let index = 0; index < labelCount; index++) labels.add(labelCount === 1 ? 0 : Math.round(index * (count - 1) / (labelCount - 1)));
-  return { width, height, dense, baseline, step, labels, showValues: step >= 18, logoSize: Math.min(24, Math.max(16, step * .65)) };
+  let last = 0;
+  for (let index = 0; index < count; index += stride) { labels.add(index); last = index; }
+  if (count > 0 && !labels.has(count - 1)) {
+    if ((count - 1 - last) * step < 54) labels.delete(last);
+    labels.add(count - 1);
+  }
+  const dense = workspace && count > labels.size;
+  return { width, height, dense, baseline, step, labels, showValues: step >= 24, logoSize: workspace ? 22 : 18 };
 }
