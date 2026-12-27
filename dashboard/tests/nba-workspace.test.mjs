@@ -19,12 +19,12 @@ function elements(element) {
 }
 
 function filterProps(overrides = {}) {
-  return { lineInput: '24.5', window: 10, minimumMinutes: 0, location: 'all', side: 'over', onLineChange() {}, onWindowChange() {}, onMinutesChange() {}, onLocationChange() {}, onSideChange() {}, onReset() {}, onClose() {}, ...overrides };
+  return { lineInput: '24.5', window: 10, minutesRange: [0, 38], maximumMinutes: 38, location: 'all', side: 'over', onLineChange() {}, onWindowChange() {}, onMinutesChange() {}, onLocationChange() {}, onSideChange() {}, onReset() {}, onClose() {}, ...overrides };
 }
 
 test('sports workspace exposes the player browser, interactive chart and working filter panel without trading controls', () => {
   const html = render(NbaResearchPage);
-  for (const label of ['Example player profiles', 'Player statistic', 'Research filters', 'Game chart', 'Minimum minutes', 'Location', 'Home / away']) assert.ok(html.includes(label), label);
+  for (const label of ['Example player profiles', 'Player statistic', 'Research filters', 'Game chart', 'Minutes range', 'Location', 'Home / away']) assert.ok(html.includes(label), label);
   assert.match(html, /aria-expanded="true" aria-controls="nba-filters"/);
   assert.match(html, /fictional profiles, not real NBA player stats/);
   assert.doesNotMatch(html, /Start bot|Place bet|guaranteed|Def vs|Confirmed lineup/);
@@ -80,16 +80,17 @@ test('line adjustment buttons respect the supported bounds and do not enable act
 
 test('controlled filters show effective selections and propagate the selected window and minutes', () => {
   const calls = [];
-  const controls = elements(NbaFilters(filterProps({ window: 5, minimumMinutes: 35, side: 'under', onWindowChange: value => calls.push(['window', value]), onMinutesChange: value => calls.push(['minutes', value]) })));
+  const controls = elements(NbaFilters(filterProps({ window: 5, minutesRange: [20, 35], side: 'under', onWindowChange: value => calls.push(['window', value]), onMinutesChange: value => calls.push(['minutes', value]) })));
   const buttons = controls.filter(node => node.type === 'button');
   const last5 = buttons.find(node => node.props.children?.[0] === 'Last ' && node.props.children?.[1] === 5);
   assert.equal(last5.props['aria-pressed'], true);
   last5.props.onClick();
-  const minutes = buttons.find(node => node.props.children === '35+');
-  assert.equal(minutes.props['aria-pressed'], true);
-  minutes.props.onClick();
+  const minutes = controls.find(node => Array.isArray(node.props.value));
+  assert.deepEqual(minutes.props.value, [20, 35]);
+  assert.equal(minutes.props.maximum, 38);
+  minutes.props.onChange([25, 32]);
   assert.equal(buttons.find(node => node.props.children === 'Under').props['aria-pressed'], true);
-  assert.deepEqual(calls, [['window', 5], ['minutes', 35]]);
+  assert.deepEqual(calls, [['window', 5], ['minutes', [25, 32]]]);
 });
 
 test('chart selection has an equivalent control in the game log and preserves a single selected game', () => {

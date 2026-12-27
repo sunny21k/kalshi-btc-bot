@@ -68,7 +68,7 @@ test('the NBA workspace labels its examples and exposes the actual research cont
   const fetch = context.mock.method(globalThis, 'fetch', () => { throw Error('Demo must be offline'); });
   const html = render(NbaResearchPage);
   assert.match(html, /fictional profiles, not real NBA player stats/);
-  for (const label of ['Points','Rebounds','Assists','Threes','Last 5','Last 10','Example line','Minimum minutes','Home &amp; away','Example game log']) assert.ok(html.includes(label), label);
+  for (const label of ['Points','Rebounds','Assists','Threes','Last 5','Last 10','Example line','Minutes range','Home &amp; away','Example game log']) assert.ok(html.includes(label), label);
   assert.match(html, /Game 10/);
   assert.match(html, /Game 1</);
   assert.doesNotMatch(html, /href="\/api|>Place bet<|>Start bot</);
@@ -84,7 +84,7 @@ test('NBA research calculations respect the recent window, minutes, location and
   assert.equal(summary.above, 3);
   assert.equal(summary.below, 1);
   assert.equal(summary.on, 1);
-  assert.deepEqual(researchGames(profile.games, 5, 35, 'home').map(game => game.game), [6,10]);
+  assert.deepEqual(researchGames(profile.games, 5, [35, 38], 'home').map(game => game.game), [6,10]);
   assert.equal(JSON.stringify(profile), before);
 });
 
