@@ -1,4 +1,12 @@
 .subject-silhouette { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+.nba-team-accent { --nba-team-ink: color-mix(in srgb, var(--nba-team-color) 45%, var(--text)); }
+:root[data-theme='dark'] .nba-team-accent { --nba-team-ink: color-mix(in srgb, var(--nba-team-color) 75%, var(--text)); }
+.nba-matchup-teams .nba-team-accent strong, .nba-player-team, .nba-opponent.nba-team-accent > span { color: var(--nba-team-ink); }
+.nba-team-roster > header > span:first-child { display: inline-flex; align-items: center; gap: 6px; color: var(--nba-team-ink); }
+.nba-team-roster > header > span:first-child::before { content: ''; width: 4px; height: 12px; border-radius: 2px; background: var(--nba-team-color); }
+.nba-team-roster .nba-player-avatar { border-color: color-mix(in srgb, var(--nba-team-color) 35%, var(--row-border)); }
+.nba-team-roster .nba-roster-player[aria-pressed='true'] { border-color: color-mix(in srgb, var(--nba-team-color) 35%, var(--border)); background: color-mix(in srgb, var(--nba-team-color) 8%, var(--panel-bg)); box-shadow: inset 2px 0 0 var(--nba-team-color); }
+.nba-player-identity[data-team] .nba-player-avatar { border-color: var(--nba-team-color); background: color-mix(in srgb, var(--nba-team-color) 8%, var(--control-bg)); }
 .nba-slate-date { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
 .nba-slate-date > button { display: grid; place-items: center; width: 32px; height: 32px; color: var(--muted-strong); }
 .nba-slate-date > button:hover, .nba-slate-count > button:hover { background: var(--hover-bg); color: var(--text); }
@@ -35,6 +43,7 @@
 .nba-team-roster > header { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 9px 8px; color: var(--muted); font-size: 11px; }
 .nba-team-roster > header > span:last-child { font-family: var(--font-mono); }
 .nba-roster-player { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 8px; text-align: left; border: 1px solid transparent; border-radius: var(--radius-control); }
+.nba-roster-player + .nba-roster-player { border-top-color: var(--row-border); }
 .nba-roster-player-copy { min-width: 0; display: grid; gap: 4px; }
 .nba-roster-player strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); font-size: 13px; line-height: 1.35; font-weight: 400; }
 .nba-roster-player small { color: var(--muted); font-size: 11px; line-height: 1.4; }

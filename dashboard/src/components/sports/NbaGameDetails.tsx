@@ -19,7 +19,7 @@ export function NbaGameDetails({ game, name, metric, line, side, compact = false
       <dl><div><dt>Minutes</dt><dd>{game.minutes}</dd></div><div><dt>Comparison</dt><dd>{line === null ? 'No line' : `${side === 'over' ? 'Over' : 'Under'} ${line}`}</dd></div></dl>
     </div>
     <p className="nba-game-score" data-result={score?.short}>{score ? <><strong>Team {score.label.toLowerCase()} by {score.margin}</strong><span>{score.score} · final</span></> : <span>Final score not recorded</span>}</p>
-    {!compact && <dl className="nba-game-boxscore" aria-label="Player box score">{NBA_METRICS.map(item => <div key={item.id} data-active={metric === item.id}><dt>{item.short}</dt><dd>{game[item.id]}</dd></div>)}</dl>}
+    {!compact && <dl className="nba-game-boxscore" aria-label="Player box score">{NBA_METRICS.map(item => <div key={item.id} data-active={metric === item.id}><dt>{item.short}</dt><dd>{game[item.id]}</dd></div>)}<div><dt>FGA</dt><dd>{game.fieldGoalAttempts ?? '—'}</dd></div></dl>}
     <section className="nba-game-closing" aria-label={`${stat.label} sportsbook closing lines`}>
       <h4>Sportsbook closing lines <span>{stat.short}</span></h4>
       {quotes.length ? <table><thead><tr><th>Book</th><th>Line</th><th>Over</th><th>Under</th></tr></thead><tbody>{quotes.map((quote, index) => <tr key={`${quote.book}-${index}`}><th>{quote.book}{quote.source === 'example' && <small>Example</small>}</th><td>{quote.line}</td><td>{americanOdds(quote.overOdds)}</td><td>{americanOdds(quote.underOdds)}</td></tr>)}</tbody></table> : <p>Not recorded for this game.</p>}

@@ -1,9 +1,10 @@
-.nba-filters { --nba-filter-border: var(--row-border); height: auto; max-height: calc(100dvh - 36px); overflow: hidden; border-color: var(--nba-filter-border); }
+.nba-filters { --nba-filter-border: var(--row-border); height: 100%; min-height: 0; max-height: none; overflow: hidden; border-color: var(--nba-filter-border); }
 :root[data-theme='dark'] .nba-filters { --nba-filter-border: #262626; }
 .nba-filters > .nba-panel-heading { flex-shrink: 0; min-height: 36px; padding: 6px 12px; border-color: var(--nba-filter-border); }
-.nba-filters .nba-filter-content { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 12px; min-height: 0; overflow-y: auto; }
+.nba-filters .nba-filter-content { flex: 1; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 12px; min-height: 0; overflow-y: auto; }
 .nba-filter-row { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 8px; min-width: 0; }
 .nba-filter-row > span { color: var(--muted-strong); font-size: 11px; line-height: 1.3; }
+.nba-filter-row > label { color: var(--muted-strong); font-size: 11px; }
 .nba-filters .nba-filter-options, .nba-filters .nba-side-options { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; height: 28px; min-width: 0; padding: 2px; border: 1px solid var(--nba-filter-border); border-radius: 7px; background: transparent; }
 .nba-filters .nba-filter-options button, .nba-filters .nba-side-options button { min-width: 0; min-height: 0; padding: 0 3px; border: 0; border-radius: 4px; font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; transition: background var(--duration-fast) ease, color var(--duration-fast) ease; }
 .nba-filters .nba-filter-options button[aria-pressed='true'] { background: var(--soft-bg); color: var(--text); }
@@ -11,14 +12,15 @@
 .nba-filters button:focus-visible, .nba-filters input:focus-visible { outline: 1px solid var(--text); outline-offset: 2px; }
 .nba-filters button:disabled { opacity: .4; }
 .nba-season-options button, .nba-lookback-options button { font-family: var(--font-mono); }
-.nba-compare-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(94px, 1.15fr); gap: 6px; min-width: 0; }
+.nba-compare-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(104px, 1.15fr); gap: 6px; min-width: 0; }
 .nba-compare-controls .nba-line-field { min-width: 0; }
-.nba-compare-controls .nba-line-field > div { height: 28px; border-color: var(--nba-filter-border); border-radius: 7px; background: transparent; }
+.nba-compare-controls .nba-line-field > div { height: 28px; border-color: var(--warning); border-radius: 7px; background: var(--line-badge-bg); }
+.nba-compare-controls .nba-line-field button, .nba-compare-controls .nba-line-field input { color: var(--warning); }
 .nba-compare-controls .nba-line-field button { flex-basis: 22px; }
 .nba-compare-controls .nba-line-field input { height: 26px; padding: 0 2px; border-color: var(--nba-filter-border); font-size: 12px; font-variant-numeric: tabular-nums; }
 .nba-compare-controls .nba-line-field input[aria-invalid='true']:placeholder-shown:not(:focus-visible) { outline: none; }
-.nba-compare-controls .nba-line-field input::placeholder { color: var(--muted); font-size: 10px; }
-.nba-filters > .nba-filter-footer { position: sticky; bottom: 0; z-index: 2; flex-shrink: 0; margin-top: 0; padding: 6px 12px 8px; border-color: var(--nba-filter-border); background: var(--panel-bg); }
+.nba-compare-controls .nba-line-field input::placeholder { color: var(--warning); font-size: 10px; }
+.nba-filters > .nba-filter-footer { position: sticky; bottom: 0; z-index: 2; flex-shrink: 0; margin-top: auto; padding: 6px 12px 8px; border-color: var(--nba-filter-border); background: var(--panel-bg); }
 .nba-filter-summary { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-top: 7px; margin-top: 6px; border-top: 1px solid var(--nba-filter-border); color: var(--muted); font-size: 10px; line-height: 1.4; }
 .nba-filter-summary strong { font-family: var(--font-mono); font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
 .nba-filter-summary > span:last-child { font-family: var(--font-mono); color: var(--muted-strong); white-space: nowrap; }
@@ -34,6 +36,19 @@
 .nba-minutes-panel > div { min-height: 0; overflow: hidden; }
 .nba-minutes-panel .minutes-range { padding: 2px 2px 4px; }
 .nba-minutes-disclosure[data-open='true'] > .nba-minutes-panel { grid-template-rows: 1fr; opacity: 1; }
+.nba-context-filters { display: grid; gap: 8px; padding-top: 10px; margin-top: 2px; border-top: 1px solid var(--nba-filter-border); }
+.nba-context-filters h3 { color: var(--muted); font-size: 9px; font-weight: 400; letter-spacing: .04em; text-transform: uppercase; }
+.nba-fga-control { display: flex; align-items: center; gap: 10px; min-width: 0; height: 28px; }
+.nba-fga-control input { flex: 1; width: 100%; min-width: 0; height: 20px; appearance: none; background: transparent; }
+.nba-fga-control input::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: var(--nba-filter-border); }
+.nba-fga-control input::-moz-range-track { height: 3px; border-radius: 2px; background: var(--nba-filter-border); }
+.nba-fga-control input::-webkit-slider-thumb { width: 10px; height: 12px; margin-top: -4.5px; appearance: none; border: 1px solid var(--muted-strong); border-radius: 3px; background: var(--text); cursor: pointer; }
+.nba-fga-control input::-moz-range-thumb { width: 10px; height: 12px; border: 1px solid var(--muted-strong); border-radius: 3px; background: var(--text); cursor: pointer; }
+.nba-fga-control input:disabled { opacity: .35; cursor: default; }
+.nba-fga-control output { min-width: 27px; font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; text-align: right; }
+.nba-filter-row > .nba-context-missing { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; color: var(--muted); font-size: 10px; }
+.nba-context-missing:focus-visible { outline: 1px solid var(--text); outline-offset: 2px; }
+@media (max-width: 1000px) { .nba-filters { height: auto; } }
 @media (pointer: coarse) {
   .nba-filters .nba-filter-options, .nba-filters .nba-side-options, .nba-compare-controls .nba-line-field > div { height: 34px; }
   .nba-compare-controls .nba-line-field input { height: 32px; }

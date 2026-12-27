@@ -36,10 +36,10 @@ test('over and under percentages describe filtered game results and count exact-
   const under = render(NbaPlayerSummary, { ...props, side: 'under' });
   assert.match(over, /Games over line/);
   assert.match(over, />60%<\/strong>/);
-  assert.match(over, /3 of 5 games/);
+  assert.match(over, /3 \/ 5 games/);
   assert.match(under, /Games under line/);
   assert.match(under, />20%<\/strong>/);
-  assert.match(under, /1 of 5 games/);
+  assert.match(under, /1 \/ 5 games/);
 });
 
 test('empty or missing comparison data never becomes a zero percent success claim', () => {
@@ -64,7 +64,7 @@ test('selecting chart bars works with click, Enter and Space, while other keys d
 });
 
 test('line adjustment buttons respect the supported bounds and do not enable actions for invalid lines', () => {
-  for (const [lineInput, decreaseDisabled, increaseDisabled] of [['0', true, false], ['200', false, true], ['', true, true]]) {
+  for (const [lineInput, decreaseDisabled, increaseDisabled] of [['0', true, false], ['200', false, true], ['', true, false], ['bad', true, true]]) {
     const controls = elements(NbaFilters(filterProps({ lineInput }))).filter(node => node.type === 'button');
     const decrease = controls.find(node => node.props['aria-label'] === 'Decrease comparison line by 0.5');
     const increase = controls.find(node => node.props['aria-label'] === 'Increase comparison line by 0.5');
@@ -76,6 +76,18 @@ test('line adjustment buttons respect the supported bounds and do not enable act
   buttons.find(node => node.props['aria-label'] === 'Decrease comparison line by 0.5').props.onClick();
   buttons.find(node => node.props['aria-label'] === 'Increase comparison line by 0.5').props.onClick();
   assert.deepEqual(calls, ['24.5', '25.5']);
+});
+
+test('an empty comparison line can be initialized with plus and then exposes the draggable chart label', () => {
+  const calls = [];
+  const controls = elements(NbaFilters(filterProps({ lineInput: '', onLineChange: value => calls.push(value) })));
+  const plus = controls.find(node => node.props['aria-label'] === 'Increase comparison line by 0.5');
+  assert.equal(plus.props.disabled, false);
+  plus.props.onClick();
+  assert.deepEqual(calls, ['0.5']);
+  const html = render(NbaChartPlot, { games: profile.games, metric: 'points', line: Number(calls[0]), onLineChange() {} });
+  assert.match(html, /aria-label="Chart comparison line"/);
+  assert.match(html, /aria-valuenow="0.5"/);
 });
 
 test('controlled filters show effective selections and propagate the selected window and minutes', () => {
