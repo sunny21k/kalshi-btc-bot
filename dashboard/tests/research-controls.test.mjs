@@ -99,10 +99,12 @@ test('custom menus display their effective value with an accessible menu trigger
   assert.doesNotMatch(html, /<select|<option/);
 });
 
-test('the selected research view retains chart dragging and location menus with silhouette icons', () => {
+test('the selected research view retains chart dragging and exposes inline location choices with silhouette icons', () => {
   const html = render(NbaResearchPage, { initialProfile: NBA_DEMO_PROFILES[0] });
   assert.equal((html.match(/role="slider"/g) ?? []).length, 1);
-  assert.equal((html.match(/aria-haspopup="listbox"/g) ?? []).length, 1);
+  assert.match(html, /role="group" aria-label="Location"/);
+  assert.match(html, /aria-label="Home games"/);
+  assert.match(html, /aria-label="Away games"/);
   assert.match(html, /subject-silhouette/);
-  assert.doesNotMatch(html, /<select|<option/);
+  assert.doesNotMatch(html, /<select|<option|aria-haspopup="listbox"/);
 });

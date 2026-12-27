@@ -67,18 +67,28 @@ test('lookback, season and H2H controls expose their effective state and propaga
   const calls = [];
   const controls = elements(NbaFilters({ ...props, onWindowChange: value => calls.push(value), onSeasonChange: value => calls.push(value), onH2hChange: value => calls.push(value) }));
   const buttons = controls.filter(node => node.type === 'button');
-  assert.equal(buttons.find(button => button.props.children === 'Last 20').props['aria-pressed'], true);
+  assert.equal(buttons.find(button => button.props['aria-label'] === 'Last 20').props['aria-pressed'], true);
   buttons.find(button => button.props.children === 'Max').props.onClick();
   const season = controls.find(node => node.props['aria-label'] === 'Season');
   React.Children.toArray(season.props.children)[1].props.onClick();
   buttons.find(button => button.props.title === 'Head to head against Away team').props.onClick();
   assert.deepEqual(calls, ['max', 'previous', true]);
   const html = render(NbaFilters, { ...props, window: 'max', h2h: true, matchingGames: 3 });
-  assert.match(html, /3 matching games · Max vs BBB/);
+  assert.match(html, /<strong>3<\/strong> matching games/);
+  assert.match(html, /Max · BBB/);
   assert.match(html, /2026–27/);
   assert.match(html, /2025–26/);
   const noOpponent = elements(NbaFilters({ ...props, opponent: null })).find(node => node.type === 'button' && node.props.title === 'Choose a player from a scheduled game');
   assert.equal(noOpponent.props.disabled, true);
+});
+
+test('Location segments retain the selected state and send the same all/home/away values', () => {
+  const calls = [];
+  const location = elements(NbaFilters({ ...props, location: 'home', onLocationChange: value => calls.push(value) })).find(node => node.props['aria-label'] === 'Location');
+  const buttons = React.Children.toArray(location.props.children);
+  assert.deepEqual(buttons.map(button => button.props['aria-pressed']), [false, true, false]);
+  buttons.forEach(button => button.props.onClick());
+  assert.deepEqual(calls, ['all', 'home', 'away']);
 });
 
 test('Minutes starts as an inert collapsed disclosure and reveals two half-minute range handles', () => {

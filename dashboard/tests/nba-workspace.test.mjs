@@ -82,7 +82,7 @@ test('controlled filters show effective selections and propagate the selected wi
   const calls = [];
   const controls = elements(NbaFilters(filterProps({ window: 5, minutesRange: [20, 35], side: 'under', onWindowChange: value => calls.push(['window', value]), onMinutesChange: value => calls.push(['minutes', value]) })));
   const buttons = controls.filter(node => node.type === 'button');
-  const last5 = buttons.find(node => node.props.children === 'Last 5');
+  const last5 = buttons.find(node => node.props['aria-label'] === 'Last 5');
   assert.equal(last5.props['aria-pressed'], true);
   last5.props.onClick();
   const minutes = controls.find(node => Array.isArray(node.props.value));
