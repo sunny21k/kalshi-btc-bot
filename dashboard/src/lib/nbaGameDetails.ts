@@ -1,4 +1,10 @@
 import type { NbaGame, NbaMetric } from '../types/sports';
+import { NBA_TEAMS } from '../content/nbaTeams';
+
+export function gameOpponent(game: NbaGame) {
+  const local = game.opponent ? NBA_TEAMS[game.opponent] : null;
+  return local ? { ...local, code: game.opponent! } : game.opponentName ? { name: game.opponentName, code: game.opponentCode || 'OPP', logo: game.opponentLogo ?? null } : null;
+}
 
 export function gameDate(value: string | null | undefined, compact = false) {
   if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'Date not recorded';

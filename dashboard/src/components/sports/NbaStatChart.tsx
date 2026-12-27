@@ -1,6 +1,5 @@
 import React from 'react';
-import { NBA_TEAMS } from '../../content/nbaTeams';
-import { gameDate, type TooltipPoint } from '../../lib/nbaGameDetails';
+import { gameDate, gameOpponent, type TooltipPoint } from '../../lib/nbaGameDetails';
 import { compareResearchLine, comparisonOutcome, RESEARCH_RESULT_LABELS } from '../../lib/nbaResearch';
 import { LineScrubber } from '../ui/LineScrubber';
 import { NbaGamePreview } from './NbaGamePreview';
@@ -36,7 +35,7 @@ export function NbaChartPlot({ games, metric, line, variant = 'compact', selecte
   const maximum = Math.max(1, Math.ceil(Math.max(1, ...games.map(game => game[metric]), line ?? 0) * 1.18 / 4) * 4);
   const y = (value: number) => baseline - value / maximum * chartHeight;
   const step = (width - 70) / Math.max(1, games.length);
-  const title = `Illustrative ${metric} game log${line === null ? '' : ` compared with a ${line} example line`}`;
+  const title = `${games.some(game => game.dataSource === 'recorded') ? 'Recorded' : 'Illustrative'} ${metric} game log${line === null ? '' : ` compared with a ${line} comparison line`}`;
 
   return (
     <svg className={`nba-stat-chart nba-stat-chart-${variant}`} viewBox={`0 0 ${width} ${height}`} data-side={side} role={onSelectGame || onInspectGame ? 'group' : 'img'} aria-label={title}>
@@ -50,7 +49,7 @@ export function NbaChartPlot({ games, metric, line, variant = 'compact', selecte
         const result = compareResearchLine(game[metric], line);
         const outcome = comparisonOutcome(game[metric], line, side);
         const x = 45 + index * step;
-        const team = game.opponent ? NBA_TEAMS[game.opponent] : null;
+        const team = gameOpponent(game);
         const interactive = !!(onSelectGame || onInspectGame);
         const label = `Game ${game.game}: ${gameDate(game.playedOn)}${team ? ` ${game.location === 'away' ? 'at' : 'vs'} ${team.name}` : ''} · ${game[metric]} ${metric}${line === null ? '' : ` · ${RESEARCH_RESULT_LABELS[result]} (${line})`}`;
         return (
@@ -64,8 +63,8 @@ export function NbaChartPlot({ games, metric, line, variant = 'compact', selecte
             <rect data-bar-body="true" x={x + step * .07} y={y(game[metric])} width={step * .86} height={Math.max(1, baseline - y(game[metric]))} rx="5" className={`nba-bar-${result}`} data-outcome={outcome}/>
             <text x={x + step * .50} y={y(game[metric]) - 9} textAnchor="middle" className={`nba-value-${result}`} data-outcome={outcome}>{game[metric]}</text>
             {expanded ? <>
-              {team && <image href={team.logo} x={x + step * .50 - 12} y={baseline + 6} width="24" height="24" aria-hidden="true"/>}
-              <text x={x + step * .50} y={baseline + 43} textAnchor="middle" className="nba-chart-opponent">{team ? `${game.location === 'away' ? '@' : 'vs'} ${game.opponent}` : '—'}</text>
+              {team?.logo && <image href={team.logo} x={x + step * .50 - 12} y={baseline + 6} width="24" height="24" aria-hidden="true"/>}
+              <text x={x + step * .50} y={baseline + 43} textAnchor="middle" className="nba-chart-opponent">{team ? `${game.location === 'away' ? '@' : 'vs'} ${team.code}` : '—'}</text>
               <text x={x + step * .50} y={baseline + 57} textAnchor="middle" className="nba-chart-date">{game.playedOn ? gameDate(game.playedOn, true) : '—'}</text>
             </> : <text x={x + step * .50} y={baseline + 22} textAnchor="middle">G{game.game}</text>}
           </g>
@@ -75,10 +74,10 @@ export function NbaChartPlot({ games, metric, line, variant = 'compact', selecte
         <g className="nba-reference-line">
           <line x1="44" x2={width - 18} y1={y(line)} y2={y(line)} className="nba-line"/>
           <g>{onLineChange ? <foreignObject x="1" y={y(line) - 12} width="53" height="25" className="nba-line-handle"><LineScrubber value={line} label="Chart comparison line" compact onChange={onLineChange}/></foreignObject> : <><rect x="2" y={y(line) - 11} width="37" height="22" rx="5" className="nba-line-badge"/><text x="20.5" y={y(line) + 4} textAnchor="middle" className="nba-line-label">{line}</text></>}</g>
-          <text x={width - 20} y="17" textAnchor="end" className="nba-line-label">EXAMPLE LINE {line}</text>
+          <text x={width - 20} y="17" textAnchor="end" className="nba-line-label">COMPARISON LINE {line}</text>
         </g>
       )}
-      {!games.length && <text x={width / 2} y={height / 2} textAnchor="middle">No example games match these filters.</text>}
+      {!games.length && <text x={width / 2} y={height / 2} textAnchor="middle">No games match these filters.</text>}
     </svg>
   );
 }
