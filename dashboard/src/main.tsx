@@ -16,5 +16,6 @@ import './styles/ui.css';
 import './styles/sports.css';
 import './styles/sports-preview.css';
 import './styles/sports-schedule.css';
+import './styles/sports-filters.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(<App />);

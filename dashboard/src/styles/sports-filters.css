@@ -1,0 +1,27 @@
+.nba-filter-content { gap: 12px; padding: 14px 13px; }
+.nba-filter-wide, .nba-minutes-disclosure { grid-column: 1 / -1; }
+.nba-filter-content legend { margin-bottom: 6px; }
+.nba-season-options button { display: inline-flex; align-items: baseline; justify-content: center; gap: 7px; min-height: 31px; }
+.nba-season-options button > span { font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+.nba-season-options button > small { color: var(--muted); font-size: 9px; }
+.nba-season-options button[aria-pressed='true'] > small { color: var(--muted-strong); }
+.nba-lookback-options button { min-height: 30px; font-size: 10px; }
+.nba-h2h-options button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px; }
+.nba-h2h-options img { object-fit: contain; flex-shrink: 0; }
+.nba-h2h-options button:disabled { opacity: .45; }
+.nba-filter-content .nba-input-help { margin: -5px 0 0; font-size: 10px; line-height: 1.6; }
+.nba-filters > footer { line-height: 1.65; }
+.nba-filters > footer > span { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; }
+.nba-minutes-disclosure { border-top: 1px solid var(--row-border); padding-top: 10px; }
+.nba-minutes-tab { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 6px 7px; border: 1px solid transparent; color: var(--muted-strong); font-size: 11px; text-align: left; }
+.nba-minutes-tab:hover { background: var(--hover-bg); color: var(--text); }
+.nba-minutes-tab[aria-expanded='true'] { background: var(--control-bg); border-color: var(--row-border); color: var(--text); }
+.nba-minutes-tab[data-active='true'] { color: var(--text); }
+.nba-minutes-value { margin-left: auto; font-family: var(--font-mono); font-size: 10px; font-variant-numeric: tabular-nums; }
+.nba-minutes-tab > svg:last-child { flex-shrink: 0; transition: transform var(--duration-normal) var(--ease-out); }
+.nba-minutes-tab[aria-expanded='true'] > svg:last-child { transform: rotate(180deg); }
+.nba-minutes-panel { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--duration-slow) var(--ease-out), opacity var(--duration-normal) ease; }
+.nba-minutes-panel > div { min-height: 0; overflow: hidden; }
+.nba-minutes-panel .minutes-range { padding: 8px 2px 6px; }
+.nba-minutes-disclosure[data-open='true'] > .nba-minutes-panel { grid-template-rows: 1fr; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .nba-minutes-panel, .nba-minutes-tab > svg:last-child { transition: none; } }

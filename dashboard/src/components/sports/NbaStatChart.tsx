@@ -28,7 +28,7 @@ type PlotProps = Props & {
 
 export function NbaChartPlot({ games, metric, line, variant = 'compact', selectedGame, onSelectGame, side = 'over', onLineChange, inspectedGame, tooltipId, onInspectGame, onLeaveGame, onDismiss }: PlotProps) {
   const expanded = variant === 'workspace';
-  const width = expanded ? 830 : 570;
+  const width = expanded ? Math.max(830, games.length * 44 + 70) : 570;
   const height = expanded ? 240 : 210;
   const baseline = height - (expanded ? 64 : 35);
   const chartHeight = baseline - 36;
@@ -109,7 +109,7 @@ export function NbaStatChart(props: Props) {
     return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('pointerdown', onOutside); };
   }, [inspection, tooltipId, dismiss]);
   const game = props.games.find(item => item.game === inspection?.game);
-  return <div ref={root} className={`nba-chart-frame nba-chart-frame-${props.variant ?? 'compact'}`} data-inspecting={!!inspection} onPointerDown={event => { if (event.target instanceof Element && root.current?.contains(event.target) && !event.target.closest('[data-nba-game]')) dismiss(); }}>
+  return <div ref={root} className={`nba-chart-frame nba-chart-frame-${props.variant ?? 'compact'}`} style={props.variant === 'workspace' ? { minWidth: Math.max(560, props.games.length * 34 + 70) } : undefined} data-inspecting={!!inspection} onPointerDown={event => { if (event.target instanceof Element && root.current?.contains(event.target) && !event.target.closest('[data-nba-game]')) dismiss(); }}>
     <NbaChartPlot {...props} inspectedGame={inspection?.game} tooltipId={tooltipId} onInspectGame={inspect} onLeaveGame={leave} onDismiss={dismiss}/>
     {inspection && game && <NbaGameTooltip id={tooltipId} anchor={inspection.anchor} pointer={inspection.pointer} onEnter={cancelDismiss} onLeave={leave} onDismiss={dismiss}><NbaGamePreview game={game} name={props.name ?? 'Player'} metric={props.metric} line={props.line} side={props.side ?? 'over'}/></NbaGameTooltip>}
   </div>;
