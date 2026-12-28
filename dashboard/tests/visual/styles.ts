@@ -13,3 +13,4 @@ import '../../src/styles/platform.css';
 import '../../src/styles/ui.css';
 import '../../src/styles/sports.css';
 import '../../src/styles/sports-preview.css';
+import '../../src/styles/sports-schedule.css';
