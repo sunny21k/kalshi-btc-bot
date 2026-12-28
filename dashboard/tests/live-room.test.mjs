@@ -27,8 +27,8 @@ test('Live is a normal page beside Bots, with an active state and no hash', () =
   assert.deepEqual(readAppLocation('/live'), { page: 'live', section: 'overview' });
   assert.deepEqual(readAppLocation('/live/'), { page: 'live', section: 'overview' });
   const html = render(DashboardHeader, { activePage: 'live', theme: 'dark' });
-  assert.match(html, /aria-current="page" href="\/live">Live/);
-  assert.ok(html.indexOf('>Bots</a>') < html.indexOf('>Live</a>'));
+  assert.match(html, /aria-current="page" href="\/trading\/live">Live market/);
+  assert.ok(html.indexOf('>Bots</a>') < html.indexOf('>Live market</a>'));
   assert.doesNotMatch(html, /href="#/);
 });
 

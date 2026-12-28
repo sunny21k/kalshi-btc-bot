@@ -7,7 +7,7 @@ import { loadModule } from './helpers/load-module.mjs';
 const { fetchDayTrades } = await loadModule('../../src/api/dashboard.ts');
 const { DayTradesContent } = await loadModule('../../src/components/performance/DayTradesPanel.tsx');
 const { PerformanceCalendar } = await loadModule('../../src/components/performance/PerformanceCalendar.tsx');
-const { LandingPage } = await loadModule('../../src/components/home/LandingPage.tsx');
+const { TradingLandingPage } = await loadModule('../../src/components/trading/TradingLandingPage.tsx');
 const { App } = await loadModule('../../src/App.tsx');
 const render = (Component, props) => renderToStaticMarkup(React.createElement(Component, props));
 const empty = { botId: 'btc15_no_live', date: '2026-12-24', timezone: 'America/New_York', kind: 'live', dateBasis: 'entry', total: 0, rows: [], summary: null, excluded: { invalidDate: 0, invalidProfitLoss: 0, duplicates: 0 } };
@@ -51,10 +51,10 @@ test('calendar dates with only pending or unfilled orders can open daily history
 
 test('landing links lead to working product pages and illustrations do not claim actual returns', context => {
   const fetch = context.mock.method(globalThis, 'fetch', () => { throw new Error('Landing should not contact an API'); });
-  const html = render(LandingPage);
+  const html = render(TradingLandingPage);
   assert.match(html, /Review the trade/);
-  assert.match(html, /href="\/bots"/);
-  assert.match(html, /href="\/live"/);
+  assert.match(html, /href="\/trading\/bots"/);
+  assert.match(html, /href="\/trading\/live"/);
   assert.match(html, /ILLUSTRATION · PAPER MODE/);
   assert.match(html, /not live market data/);
   assert.match(html, /SIMULATED EXAMPLE/);
@@ -73,7 +73,9 @@ test('the root page renders the landing without a bot-server connection', contex
   const fetch = context.mock.method(globalThis, 'fetch', () => { throw new Error('No landing requests'); });
   try {
     const html = render(App);
-    assert.match(html, /Replay the window/);
+    assert.match(html, /Research the game/);
+    assert.match(html, /href="\/sports"/);
+    assert.match(html, /href="\/trading"/);
     assert.match(html, /<a(?=[^>]*href="\/")(?=[^>]*aria-current="page")[^>]*>Home<\/a>/);
     assert.doesNotMatch(html, /Loading bot dashboard|Waiting for the bot server/);
     assert.equal(fetch.mock.calls.length, 0);

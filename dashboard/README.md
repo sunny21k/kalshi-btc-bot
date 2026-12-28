@@ -6,13 +6,15 @@ production build and `/api` endpoints.
 ```text
 src/
   main.tsx                 React entry point and stylesheet import
-  App.tsx                  Home / Bots / Live / Info navigation and selected bot
+  App.tsx                  Shared home / Sports / Trading routes and selected bot
   api/                     Typed HTTP requests
   hooks/                   Data polling, bot actions, navigation, theme
   content/help.ts          Getting started, bot guide, FAQ
   components/
     bots/                  Workspace, controls, health, risk notes
-    home/                  Landing page and labeled interactive illustration
+    home/                  Shared research hub, area selector, demo graphics
+    sports/                Courtline landing, NBA research and game-log chart
+    trading/               Tickline landing and existing trading entry points
     info/                  Product guide, searchable FAQ, releases
     layout/                Page links, header, bot sidebar, footer
     performance/           Lazy-loaded chart, calendar, daily trade tab, statistics
@@ -131,12 +133,35 @@ using the Python server's production dashboard, then refresh the browser.
 
 ## Pages and help content
 
-The root **Home** page (`/`) introduces the workspace with an interactive
-illustration; its examples are labeled and do not request market data or send
-commands. The header also opens **Bots** (`/bots`), **Live** (`/live`), and
-**Info & FAQ** (`/info`).
+The root **Crossline** page (`/`) combines Sports research and Trading. Each
+area has its own name, native vector logo, context navigation, title, and favicon:
+
+| Area | Route | Purpose |
+| --- | --- | --- |
+| Crossline | `/` | Shared home and area selection |
+| Courtline | `/sports` | Sports research landing, starting with NBA betting |
+| NBA research | `/sports/nba` | L5/L10 game logs, example lines, minutes/location filters |
+| Tickline | `/trading` | Trading research and bot landing |
+| Bots | `/trading/bots` | Existing paper and live bot workspace |
+| Live market | `/trading/live` | Existing BTC monitor |
+| Trading help | `/trading/info` | Bot guide, FAQ, and release history |
+
+Names and area URLs live in `src/content/brands.ts`; SVG marks live in
+`BrandMark.tsx` and `public/brands/`. `usePageIdentity` updates the browser title,
+description, and favicon. `/bots`, `/live`, and `/info/*` remain valid aliases
+for existing bookmarks; new links use the `/trading` paths. Unknown sports or
+trading routes show a not-found page and never load bot data.
+
+The sports area currently uses **fictional, explicitly labeled example data**.
+No live NBA statistics, player rosters, bookmaker odds, or sports wagering
+integration is connected. `content/nbaDemo.ts` owns the example profiles;
+`lib/nbaResearch.ts` calculates comparisons from the displayed games. Above,
+below, and on-line outcomes are separate. Empty filters and invalid lines stay
+empty rather than becoming zero-valued results. Other sports can be added under
+`/sports` without changing the trading workspace. Visiting Sports, the shared
+home, or either landing does not poll the bot API or start trading.
 Help also works while the bot API is unavailable. Link directly to questions
-with `/info/faq` or release history with `/info/updates`. The quiet version link
+with `/trading/info/faq` or release history with `/trading/info/updates`. The quiet version link
 in the footer opens that history. Internal links use browser history without
 reloading the app; Back/Forward and opening links in new tabs still work. Both
 Vite and the Python server serve the app for direct page requests and refreshes.
@@ -192,8 +217,8 @@ table columns in both themes. `terminal.css` applies monospace numeric styling
 and compact, flat surfaces. `home.css` owns the responsive editorial landing
 page and its sample rule table. System font stacks avoid external font requests.
 
-The home page uses a native trading-interface hero, the `LogoMark` and favicon,
-and three local interactive examples in
+The Tickline landing uses a native trading-interface hero, the trading brand
+mark, and three local interactive examples in
 `components/home/`: market playback, entry-price checks, and a dated ledger.
 Examples are labeled, use no real account data, and make no API requests.
 Playback starts only after a click; decorative motion honors reduced-motion

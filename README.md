@@ -468,9 +468,14 @@ Run analytics tests with `python -m unittest discover -s tests` and, from
 See [the frontend guide](dashboard/README.md) for the component structure and
 where to make dashboard changes.
 
-The root page (`/`) is a landing page with a labeled interactive product
-illustration and links to the workspace (`/bots`), live room, and help. It does
-not load bot statistics or send commands. Both themes use stronger text
+The root page (`/`) is **Crossline**, a shared home for Sports research and
+Trading. **Courtline** at `/sports` starts with NBA betting research and an
+interactive `/sports/nba` preview. That preview uses clearly labeled fictional
+profiles, not live NBA stats or sportsbook odds. **Tickline** at `/trading`
+contains the existing trading landing, `/trading/bots`, `/trading/live`, and
+`/trading/info`. Each area has a distinct logo and name. Old `/bots`, `/live`,
+and `/info/*` links still work. The shared and sports pages do not load bot
+statistics or send commands. Both themes use stronger text
 contrast, larger labels, and clearer table spacing. The landing page pairs a
 system serif with compact workspace tables. The workspace uses matte charcoal
 and warm off-white surfaces, with monospace prices and P/L. Green and red

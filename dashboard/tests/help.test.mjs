@@ -17,7 +17,8 @@ const noAction = () => { throw new Error('Help must not send bot commands'); };
 
 test('navigation handles direct help links and safely defaults unknown routes', () => {
   for (const path of ['/', '/home']) assert.deepEqual(readAppLocation(path), { page: 'home', section: 'overview' });
-  for (const path of ['/bots', '/unknown']) assert.deepEqual(readAppLocation(path), { page: 'bots', section: 'overview' });
+  assert.deepEqual(readAppLocation('/bots'), { page: 'bots', section: 'overview' });
+  assert.deepEqual(readAppLocation('/unknown'), { page: 'not-found', section: 'overview' });
   for (const section of INFO_SECTIONS) assert.deepEqual(readAppLocation(`/info/${section.id}`), { page: 'info', section: section.id });
   assert.deepEqual(readAppLocation('/info'), { page: 'info', section: 'overview' });
   assert.deepEqual(readAppLocation('/info/faq/'), { page: 'info', section: 'faq' });
@@ -38,7 +39,7 @@ test('help renders guide, searchable FAQ, and release history without future ide
   const fetch = context.mock.method(globalThis, 'fetch', noAction);
   const html = render(InfoPage, { section: 'faq' });
   assert.match(html, /id="info\/faq"/);
-  assert.match(html, /<a(?=[^>]*href="\/info\/faq")(?=[^>]*aria-current="location")[^>]*>/);
+  assert.match(html, /<a(?=[^>]*href="\/trading\/info\/faq")(?=[^>]*aria-current="location")[^>]*>/);
   assert.match(html, /aria-label="Search help questions"/);
   assert.equal((html.match(/class="faq-item"/g) || []).length, FAQ_QUESTIONS.length);
   assert.match(html, /Bot controls and trading insights/);
@@ -52,14 +53,14 @@ test('help renders guide, searchable FAQ, and release history without future ide
 test('version stays in the footer while the header keeps page, theme, and refresh controls', () => {
   const props = { theme: 'dark', onToggleTheme: noAction, onUpdateResults: noAction, onStopRefresh: noAction, syncRequestPending: false, stopRequestPending: false };
   const help = render(DashboardHeader, { ...props, activePage: 'info', dashboardReady: false });
-  assert.match(help, /href="\/info"/);
+  assert.match(help, /href="\/trading\/info"/);
   assert.match(help, /aria-current="page"/);
   assert.ok(!help.includes(APP_VERSION));
   assert.doesNotMatch(help, /href="#/);
   const footer = render(DashboardFooter, { updated: '', showUpdates: false });
-  assert.match(footer, /href="\/info\/updates"/);
+  assert.match(footer, /href="\/trading\/info\/updates"/);
   assert.ok(footer.includes(APP_VERSION));
-  assert.match(help, />Light</);
+  assert.match(help, /Light<\/button>/);
   assert.doesNotMatch(help, /Update results/);
   const running = render(DashboardHeader, { ...props, activePage: 'info', sync: { running: true } });
   assert.match(running, /Updating\.\.\./);
@@ -76,7 +77,7 @@ test('direct help navigation works before dashboard data loads and does not trig
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: () => 'dark' } });
   try {
     const html = render(App);
-    assert.match(html, /Get to know Kalshi BTC/);
+    assert.match(html, /Get to know Tickline/);
     assert.match(html, /id="info\/updates"/);
     assert.doesNotMatch(html, /Connecting to the dashboard|Loading dashboard/);
     assert.equal(fetch.mock.calls.length, 0);
