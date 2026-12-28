@@ -480,7 +480,10 @@ statistics or send commands. Both themes use stronger text
 contrast, larger labels, and clearer table spacing. The landing page pairs a
 system serif with compact workspace tables. The workspace uses matte charcoal
 and crisp white surfaces, with blue, copper, and teal area accents and monospace
-prices and P/L. In sports, green marks results matching the selected Over or
+prices and P/L. Moderately rounded panels and controls share one shape scale
+across the home pages, Sports, and Trading. Short transitions respect reduced
+motion and keep live numbers and drag positions immediate.
+In sports, green marks results matching the selected Over or
 Under and red marks misses. Player and chart line labels support vertical
 dragging in 0.5 steps, with keyboard controls and custom filter menus.
 Minutes has a two-handle range from 0 to the player's maximum in the available

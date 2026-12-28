@@ -261,6 +261,13 @@ table columns in both themes. `terminal.css` applies monospace numeric styling
 and compact, flat surfaces. `home.css` owns the responsive editorial landing
 page and its sample rule table. System font stacks avoid external font requests.
 
+Shared shape tokens in `theme.css` use 12px panels, 7px controls, 10px menus,
+and 14px dialogs, with smaller inset and chart details. Tables keep their
+compact spacing; underline tabs stay square. Shared motion durations are
+130–240ms. Hover colors, menus, page changes, and dialogs ease into place;
+numbers and drag positions update immediately. Reduced-motion preferences
+disable these transitions.
+
 The shared home uses blue accents, Sports uses copper, and Trading uses teal.
 Both themes keep neutral surfaces and visible semantic colors. NBA results
 matching the selected Over or Under are green; misses are red. Selecting Under
