@@ -1,0 +1,50 @@
+/* The cursor preview is a small stat card; full records stay in game details. */
+.nba-game-tooltip {
+  position: fixed;
+  z-index: 1300;
+  width: min(252px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--panel-bg);
+  color: var(--text);
+  font: 12px var(--font-label);
+  box-shadow: 0 3px 12px var(--tooltip-shadow);
+}
+.nba-game-preview { padding: 12px 13px 0; }
+.nba-game-preview > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.nba-preview-player { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; }
+.nba-game-preview time { flex-shrink: 0; color: var(--muted); font-size: 10px; }
+.nba-preview-matchup { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.nba-preview-matchup .nba-opponent { font-size: 11px; gap: 6px; }
+.nba-preview-matchup .nba-opponent img { width: 20px; height: 20px; }
+.nba-preview-matchup > span:last-child { color: var(--muted); font-size: 10px; }
+.nba-preview-prop { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; }
+.nba-preview-prop > div:first-child { display: grid; gap: 3px; }
+.nba-preview-prop > div:first-child > span { color: var(--muted-strong); font-size: 10px; }
+.nba-preview-prop > div:first-child > strong { font-family: var(--font-mono); font-size: 32px; line-height: 1; font-weight: 500; letter-spacing: -.05em; color: var(--result-color); font-variant-numeric: tabular-nums; }
+.nba-preview-prop small { font-size: 11px; font-weight: 400; letter-spacing: 0; color: var(--muted-strong); }
+.nba-preview-comparison { display: grid; gap: 5px; text-align: right; }
+.nba-preview-comparison > span { font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+.nba-preview-comparison > strong { color: var(--result-color); font-size: 10px; font-weight: 400; }
+.nba-preview-facts { display: grid; grid-template-columns: .8fr 1fr 1.1fr; gap: 8px; border-block: 1px solid var(--row-border); padding: 9px 0; }
+.nba-preview-facts > div:not(:first-child) { text-align: right; }
+.nba-preview-facts dt { font-size: 9px; color: var(--muted); }
+.nba-preview-facts dd { margin-top: 4px; font-family: var(--font-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+.nba-preview-facts dd[data-result='W'] { color: var(--chart-positive); }
+.nba-preview-facts dd[data-result='L'] { color: var(--chart-negative); }
+.nba-preview-closing { padding: 9px 0; }
+.nba-preview-closing h4 { display: flex; justify-content: space-between; gap: 10px; font-size: 10px; font-weight: 400; color: var(--muted-strong); }
+.nba-preview-closing h4 > span { color: var(--muted); }
+.nba-preview-closing ul { display: grid; gap: 5px; padding-top: 7px; }
+.nba-preview-closing li { display: grid; grid-template-columns: minmax(0, 1fr) auto 49px; align-items: baseline; gap: 8px; font-size: 10px; }
+.nba-preview-closing li > span:first-child { overflow-wrap: anywhere; }
+.nba-preview-closing li > strong { font-family: var(--font-mono); font-weight: 500; }
+.nba-preview-closing li > span:last-child { font-family: var(--font-mono); text-align: right; color: var(--muted-strong); }
+.nba-preview-closing small, .nba-preview-closing > p { font-size: 9px; color: var(--muted); }
+.nba-preview-closing > p { margin-top: 6px; }
+.nba-game-preview > footer { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0 9px; border-top: 1px solid var(--row-border); font-size: 9px; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .nba-game-tooltip { animation: nba-preview-appear var(--duration-fast) var(--ease-out); } }
+@keyframes nba-preview-appear { from { opacity: 0; } to { opacity: 1; } }
