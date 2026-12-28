@@ -56,7 +56,7 @@ test('hub and sports research pages are independent of account or trading API re
   assert.match(home, /Enter Marketdesk/);
   assert.match(home, /live NBA stats and odds are not connected yet/i);
   const sports = render(SportsLandingPage);
-  assert.match(sports, /SPORTS RESEARCH/);
+  assert.match(sports, /Sports research/);
   assert.match(sports, /NBA betting/);
   assert.match(sports, /href="\/sports\/nba"/);
   assert.match(sports, /FICTIONAL PROFILE/);
