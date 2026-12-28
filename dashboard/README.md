@@ -169,12 +169,27 @@ stat, comparison line, filters, and selected game. `NbaPlayerBrowser`,
 individual sections. Chart bars and game-log buttons select the same game;
 bars support Enter and Space. Over/under percentages describe the filtered
 example games, including on-line results in the displayed sample count.
-Desktop uses a player browser, central chart, and filter sidebar. At narrower
-widths, filters move above the chart and the player list scrolls horizontally.
+Desktop uses a player browser, a narrower central chart, and a wider filter
+panel. The chart and filters share one grid row and stretch to the same height;
+home/away splits and the game log sit below them. Filters remain mounted while
+closing, with width, opacity, and slide transitions. Closed controls are inert
+and hidden from assistive technology. Reduced-motion preferences disable the
+transitions. At narrower widths, filters move above the chart and the player
+list scrolls horizontally.
 The compact desk uses custom Position and Location menus instead of native
 select popups. Menus support arrows, Home/End, type-ahead, Enter, Escape, and
 outside-click dismissal. `SelectMenu` and its shared styling live in `ui/` and
 `styles/ui.css`.
+
+Minutes uses two draggable endpoints instead of a minimum-only cutoff. Its
+scale runs from 0 to the selected player's highest minutes in the complete
+available profile log. The current logs are fictional examples. Last 5/10,
+location, and selected minutes do not change the scale maximum. Both endpoints
+are inclusive; handles cannot cross or leave the player's range. Keyboard
+controls work through the two labeled range inputs. Ranges are remembered per
+player while the desk is open; Reset restores 0 through that player's maximum.
+`lib/minutesRange.ts` owns limit and clamping logic, and `MinutesRangeSlider`
+owns the two-handle control.
 
 Drag a player's amber line box or the chart's line label vertically to change
 the same comparison line. Each 8 pixels changes it by 0.5, within 0–200.
