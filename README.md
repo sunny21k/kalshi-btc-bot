@@ -480,8 +480,9 @@ statistics or send commands. Both themes use stronger text
 contrast, larger labels, and clearer table spacing. The landing page pairs a
 system serif with compact workspace tables. The workspace uses matte charcoal
 and crisp white surfaces, with blue, copper, and teal area accents and monospace
-prices and P/L. Green and red indicate market movement, outcomes, and sports
-results over or under the comparison line.
+prices and P/L. In sports, green marks results matching the selected Over or
+Under and red marks misses. Player and chart line labels support vertical
+dragging in 0.5 steps, with keyboard controls and custom filter menus.
 
 The header includes an **Info & FAQ** page with a bot guide, searchable
 questions, and release history. A subtle footer link shows the version.

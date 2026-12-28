@@ -14,6 +14,7 @@ src/
     bots/                  Workspace, controls, health, risk notes
     home/                  Shared research hub, area selector, demo graphics
     sports/                Baseline NBA desk, player browser, filters, chart, game log
+    ui/                    Custom select menus, draggable lines, contextual images
     trading/               Marketdesk landing and existing trading entry points
     info/                  Product guide, searchable FAQ, releases
     layout/                Page links, header, bot sidebar, footer
@@ -170,6 +171,18 @@ bars support Enter and Space. Over/under percentages describe the filtered
 example games, including on-line results in the displayed sample count.
 Desktop uses a player browser, central chart, and filter sidebar. At narrower
 widths, filters move above the chart and the player list scrolls horizontally.
+The compact desk uses custom Position and Location menus instead of native
+select popups. Menus support arrows, Home/End, type-ahead, Enter, Escape, and
+outside-click dismissal. `SelectMenu` and its shared styling live in `ui/` and
+`styles/ui.css`.
+
+Drag a player's amber line box or the chart's line label vertically to change
+the same comparison line. Each 8 pixels changes it by 0.5, within 0–200.
+Arrow keys adjust by 0.5; Page Up/Down adjusts by 5. Pointer capture preserves
+the drag outside the box, and a cancelled gesture restores its starting value.
+Edits are remembered per profile/stat while the desk is open. Reset restores
+the current example line and filters. `LineScrubber` uses the shared bounds and
+drag/keyboard calculations in `lib/lineDrag.ts`.
 Help also works while the bot API is unavailable. Link directly to questions
 with `/trading/info/faq` or release history with `/trading/info/updates`. The quiet version link
 in the footer opens that history. Internal links use browser history without
@@ -228,14 +241,18 @@ and compact, flat surfaces. `home.css` owns the responsive editorial landing
 page and its sample rule table. System font stacks avoid external font requests.
 
 The shared home uses blue accents, Sports uses copper, and Trading uses teal.
-Both themes keep neutral surfaces and visible semantic colors: green for
-overs/profit and red for unders/loss. NBA charts, value labels, and game-log
-results share the same comparison; exact-line results use amber. A blank line
+Both themes keep neutral surfaces and visible semantic colors. NBA results
+matching the selected Over or Under are green; misses are red. Selecting Under
+flips the chart, labels, legend, and game-log colors together. Trading uses
+green for profit and red for loss. Exact-line results use amber. A blank line
 leaves the chart neutral instead of marking games as unders. Brand accent,
 tint, and foreground tokens live alongside the shared palette in `theme.css`.
 Split headings inherit their parent text color in both themes. The NBA desk
 uses neutral charcoal/white surfaces; brand accents stay on navigation and
 controls, with green/red reserved for result comparisons.
+Small basketball, Bitcoin, player, and ledger illustrations are local SVG
+assets under `public/illustrations/`, rendered through `SubjectImage` with
+fixed dimensions and decorative alt text beside descriptive labels.
 
 The Marketdesk landing uses a native trading-interface hero, the trading brand
 mark, and three local interactive examples in
