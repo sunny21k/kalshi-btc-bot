@@ -190,14 +190,20 @@ controls work through the two labeled range inputs. Ranges are remembered per
 player while the desk is open; Reset restores 0 through that player's maximum.
 `lib/minutesRange.ts` owns limit and clamping logic, and `MinutesRangeSlider`
 owns the two-handle control.
+Controls use whole minutes. A fractional recorded maximum rounds up for the
+slider limit so the default range still includes that game. Recorded minutes
+and statistical averages retain their original precision.
 
 Drag a player's amber line box or the chart's line label vertically to change
-the same comparison line. Each 8 pixels changes it by 0.5, within 0–200.
-Arrow keys adjust by 0.5; Page Up/Down adjusts by 5. Pointer capture preserves
+the same comparison line. Each 8 pixels changes it by 1, within 0–200.
+Arrow keys adjust by 1; Page Up/Down adjusts by 5. Pointer capture preserves
 the drag outside the box, and a cancelled gesture restores its starting value.
 Edits are remembered per profile/stat while the desk is open. Reset restores
 the current example line and filters. `LineScrubber` uses the shared bounds and
 drag/keyboard calculations in `lib/lineDrag.ts`.
+Research line inputs, defaults, and drag values are whole numbers. All drag
+controls use the standard arrow cursor. The narrower middle panel has a shorter
+chart, an inline averages row, and a compact two-column filter form.
 Help also works while the bot API is unavailable. Link directly to questions
 with `/trading/info/faq` or release history with `/trading/info/updates`. The quiet version link
 in the footer opens that history. Internal links use browser history without
