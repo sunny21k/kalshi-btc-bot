@@ -174,8 +174,9 @@ playoff rows supplied by the provider; preseason rows are used only for a
 selected preseason matchup. Only games before the selected matchup's tipoff
 are used. A missing history remains empty with an explanation.
 The default window is Last 20. Presets, custom counts, and Max apply to the
-selected season scope; Max keeps every available recorded game, with no chart
-cap. Year-only season buttons display actual NBA year pairs relative to the
+selected season scope; every sample, including Max, is capped at the most recent
+200 observations. Full source histories remain available for H2H, rest context,
+and slider bounds. Year-only season buttons display actual NBA year pairs relative to the
 selected matchup; All loads the available career. Season requests use distinct cache keys;
 responses reporting another season are rejected. Season changes cancel stale
 requests and clear the selected game details. Charts keep every bar within the available panel width, including Max.
@@ -254,7 +255,9 @@ Desktop uses a 256px player browser (240px on smaller desktops), a central
 chart, and a filter drawer. The browser uses larger player names, 36px photos,
 game headers, and search/date controls, with its independent list scrolling retained.
 The compact drawer uses inline labels, 26px segmented controls, year-only
-season buttons plus All, 5/10/20/Max presets, and a +/- custom game count (1–5000).
+season buttons plus All, 5/10/20/Max presets, and a +/- custom game count (1–200).
+Max and held button changes obey the same 200-game limit. Filter tiles fit three
+per row; their controls still expand across the full drawer width.
 Holding either count button makes an immediate single step, pauses for 420ms,
 then accelerates with a capped rate (at most four games per 140ms repeat).
 Release, cancellation, blur, hiding the page, boundaries, and unmount stop repeat
@@ -275,7 +278,10 @@ Home/away splits and the game log sit below the chart.
 `content/nbaTeamColors.ts` holds configurable display colors for all 30 teams
 and common ESPN abbreviation aliases. Roster headings, selected player rows,
 photo borders, and opponent labels share these accents. The selected player's
-team logo appears next to their photo, with a team-code fallback if missing.
+56px photo anchors the header; a smaller team logo sits with the team name below
+the player's name, with a team-code fallback if missing. The hit-rate block uses
+a prominent percentage and readable matched / total figures, switching to a
+full-width strip when the chart is narrow.
 Prop outcomes retain
 their Over/Under colors.
 Below Location, a thin divider introduces a searchable filter browser. Larger
@@ -290,8 +296,9 @@ the complete selected history. It applies alongside Minutes/Location after the
 selected lookback. Missing FGA is excluded only when a range restriction is active;
 unavailable controls are disabled. Defense-versus-position ranks are explicitly
 unavailable until an opponent defensive-data source is connected.
-Applied filter tags above the chart show the selected season, sample, comparison
-line, location, H2H, minutes, B2B, and FGA restrictions. Each X removes only its
+Applied filter tags above the chart show the selected season, sample, location,
+H2H, minutes, B2B, and FGA restrictions. Comparison lines stay in the Line control
+and chart rather than becoming Applied tags. Each X removes only its
 filter: season expands to All, game count to Max, ranges to their full extent,
 and optional restrictions to off. Clearing the season preserves active minutes
 and both FGA bounds while switching the data scope. Reset restores the defaults.
