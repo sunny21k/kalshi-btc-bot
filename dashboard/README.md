@@ -175,14 +175,19 @@ selected season; Max keeps every available recorded game, with no chart or
 query cap. Current/Previous season buttons display actual NBA year pairs
 relative to the selected matchup. Season requests use distinct cache keys;
 responses reporting another season are rejected. Season changes cancel stale
-requests and clear the selected game details. Long Max charts scroll
-horizontally so opponent labels remain readable.
+requests and clear the selected game details. Charts keep every bar within the available panel width, including Max.
+The SVG uses the measured container width; increasing the game count narrows
+the bars rather than expanding the plot. Up to 50 games, axis labels thin
+out to avoid overlap. Above 50 games, team/date axis labels and crowded value
+labels are hidden; full details remain available through hover, keyboard
+focus, the selected-game view, and the game log.
 
 H2H resolves the opponent from the selected player's team and matchup, then
 matches game logs by provider team ID. It filters opponent history before
 applying Last 5/10/20; minutes and location still apply afterward. H2H is
 unavailable without a valid scheduled opponent. `lib/nbaFilters.ts` owns season
-labels, opponent resolution, and rail sizing helpers.
+labels and opponent resolution. `lib/nbaChartLayout.ts` owns fitted chart
+slots and density-aware axis labels.
 
 The Minutes disclosure starts collapsed and shows the active range in its
 header. Clicking it reveals the two-ended half-minute slider with a grid-row
@@ -190,11 +195,11 @@ transition; collapsed controls are inert. Reduced motion disables transitions.
 Minute ranges are remembered separately for each player and season. Reset
 restores Last 20, the current season, all opponents, and full minute bounds.
 
-The left rail is capped to the actual space below its viewport position.
-Its game list flexes within the header, date controls, and footer, with its own
-keyboard-focusable scroll region. Resizing or scrolling the page recomputes
-the cap in `useSidebarViewport`; normal document scrolling and scroll chaining
-remain enabled. No global wheel handlers intercept page navigation.
+The left rail retains its original taller list: up to 70dvh, capped at
+760px on desktop, and 390px on small screens. Its keyboard-focusable game
+list scrolls independently, with normal document scrolling and scroll chaining
+remaining available. There is no dynamically shortened outer-panel height or
+reserved scrollbar gutter. No global wheel handlers intercept navigation.
 
 Manual comparison lines start blank; sportsbook odds and closing lines are
 not connected or inferred. Provider data is never replaced by demo stats.
