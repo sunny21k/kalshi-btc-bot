@@ -1,6 +1,6 @@
 export const LINE_MIN = 0;
 export const LINE_MAX = 200;
-export const LINE_STEP = 1;
+export const LINE_STEP = .5;
 export const LINE_DRAG_PIXELS = 8;
 
 export function snapLine(value: number) {

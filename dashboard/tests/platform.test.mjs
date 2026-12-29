@@ -89,9 +89,10 @@ test('NBA research calculations respect the recent window, minutes, location and
 });
 
 test('empty filters and blank/invalid lines never invent zero averages or comparison results', () => {
-  for (const value of ['', ' ', '-1', 'bad', 'Infinity', '201', '24.5']) assert.equal(parseResearchLine(value), null);
+  for (const value of ['', ' ', '-1', 'bad', 'Infinity', '201', '24.2']) assert.equal(parseResearchLine(value), null);
   assert.equal(parseResearchLine('0'), 0);
   assert.equal(parseResearchLine('25'), 25);
+  assert.equal(parseResearchLine('24.5'), 24.5);
   const empty = researchSummary([], 'points', null);
   assert.equal(empty.average, null);
   assert.equal(empty.averageMinutes, null);

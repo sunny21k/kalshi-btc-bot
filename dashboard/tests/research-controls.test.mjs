@@ -45,9 +45,9 @@ test('Under game-log results use the same match and miss classification as the c
   assert.equal((html.match(/<tr[^>]*data-outcome="push"/g) ?? []).length, 1);
 });
 
-test('vertical line drags move in whole-number steps, ignore jitter, and stop at the supported bounds', () => {
-  assert.equal(lineFromDrag(25, -16), 27);
-  assert.equal(lineFromDrag(25, 16), 23);
+test('vertical line drags move in half-point steps, ignore jitter, and stop at the supported bounds', () => {
+  assert.equal(lineFromDrag(25, -16), 26);
+  assert.equal(lineFromDrag(25, 16), 24);
   assert.equal(lineFromDrag(25, 7), 25);
   assert.equal(lineFromDrag(25, -7), 25);
   assert.equal(lineFromDrag(24.2, 0), 24);
@@ -56,9 +56,9 @@ test('vertical line drags move in whole-number steps, ignore jitter, and stop at
   assert.equal(lineFromDrag(100, -10000), 200);
 });
 
-test('keyboard line adjustments use the same bounds and whole-number units as dragging', () => {
-  assert.equal(lineFromKey(25, 'ArrowUp'), 26);
-  assert.equal(lineFromKey(25, 'ArrowDown'), 24);
+test('keyboard line adjustments use the same bounds and half-point units as dragging', () => {
+  assert.equal(lineFromKey(25, 'ArrowUp'), 25.5);
+  assert.equal(lineFromKey(25, 'ArrowDown'), 24.5);
   assert.equal(lineFromKey(25, 'PageUp'), 30);
   assert.equal(lineFromKey(25, 'PageDown'), 20);
   assert.equal(lineFromKey(25, 'Home'), 0);

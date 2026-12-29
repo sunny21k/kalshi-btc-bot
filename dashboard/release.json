@@ -1,15 +1,16 @@
 {
-  "version": "1.5.6",
-  "sourceHash": "688b132ba35da2189cf1ba73bae50ddea65211b8be06b5afa41d2133f78112fc",
+  "version": "1.5.7",
+  "sourceHash": "07b2c1a6721cf8ebcd8b79c6d14d3d804091381c1cfeb3a2fea5fdf3eda847af",
   "releases": [
     {
-      "version": "1.5.6",
+      "version": "1.5.7",
       "date": "2026-12-29",
       "title": "Dashboard update",
       "changes": [
+        "Restored 0.5 increments for research lines and minutes, including drag, keyboard, manual input, and step buttons.",
         "Changed number-drag controls to the hand pointer and restored half of the middle panel's previous size reduction.",
         "Made the middle research panel narrower and substantially shortened the chart and player header.",
-        "Switched research line and minutes controls to whole numbers and removed decorative drag arrows.",
+        "Removed decorative drag arrows from research controls.",
         "Narrowed the main chart, widened the filter panel to match its height, and tightened the spacing between game bars.",
         "Replaced the minimum-minutes cutoff with a two-handle range from zero to the selected player's maximum in the available log.",
         "Added filter-panel open and close transitions with reduced-motion support and keyboard-safe hidden controls.",

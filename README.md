@@ -482,7 +482,7 @@ system serif with compact workspace tables. The workspace uses matte charcoal
 and crisp white surfaces, with blue, copper, and teal area accents and monospace
 prices and P/L. In sports, green marks results matching the selected Over or
 Under and red marks misses. Player and chart line labels support vertical
-dragging in whole-number steps, with keyboard controls and custom filter menus.
+dragging in 0.5 steps, with keyboard controls and custom filter menus.
 Minutes has a two-handle range from 0 to the player's maximum in the available
 example log. The wider filter panel matches the chart height and animates when
 opened or closed.

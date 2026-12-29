@@ -25,7 +25,7 @@ export function LineScrubber({ value, label, unit, onChange, onStart, compact = 
   }, []);
 
   return (
-    <button type="button" role="slider" className={`line-scrubber${compact ? ' line-scrubber-compact' : ''}`} disabled={value === null} aria-label={label} aria-orientation="vertical" aria-valuemin={LINE_MIN} aria-valuemax={LINE_MAX} aria-valuenow={value ?? undefined} aria-valuetext={value === null ? 'Enter a comparison line' : `${String(value)}${unit ? ` ${unit}` : ''}; drag up or down`} title="Drag up to raise the line, down to lower it. Arrow keys adjust by 1." data-dragging={dragging} onPointerDown={event => {
+    <button type="button" role="slider" className={`line-scrubber${compact ? ' line-scrubber-compact' : ''}`} disabled={value === null} aria-label={label} aria-orientation="vertical" aria-valuemin={LINE_MIN} aria-valuemax={LINE_MAX} aria-valuenow={value ?? undefined} aria-valuetext={value === null ? 'Enter a comparison line' : `${String(value)}${unit ? ` ${unit}` : ''}; drag up or down`} title="Drag up to raise the line, down to lower it. Arrow keys adjust by 0.5." data-dragging={dragging} onPointerDown={event => {
       if (value === null || event.button !== 0 || drag.current) return;
       event.preventDefault();
       event.currentTarget.focus();
