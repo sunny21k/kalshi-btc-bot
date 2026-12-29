@@ -475,9 +475,10 @@ The `/sports/nba` workspace loads daily NBA matchups, both team rosters, and
 selected-player game logs from public ESPN feeds. Player photos use the headshot
 URLs returned by the roster feed, with silhouettes for missing or failed images.
 Utility icons use monochrome silhouettes. Sportsbook odds are not connected; comparison lines
-are entered manually. Filters include Last 5/10/20, Max for the selected
-season, current/previous seasons, and H2H against the upcoming opponent.
-Minutes expands from a compact disclosure; the game rail and page scroll
+are entered manually. Filters include preset/custom game counts, Max, year-only
+season choices plus All available seasons, and H2H against the upcoming opponent.
+Searchable group tabs organize expandable filter tiles; applied tags above the
+chart each have an X to remove their restriction. The game rail and page scroll
 independently. Hover or focus a chart bar for
 game dates, opponents, minutes, prop results, scores, and margins; click it to
 keep the details below the chart. Opponent logos and dates appear under each

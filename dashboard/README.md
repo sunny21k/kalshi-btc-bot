@@ -173,10 +173,10 @@ DNP rows are excluded. Competitive logs include regular-season, play-in, and
 playoff rows supplied by the provider; preseason rows are used only for a
 selected preseason matchup. Only games before the selected matchup's tipoff
 are used. A missing history remains empty with an explanation.
-The default window is Last 20. Last 5, Last 10, Last 20, and Max apply to the
-selected season; Max keeps every available recorded game, with no chart or
-query cap. Current/Previous season buttons display actual NBA year pairs
-relative to the selected matchup. Season requests use distinct cache keys;
+The default window is Last 20. Presets, custom counts, and Max apply to the
+selected season scope; Max keeps every available recorded game, with no chart
+cap. Year-only season buttons display actual NBA year pairs relative to the
+selected matchup; All loads the available career. Season requests use distinct cache keys;
 responses reporting another season are rejected. Season changes cancel stale
 requests and clear the selected game details. Charts keep every bar within the available panel width, including Max.
 The SVG uses the measured container width; increasing the game count narrows
@@ -192,9 +192,9 @@ unavailable without a valid scheduled opponent. `lib/nbaFilters.ts` owns season
 labels and opponent resolution. `lib/nbaChartLayout.ts` owns fitted chart
 slots and density-aware axis labels.
 
-The Minutes disclosure starts collapsed and shows the active range in its
-header. Clicking it reveals the two-ended half-minute slider with a grid-row
-transition; collapsed controls are inert. Reduced motion disables transitions.
+The Minutes tile shows its active range. Clicking it opens the two-ended
+half-minute slider; closed tile controls are hidden and cannot receive focus.
+Reduced motion disables reveal animations.
 Minute ranges are remembered separately for each player and season. Reset
 restores Last 20, the current season, all opponents, and full minute bounds.
 
@@ -253,12 +253,17 @@ Desktop uses a 256px player browser (240px on smaller desktops), a central
 chart, and a filter drawer. The browser uses larger player names, 36px photos,
 game headers, and search/date controls, with its independent list scrolling retained.
 The compact drawer uses inline labels, 28px segmented controls, year-only
-season buttons, L5/L10/L20/Max samples, and All/H2H opponent choices. Over/Under
+season buttons plus All, 5/10/20/Max presets, and a +/- custom game count (1–5000).
+All seasons discovers the player's available NBA seasons from the provider and
+loads them with at most three parallel requests, progress updates, cancellation,
+and an explicit warning if any season fails. Histories keep pre-tipoff bounds,
+deduplicate event IDs, and reindex selection IDs after chronological merging.
+Over/Under
 shares a row with the half-step comparison line; Location uses All/Home/Away
 segments. The amber line field accepts a typed value; pressing + on an empty
 field starts a manual 0.5 line and reveals the chart's drag handle. Player hit
 counts use a compact matched / total format, and roster rows have subtle dividers.
-Minutes and the matching-game summary stay anchored at the bottom.
+The matching-game summary stays anchored at the bottom.
 The drawer stretches to the chart's height when shown beside it; its controls
 scroll internally if needed. Stacked layouts keep their natural height.
 Home/away splits and the game log sit below the chart.
@@ -266,13 +271,22 @@ Home/away splits and the game log sit below the chart.
 and common ESPN abbreviation aliases. Roster headings, selected player rows,
 photo borders, and opponent labels share these accents; prop outcomes retain
 their Over/Under colors.
-Below Location, a thin divider introduces Game context. Player B2B filters
+Below Location, a thin divider introduces a searchable filter browser. Larger
+All filters / Matchups / Workload / Shots tabs group clickable Minutes, Player
+B2B, Head to head, FGA, and Defense / position tiles. Each available tile opens
+its controls without changing its value. Active values stay marked on tiles,
+including when switching categories or collapsing the drawer. Player B2B filters
 consecutive calendar-date appearances using the complete unfiltered player log,
 not the team's schedule. The FGA minimum uses recorded field-goal attempts and
 is remembered per player/season. It applies alongside Minutes/Location after
 the selected lookback. Missing FGA is excluded only when a minimum is active;
 unavailable controls are disabled. Defense-versus-position ranks are explicitly
 unavailable until an opponent defensive-data source is connected.
+Applied filter tags above the chart show the selected season, sample, comparison
+line, location, H2H, minutes, B2B, and FGA restrictions. Each X removes only its
+filter: season expands to All, game count to Max, ranges to their full extent,
+and optional restrictions to off. Clearing the season preserves active minutes
+and FGA settings while switching the data scope. Reset restores the defaults.
 Filters remain mounted while
 closing, with width, opacity, and slide transitions. Closed controls are inert
 and hidden from assistive technology. Reduced-motion preferences disable the
@@ -306,7 +320,7 @@ a blank comparison line and the filters for real roster players. `LineScrubber` 
 drag/keyboard calculations in `lib/lineDrag.ts`.
 Research line inputs, defaults, and drag values use 0.5 increments. All drag
 controls use the hand pointer cursor. The middle panel has an inline averages
-row and a compact two-column filter form.
+row and a compact filter drawer with grouped, expandable controls.
 Help also works while the bot API is unavailable. Link directly to questions
 with `/trading/info/faq` or release history with `/trading/info/updates`. The quiet version link
 in the footer opens that history. Internal links use browser history without
