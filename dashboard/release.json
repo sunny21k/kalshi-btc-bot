@@ -1,17 +1,19 @@
 {
-  "version": "1.5.4",
-  "sourceHash": "c9319e3130827ad59a4d49b165e8d98c4835c3c6d7fdec90a34694ead63e49bc",
+  "version": "1.5.5",
+  "sourceHash": "93b6704bdfd1ce2a94665a2ff733816594139b4308820919670ff50b6308edef",
   "releases": [
     {
-      "version": "1.5.4",
+      "version": "1.5.5",
       "date": "2026-12-29",
       "title": "Dashboard update",
       "changes": [
+        "Made the middle research panel narrower and substantially shortened the chart and player header.",
+        "Switched research line and minutes controls to whole numbers, removed drag arrows, and kept the standard mouse cursor while dragging.",
         "Narrowed the main chart, widened the filter panel to match its height, and tightened the spacing between game bars.",
         "Replaced the minimum-minutes cutoff with a two-handle range from zero to the selected player's maximum in the available log.",
         "Added filter-panel open and close transitions with reduced-motion support and keyboard-safe hidden controls.",
         "Compacted the NBA desk and replaced native Position and Location dropdowns with custom menus.",
-        "Added draggable player and chart comparison lines, with half-point steps and keyboard controls.",
+        "Added draggable player and chart comparison lines with keyboard controls.",
         "Made green represent results matching the selected Over or Under; switching sides flips chart, legend, and game-log colors together.",
         "Added small local basketball, Bitcoin, player, and ledger illustrations.",
         "Renamed the sports and trading areas Baseline and Marketdesk, and made split headings use the surrounding text color.",
