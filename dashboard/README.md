@@ -141,7 +141,7 @@ area has its own name, native vector logo, context navigation, title, and favico
 | --- | --- | --- |
 | Crossline | `/` | Shared home and area selection |
 | Baseline | `/sports` | Sports research desk, starting with NBA betting |
-| NBA research | `/sports/nba` | Daily matchups, team rosters, L5/L10 game logs, manual comparison lines |
+| NBA research | `/sports/nba` | Daily matchups, team rosters, season/H2H filters, manual comparison lines |
 | Marketdesk | `/trading` | Trading research and bot landing |
 | Bots | `/trading/bots` | Existing paper and live bot workspace |
 | Live market | `/trading/live` | Existing BTC monitor |
@@ -166,8 +166,36 @@ The first game opens by default; other matchups stay available below it.
 Roster loading is limited to four simultaneous requests, with per-team errors
 and retry controls. Selecting a player fetches their season game log. Dates,
 scores, minutes, points, rebounds, assists, and made threes come from the feed;
-DNP rows and other season types are excluded. Only games before the selected
-matchup's tipoff are used. A missing history remains empty with an explanation.
+DNP rows are excluded. Competitive logs include regular-season, play-in, and
+playoff rows supplied by the provider; preseason rows are used only for a
+selected preseason matchup. Only games before the selected matchup's tipoff
+are used. A missing history remains empty with an explanation.
+The default window is Last 20. Last 5, Last 10, Last 20, and Max apply to the
+selected season; Max keeps every available recorded game, with no chart or
+query cap. Current/Previous season buttons display actual NBA year pairs
+relative to the selected matchup. Season requests use distinct cache keys;
+responses reporting another season are rejected. Season changes cancel stale
+requests and clear the selected game details. Long Max charts scroll
+horizontally so opponent labels remain readable.
+
+H2H resolves the opponent from the selected player's team and matchup, then
+matches game logs by provider team ID. It filters opponent history before
+applying Last 5/10/20; minutes and location still apply afterward. H2H is
+unavailable without a valid scheduled opponent. `lib/nbaFilters.ts` owns season
+labels, opponent resolution, and rail sizing helpers.
+
+The Minutes disclosure starts collapsed and shows the active range in its
+header. Clicking it reveals the two-ended half-minute slider with a grid-row
+transition; collapsed controls are inert. Reduced motion disables transitions.
+Minute ranges are remembered separately for each player and season. Reset
+restores Last 20, the current season, all opponents, and full minute bounds.
+
+The left rail is capped to the actual space below its viewport position.
+Its game list flexes within the header, date controls, and footer, with its own
+keyboard-focusable scroll region. Resizing or scrolling the page recomputes
+the cap in `useSidebarViewport`; normal document scrolling and scroll chaining
+remain enabled. No global wheel handlers intercept page navigation.
+
 Manual comparison lines start blank; sportsbook odds and closing lines are
 not connected or inferred. Provider data is never replaced by demo stats.
 `content/nbaDemo.ts` remains an explicit fixture for component tests.
@@ -227,11 +255,11 @@ outside-click dismissal. `SelectMenu` and its shared styling live in `ui/` and
 
 Minutes uses two draggable endpoints instead of a minimum-only cutoff. Its
 scale runs from 0 to the selected player's highest minutes in the complete
-available season log. Last 5/10,
+available season log. Lookback, H2H,
 location, and selected minutes do not change the scale maximum. Both endpoints
 are inclusive; handles cannot cross or leave the player's range. Keyboard
 controls work through the two labeled range inputs. Ranges are remembered per
-player while the desk is open; Reset restores 0 through that player's maximum.
+player and season while the desk is open; Reset restores the full range.
 `lib/minutesRange.ts` owns limit and clamping logic, and `MinutesRangeSlider`
 owns the two-handle control.
 Controls use half-minute steps. A fractional recorded maximum rounds up to the next half-minute for the

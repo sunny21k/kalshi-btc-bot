@@ -19,7 +19,7 @@ function elements(element) {
 }
 
 function filterProps(overrides = {}) {
-  return { lineInput: '25', window: 10, minutesRange: [0, 38], maximumMinutes: 38, location: 'all', side: 'over', onLineChange() {}, onWindowChange() {}, onMinutesChange() {}, onLocationChange() {}, onSideChange() {}, onReset() {}, onClose() {}, ...overrides };
+  return { lineInput: '25', window: 20, season: 'current', currentSeason: 2027, h2h: false, opponent: null, matchingGames: 10, minutesRange: [0, 38], maximumMinutes: 38, location: 'all', side: 'over', onLineChange() {}, onWindowChange() {}, onSeasonChange() {}, onH2hChange() {}, onMinutesChange() {}, onLocationChange() {}, onSideChange() {}, onReset() {}, onClose() {}, ...overrides };
 }
 
 test('sports workspace exposes the player browser, interactive chart and working filter panel without trading controls', () => {
@@ -82,7 +82,7 @@ test('controlled filters show effective selections and propagate the selected wi
   const calls = [];
   const controls = elements(NbaFilters(filterProps({ window: 5, minutesRange: [20, 35], side: 'under', onWindowChange: value => calls.push(['window', value]), onMinutesChange: value => calls.push(['minutes', value]) })));
   const buttons = controls.filter(node => node.type === 'button');
-  const last5 = buttons.find(node => node.props.children?.[0] === 'Last ' && node.props.children?.[1] === 5);
+  const last5 = buttons.find(node => node.props.children === 'Last 5');
   assert.equal(last5.props['aria-pressed'], true);
   last5.props.onClick();
   const minutes = controls.find(node => Array.isArray(node.props.value));
