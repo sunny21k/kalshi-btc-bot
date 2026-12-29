@@ -472,7 +472,11 @@ The root page (`/`) is **Crossline**, a shared home for Sports research and
 Trading. **Baseline** at `/sports` opens a research desk with a player browser,
 central game chart, filters, and game log, starting with NBA betting research.
 The `/sports/nba` workspace uses clearly labeled fictional
-profiles, not live NBA stats or sportsbook odds. **Marketdesk** at `/trading`
+profiles, not live NBA stats or sportsbook odds. Hover or focus a chart bar for
+game dates, opponents, minutes, prop results, scores, and margins; click it to
+keep the details below the chart. Opponent logos and dates appear under each
+bar and in the game log. Missing sportsbook closing lines are labeled rather
+than inferred from the editable comparison line. **Marketdesk** at `/trading`
 contains the existing trading landing, `/trading/bots`, `/trading/live`, and
 `/trading/info`. Each area has a distinct logo and name. Old `/bots`, `/live`,
 and `/info/*` links still work. The shared and sports pages do not load bot

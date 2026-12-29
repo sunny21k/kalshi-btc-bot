@@ -6,7 +6,7 @@ import { loadModule } from './helpers/load-module.mjs';
 
 const { NbaFilters } = await loadModule('../../src/components/sports/NbaFilters.tsx');
 const { NbaPlayerSummary } = await loadModule('../../src/components/sports/NbaPlayerSummary.tsx');
-const { NbaStatChart } = await loadModule('../../src/components/sports/NbaStatChart.tsx');
+const { NbaChartPlot } = await loadModule('../../src/components/sports/NbaStatChart.tsx');
 const { NbaGameLog } = await loadModule('../../src/components/sports/NbaGameLog.tsx');
 const { NbaResearchPage } = await loadModule('../../src/components/sports/NbaResearchPage.tsx');
 const { NBA_DEMO_PROFILES } = await loadModule('../../src/content/nbaDemo.ts');
@@ -52,7 +52,7 @@ test('empty or missing comparison data never becomes a zero percent success clai
 
 test('selecting chart bars works with click, Enter and Space, while other keys do not change the game', () => {
   const calls = [], prevented = [];
-  const chart = NbaStatChart({ games: profile.games, metric: 'points', line: 24.5, variant: 'workspace', selectedGame: 3, onSelectGame: value => calls.push(value) });
+  const chart = NbaChartPlot({ games: profile.games, metric: 'points', line: 24.5, variant: 'workspace', selectedGame: 3, onSelectGame: value => calls.push(value) });
   const bars = elements(chart).filter(node => node.props.role === 'button');
   assert.equal(bars.length, 10);
   assert.equal(bars.filter(bar => bar.props['aria-pressed']).length, 1);

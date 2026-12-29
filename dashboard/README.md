@@ -169,6 +169,26 @@ stat, comparison line, filters, and selected game. `NbaPlayerBrowser`,
 individual sections. Chart bars and game-log buttons select the same game;
 bars support Enter and Space. Over/under percentages describe the filtered
 example games, including on-line results in the displayed sample count.
+Hovering or focusing a bar opens `NbaGameTooltip` with the selected statistic,
+game date, opponent, minutes, final score, and winning/losing margin from the
+player's team perspective. The preview stays inside the viewport, supports
+Escape, and remains visible when the pointer moves onto it. Click, Enter, or
+Space selects the game and opens the same details below the chart; the game
+log selects the same view. Previewing does not change the selected game.
+Opponent logos, home/away matchup labels, and calendar dates sit below each
+bar. `NbaGameDetails` shares the content between the preview and selected view.
+
+`NbaGame` accepts optional date, opponent, score, and metric-specific sportsbook
+closing quotes. Missing fields say they were not recorded. Closing quotes keep
+their book name, line, Over/Under odds, and recorded/example source; the editable
+comparison line never substitutes for a sportsbook closing line. The fixtures
+include explicitly synthetic dates and scores and **no invented sportsbook
+quotes**. A statistics/odds feed is still needed for real research.
+`lib/nbaGameDetails.ts` owns date, score, quote, and preview placement helpers.
+Team logos are cached locally under `public/teams/nba/` from the
+[NBA team directory](https://www.nba.com/teams); `content/nbaTeams.ts` maps the
+available codes to names and local files, without runtime CDN requests.
+
 Desktop uses a player browser, a narrower central chart, and a wider filter
 panel. The chart and filters share one grid row and stretch to the same height;
 home/away splits and the game log sit below them. Filters remain mounted while
