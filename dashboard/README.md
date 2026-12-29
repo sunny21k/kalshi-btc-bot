@@ -141,7 +141,7 @@ area has its own name, native vector logo, context navigation, title, and favico
 | --- | --- | --- |
 | Crossline | `/` | Shared home and area selection |
 | Baseline | `/sports` | Sports research desk, starting with NBA betting |
-| NBA research | `/sports/nba` | L5/L10 game logs, example lines, minutes/location filters |
+| NBA research | `/sports/nba` | Daily matchups, team rosters, L5/L10 game logs, manual comparison lines |
 | Marketdesk | `/trading` | Trading research and bot landing |
 | Bots | `/trading/bots` | Existing paper and live bot workspace |
 | Live market | `/trading/live` | Existing BTC monitor |
@@ -153,14 +153,29 @@ description, and favicon. `/bots`, `/live`, and `/info/*` remain valid aliases
 for existing bookmarks; new links use the `/trading` paths. Unknown sports or
 trading routes show a not-found page and never load bot data.
 
-The sports area currently uses **fictional, explicitly labeled example data**.
-No live NBA statistics, player rosters, bookmaker odds, or sports wagering
-integration is connected. `content/nbaDemo.ts` owns the example profiles;
-`lib/nbaResearch.ts` calculates comparisons from the displayed games. Above,
-below, and on-line outcomes are separate. Empty filters and invalid lines stay
-empty rather than becoming zero-valued results. Other sports can be added under
-`/sports` without changing the trading workspace. Visiting Sports, the shared
-home, or the trading landing does not poll the bot API or start trading.
+The sports area reads public ESPN JSON feeds for NBA schedules, team rosters,
+and player game logs. `api/nba.ts` handles public, credential-free requests,
+10-second timeouts, a bounded five-minute cache, and explicit refreshes.
+`lib/nbaFeed.ts` normalizes provider data into the shared sports types.
+The date defaults to New York today, with previous/next-day navigation.
+Each matchup expands into both team rosters; search checks player and team
+names. All supplied players are shown, including reported injury statuses.
+Rosters are not confirmed lineups or a list of players with sportsbook props.
+The first game opens by default; other matchups stay available below it.
+
+Roster loading is limited to four simultaneous requests, with per-team errors
+and retry controls. Selecting a player fetches their season game log. Dates,
+scores, minutes, points, rebounds, assists, and made threes come from the feed;
+DNP rows and other season types are excluded. Only games before the selected
+matchup's tipoff are used. A missing history remains empty with an explanation.
+Manual comparison lines start blank; sportsbook odds and closing lines are
+not connected or inferred. Provider data is never replaced by demo stats.
+`content/nbaDemo.ts` remains an explicit fixture for component tests.
+Sports requests never call account, order, or trading endpoints.
+Data sources: [ESPN NBA schedule](https://www.espn.com/nba/schedule) and
+[public roster JSON](https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/2/roster).
+No API keys are needed for this prototype. A paid-provider adapter belongs in
+the backend so future BALLDONTLIE or odds API keys stay out of client bundles.
 
 `/sports` opens the research desk directly; `/sports/nba` opens the same NBA
 workspace with its own page title. `NbaResearchPage` owns the selected profile,
@@ -168,7 +183,7 @@ stat, comparison line, filters, and selected game. `NbaPlayerBrowser`,
 `NbaPlayerSummary`, `NbaFilters`, `NbaStatChart`, and `NbaGameLog` render the
 individual sections. Chart bars and game-log buttons select the same game;
 bars support Enter and Space. Over/under percentages describe the filtered
-example games, including on-line results in the displayed sample count.
+recorded games, including on-line results in the displayed sample count.
 Hovering or focusing a bar opens `NbaGameTooltip` with the selected statistic,
 game date, opponent, minutes, final score, and winning/losing margin from the
 player's team perspective. The preview stays inside the viewport, supports
@@ -189,29 +204,30 @@ immediate.
 `NbaGame` accepts optional date, opponent, score, and metric-specific sportsbook
 closing quotes. Missing fields say they were not recorded. Closing quotes keep
 their book name, line, Over/Under odds, and recorded/example source; the editable
-comparison line never substitutes for a sportsbook closing line. The fixtures
-include explicitly synthetic dates and scores and **no invented sportsbook
-quotes**. A statistics/odds feed is still needed for real research.
+comparison line never substitutes for a sportsbook closing line. Test fixtures
+retain explicitly synthetic dates and scores. Real player records have no sportsbook quotes until an odds source is connected.
 `lib/nbaGameDetails.ts` owns date, score, quote, and preview placement helpers.
-Team logos are cached locally under `public/teams/nba/` from the
-[NBA team directory](https://www.nba.com/teams); `content/nbaTeams.ts` maps the
-available codes to names and local files, without runtime CDN requests.
+Example fixtures use NBA logos cached under `public/teams/nba/`. Recorded
+games and schedule cards use validated ESPN CDN logo URLs returned by the
+provider. Sports utility icons and player avatars use `SubjectSilhouette`,
+with filled monochrome SVG shapes that follow the current theme.
 
 Desktop uses a player browser, a narrower central chart, and a wider filter
 panel. The chart and filters share one grid row and stretch to the same height;
 home/away splits and the game log sit below them. Filters remain mounted while
 closing, with width, opacity, and slide transitions. Closed controls are inert
 and hidden from assistive technology. Reduced-motion preferences disable the
-transitions. At narrower widths, filters move above the chart and the player
-list scrolls horizontally.
-The compact desk uses custom Position and Location menus instead of native
-select popups. Menus support arrows, Home/End, type-ahead, Enter, Escape, and
+transitions. At narrower widths, filters move above the chart. The game list keeps its
+own compact scroll area.
+The Position filter has been removed. The research filters use a custom
+Location menu instead of a native select popup. Menus support arrows,
+Home/End, type-ahead, Enter, Escape, and
 outside-click dismissal. `SelectMenu` and its shared styling live in `ui/` and
 `styles/ui.css`.
 
 Minutes uses two draggable endpoints instead of a minimum-only cutoff. Its
 scale runs from 0 to the selected player's highest minutes in the complete
-available profile log. The current logs are fictional examples. Last 5/10,
+available season log. Last 5/10,
 location, and selected minutes do not change the scale maximum. Both endpoints
 are inclusive; handles cannot cross or leave the player's range. Keyboard
 controls work through the two labeled range inputs. Ranges are remembered per
@@ -222,12 +238,12 @@ Controls use half-minute steps. A fractional recorded maximum rounds up to the n
 slider limit so the default range still includes that game. Recorded minutes
 and statistical averages retain their original precision.
 
-Drag a player's amber line box or the chart's line label vertically to change
-the same comparison line. Each 8 pixels changes it by 0.5, within 0–200.
+After entering a manual line, drag the chart's amber line label vertically to
+change that comparison line. Each 8 pixels changes it by 0.5, within 0–200.
 Arrow keys adjust by 0.5; Page Up/Down adjusts by 5. Pointer capture preserves
 the drag outside the box, and a cancelled gesture restores its starting value.
 Edits are remembered per profile/stat while the desk is open. Reset restores
-the current example line and filters. `LineScrubber` uses the shared bounds and
+a blank comparison line and the filters for real roster players. `LineScrubber` uses the shared bounds and
 drag/keyboard calculations in `lib/lineDrag.ts`.
 Research line inputs, defaults, and drag values use 0.5 increments. All drag
 controls use the hand pointer cursor. The middle panel has an inline averages

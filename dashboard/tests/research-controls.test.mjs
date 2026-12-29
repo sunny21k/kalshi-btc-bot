@@ -99,10 +99,10 @@ test('custom menus display their effective value with an accessible menu trigger
   assert.doesNotMatch(html, /<select|<option/);
 });
 
-test('the research desk connects four draggable lines, custom filter menus, and local contextual images', () => {
-  const html = render(NbaResearchPage);
-  assert.equal((html.match(/role="slider"/g) ?? []).length, 4);
-  assert.equal((html.match(/aria-haspopup="listbox"/g) ?? []).length, 2);
-  for (const subject of ['basketball', 'players', 'ledger']) assert.ok(html.includes(`/illustrations/${subject}.svg`), subject);
+test('the selected research view retains chart dragging and location menus with silhouette icons', () => {
+  const html = render(NbaResearchPage, { initialProfile: NBA_DEMO_PROFILES[0] });
+  assert.equal((html.match(/role="slider"/g) ?? []).length, 1);
+  assert.equal((html.match(/aria-haspopup="listbox"/g) ?? []).length, 1);
+  assert.match(html, /subject-silhouette/);
   assert.doesNotMatch(html, /<select|<option/);
 });

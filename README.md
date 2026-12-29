@@ -471,8 +471,10 @@ where to make dashboard changes.
 The root page (`/`) is **Crossline**, a shared home for Sports research and
 Trading. **Baseline** at `/sports` opens a research desk with a player browser,
 central game chart, filters, and game log, starting with NBA betting research.
-The `/sports/nba` workspace uses clearly labeled fictional
-profiles, not live NBA stats or sportsbook odds. Hover or focus a chart bar for
+The `/sports/nba` workspace loads daily NBA matchups, both team rosters, and
+selected-player game logs from public ESPN feeds. Player and utility icons use
+monochrome silhouettes. Sportsbook odds are not connected; comparison lines
+are entered manually. Hover or focus a chart bar for
 game dates, opponents, minutes, prop results, scores, and margins; click it to
 keep the details below the chart. Opponent logos and dates appear under each
 bar and in the game log. Missing sportsbook closing lines are labeled rather
@@ -488,10 +490,10 @@ prices and P/L. Moderately rounded panels and controls share one shape scale
 across the home pages, Sports, and Trading. Short transitions respect reduced
 motion and keep live numbers and drag positions immediate.
 In sports, green marks results matching the selected Over or
-Under and red marks misses. Player and chart line labels support vertical
+Under and red marks misses. Chart line labels support vertical
 dragging in 0.5 steps, with keyboard controls and custom filter menus.
 Minutes has a two-handle range from 0 to the player's maximum in the available
-example log. The wider filter panel matches the chart height and animates when
+season log. The wider filter panel matches the chart height and animates when
 opened or closed.
 
 The header includes an **Info & FAQ** page with a bot guide, searchable

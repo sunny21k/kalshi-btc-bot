@@ -54,21 +54,21 @@ test('hub and sports research pages are independent of account or trading API re
   assert.match(home, /Research the game/);
   assert.match(home, /Enter Baseline/);
   assert.match(home, /Enter Marketdesk/);
-  assert.match(home, /live NBA stats and odds are not connected yet/i);
+  assert.match(home, /Sportsbook lines are not connected/i);
   const sports = render(SportsLandingPage);
   assert.match(sports, /Sports research/);
-  assert.match(sports, /NBA betting/);
+  assert.match(sports, /NBA schedules/);
   assert.match(sports, /href="\/sports\/nba"/);
-  assert.match(sports, /FICTIONAL PROFILE/);
+  assert.match(sports, /Choose a player/);
   assert.doesNotMatch(sports, />Start<|>Place bet<|>Buy<|>Sell</);
   assert.equal(fetch.mock.calls.length, 0);
 });
 
 test('the NBA workspace labels its examples and exposes the actual research controls and game log', context => {
   const fetch = context.mock.method(globalThis, 'fetch', () => { throw Error('Demo must be offline'); });
-  const html = render(NbaResearchPage);
+  const html = render(NbaResearchPage, { initialProfile: NBA_DEMO_PROFILES[0] });
   assert.match(html, /fictional profiles, not real NBA player stats/);
-  for (const label of ['Points','Rebounds','Assists','Threes','Last 5','Last 10','Example line','Minutes range','Home &amp; away','Example game log']) assert.ok(html.includes(label), label);
+  for (const label of ['Points','Rebounds','Assists','Threes','Last 5','Last 10','Comparison line','Minutes range','Home &amp; away','Example game log']) assert.ok(html.includes(label), label);
   assert.match(html, /Game 10/);
   assert.match(html, /Game 1</);
   assert.doesNotMatch(html, /href="\/api|>Place bet<|>Start bot</);
@@ -115,7 +115,7 @@ test('NBA bars distinguish overs, unders and exact-line results and stay neutral
 });
 
 test('NBA table result labels and chart legend use the same comparison as the plotted game', () => {
-  const html = render(NbaResearchPage);
+  const html = render(NbaResearchPage, { initialProfile: NBA_DEMO_PROFILES[0] });
   assert.match(html, /nba-over-count[^>]*>[^<]*<i[^>]*nba-legend-above[^>]*><\/i>Over line:/);
   assert.match(html, /nba-under-count[^>]*>[^<]*<i[^>]*nba-legend-below[^>]*><\/i>Under line:/);
   const rows = [...html.matchAll(/<tr class="nba-result-(above|below|push)"[^>]*>(.*?)<\/tr>/g)];
