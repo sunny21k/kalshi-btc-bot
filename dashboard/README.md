@@ -176,7 +176,15 @@ Escape, and remains visible when the pointer moves onto it. Click, Enter, or
 Space selects the game and opens the same details below the chart; the game
 log selects the same view. Previewing does not change the selected game.
 Opponent logos, home/away matchup labels, and calendar dates sit below each
-bar. `NbaGameDetails` shares the content between the preview and selected view.
+bar. `NbaGamePreview` keeps the hover card compact; `NbaGameDetails` renders the
+full selected record below the chart. The 252px preview follows the cursor over
+a bar, with at most one position update per animation frame and edge-aware
+placement. Leaving the bar freezes its position so the card can be hovered.
+Keyboard and touch previews stay anchored to the bar. Escape and outside clicks
+dismiss previews; page scrolling dismisses cursor previews. The body portal
+uses the same neutral sports palette. `styles/sports-preview.css` owns the
+compact card styles. Its fade respects reduced motion; cursor tracking stays
+immediate.
 
 `NbaGame` accepts optional date, opponent, score, and metric-specific sportsbook
 closing quotes. Missing fields say they were not recorded. Closing quotes keep
