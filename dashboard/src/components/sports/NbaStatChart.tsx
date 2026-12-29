@@ -15,8 +15,8 @@ type Props = {
 
 export function NbaStatChart({ games, metric, line, variant = 'compact', selectedGame, onSelectGame, side = 'over', onLineChange }: Props) {
   const expanded = variant === 'workspace';
-  const width = expanded ? 760 : 570;
-  const height = expanded ? 190 : 210;
+  const width = expanded ? 830 : 570;
+  const height = expanded ? 240 : 210;
   const baseline = height - (expanded ? 48 : 35);
   const chartHeight = baseline - 36;
   const maximum = Math.max(1, Math.ceil(Math.max(1, ...games.map(game => game[metric]), line ?? 0) * 1.18 / 4) * 4);

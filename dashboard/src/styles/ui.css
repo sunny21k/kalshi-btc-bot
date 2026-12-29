@@ -10,7 +10,7 @@
 .select-menu-list > li[data-active='true'] { background: var(--hover-bg); }
 .select-menu-list > li[aria-selected='true'] { font-weight: 600; }
 .select-menu-list > li > svg { flex-shrink: 0; }
-.line-scrubber { display: inline-flex; justify-content: center; align-items: center; gap: 5px; min-height: 25px; padding: 3px 7px; border: 1px solid var(--border); border-radius: 3px; background: var(--line-badge-bg, var(--control-bg)); color: var(--warning); font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; cursor: default; touch-action: none; user-select: none; }
+.line-scrubber { display: inline-flex; justify-content: center; align-items: center; gap: 5px; min-height: 25px; padding: 3px 7px; border: 1px solid var(--border); border-radius: 3px; background: var(--line-badge-bg, var(--control-bg)); color: var(--warning); font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums; cursor: pointer; touch-action: none; user-select: none; }
 .line-scrubber small { font-size: 8px; color: var(--muted); }
 .line-scrubber:hover, .line-scrubber[data-dragging='true'] { border-color: var(--warning); }
 .line-scrubber:disabled { color: var(--muted); cursor: default; }
@@ -28,8 +28,8 @@
 .minutes-range-input::-webkit-slider-runnable-track { height: 3px; background: transparent; border: 0; }
 .minutes-range-input::-moz-range-track { height: 3px; background: transparent; border: 0; }
 .minutes-range-input::-moz-range-progress { background: transparent; }
-.minutes-range-input::-webkit-slider-thumb { width: 14px; height: 18px; margin-top: -7.5px; appearance: none; border: 1px solid var(--muted-strong); border-radius: 3px; background: var(--panel-bg); cursor: default; pointer-events: auto; }
-.minutes-range-input::-moz-range-thumb { width: 14px; height: 18px; border: 1px solid var(--muted-strong); border-radius: 3px; background: var(--panel-bg); cursor: default; pointer-events: auto; }
+.minutes-range-input::-webkit-slider-thumb { width: 14px; height: 18px; margin-top: -7.5px; appearance: none; border: 1px solid var(--muted-strong); border-radius: 3px; background: var(--panel-bg); cursor: pointer; pointer-events: auto; }
+.minutes-range-input::-moz-range-thumb { width: 14px; height: 18px; border: 1px solid var(--muted-strong); border-radius: 3px; background: var(--panel-bg); cursor: pointer; pointer-events: auto; }
 .minutes-range-input:focus-visible { outline: none; }
 .minutes-range-input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--primary); outline-offset: 2px; }
 .minutes-range-input:focus-visible::-moz-range-thumb { outline: 2px solid var(--primary); outline-offset: 2px; }
@@ -38,6 +38,9 @@
 @media (prefers-reduced-motion: no-preference) { .select-menu-list { animation: menu-appear 110ms ease-out; } }
 @keyframes menu-appear { from { opacity: .3; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
 
-.app-shell input[type="range"] { cursor: default; }
-.app-shell input[type="range"]::-webkit-slider-thumb { cursor: default; }
-.app-shell input[type="range"]::-moz-range-thumb { cursor: default; }
+.app-shell input[type="range"] { cursor: pointer; }
+.app-shell input[type="range"]::-webkit-slider-thumb { cursor: pointer; }
+.app-shell input[type="range"]::-moz-range-thumb { cursor: pointer; }
+.app-shell input[type="range"]:disabled { cursor: default; }
+.app-shell input[type="range"]:disabled::-webkit-slider-thumb { cursor: default; }
+.app-shell input[type="range"]:disabled::-moz-range-thumb { cursor: default; }

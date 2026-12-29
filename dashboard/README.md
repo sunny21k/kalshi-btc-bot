@@ -202,8 +202,8 @@ Edits are remembered per profile/stat while the desk is open. Reset restores
 the current example line and filters. `LineScrubber` uses the shared bounds and
 drag/keyboard calculations in `lib/lineDrag.ts`.
 Research line inputs, defaults, and drag values are whole numbers. All drag
-controls use the standard arrow cursor. The narrower middle panel has a shorter
-chart, an inline averages row, and a compact two-column filter form.
+controls use the hand pointer cursor. The middle panel has an inline averages
+row and a compact two-column filter form.
 Help also works while the bot API is unavailable. Link directly to questions
 with `/trading/info/faq` or release history with `/trading/info/updates`. The quiet version link
 in the footer opens that history. Internal links use browser history without
