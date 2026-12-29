@@ -255,9 +255,24 @@ game headers, and search/date controls, with its independent list scrolling reta
 The compact drawer uses inline labels, 28px segmented controls, year-only
 season buttons, L5/L10/L20/Max samples, and All/H2H opponent choices. Over/Under
 shares a row with the half-step comparison line; Location uses All/Home/Away
-segments. Minutes and the matching-game summary stay in a sticky footer. The
-drawer fits its controls without an empty stretched area and scrolls internally
-on short screens. Home/away splits and the game log sit below the chart.
+segments. The amber line field accepts a typed value; pressing + on an empty
+field starts a manual 0.5 line and reveals the chart's drag handle. Player hit
+counts use a compact matched / total format, and roster rows have subtle dividers.
+Minutes and the matching-game summary stay anchored at the bottom.
+The drawer stretches to the chart's height when shown beside it; its controls
+scroll internally if needed. Stacked layouts keep their natural height.
+Home/away splits and the game log sit below the chart.
+`content/nbaTeamColors.ts` holds configurable display colors for all 30 teams
+and common ESPN abbreviation aliases. Roster headings, selected player rows,
+photo borders, and opponent labels share these accents; prop outcomes retain
+their Over/Under colors.
+Below Location, a thin divider introduces Game context. Player B2B filters
+consecutive calendar-date appearances using the complete unfiltered player log,
+not the team's schedule. The FGA minimum uses recorded field-goal attempts and
+is remembered per player/season. It applies alongside Minutes/Location after
+the selected lookback. Missing FGA is excluded only when a minimum is active;
+unavailable controls are disabled. Defense-versus-position ranks are explicitly
+unavailable until an opponent defensive-data source is connected.
 Filters remain mounted while
 closing, with width, opacity, and slide transitions. Closed controls are inert
 and hidden from assistive technology. Reduced-motion preferences disable the
