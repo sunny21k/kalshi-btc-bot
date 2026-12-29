@@ -249,15 +249,22 @@ provider. Player photos use `NbaPlayerAvatar`; sports utility icons and missing
 player photos use `SubjectSilhouette`, with filled monochrome SVG shapes that
 follow the current theme. No headshot API key or additional subscription is used.
 
-Desktop uses a player browser, a narrower central chart, and a wider filter
-panel. The chart and filters share one grid row and stretch to the same height;
-home/away splits and the game log sit below them. Filters remain mounted while
+Desktop uses a 256px player browser (240px on smaller desktops), a central
+chart, and a filter drawer. The browser uses larger player names, 36px photos,
+game headers, and search/date controls, with its independent list scrolling retained.
+The compact drawer uses inline labels, 28px segmented controls, year-only
+season buttons, L5/L10/L20/Max samples, and All/H2H opponent choices. Over/Under
+shares a row with the half-step comparison line; Location uses All/Home/Away
+segments. Minutes and the matching-game summary stay in a sticky footer. The
+drawer fits its controls without an empty stretched area and scrolls internally
+on short screens. Home/away splits and the game log sit below the chart.
+Filters remain mounted while
 closing, with width, opacity, and slide transitions. Closed controls are inert
 and hidden from assistive technology. Reduced-motion preferences disable the
 transitions. At narrower widths, filters move above the chart. The game list keeps its
 own compact scroll area.
-The Position filter has been removed. The research filters use a custom
-Location menu instead of a native select popup. Menus support arrows,
+The Position filter has been removed. Location segments preserve the existing
+all/home/away filter values. Other custom menus support arrows,
 Home/End, type-ahead, Enter, Escape, and
 outside-click dismissal. `SelectMenu` and its shared styling live in `ui/` and
 `styles/ui.css`.
