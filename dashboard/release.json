@@ -1,12 +1,15 @@
 {
-  "version": "1.5.3",
-  "sourceHash": "f5c50d3f4b655bc9ea6178da189ad504bcbeeec8d4801ac09eb45f20ce038ecd",
+  "version": "1.5.4",
+  "sourceHash": "c9319e3130827ad59a4d49b165e8d98c4835c3c6d7fdec90a34694ead63e49bc",
   "releases": [
     {
-      "version": "1.5.3",
+      "version": "1.5.4",
       "date": "2026-12-29",
       "title": "Dashboard update",
       "changes": [
+        "Narrowed the main chart, widened the filter panel to match its height, and tightened the spacing between game bars.",
+        "Replaced the minimum-minutes cutoff with a two-handle range from zero to the selected player's maximum in the available log.",
+        "Added filter-panel open and close transitions with reduced-motion support and keyboard-safe hidden controls.",
         "Compacted the NBA desk and replaced native Position and Location dropdowns with custom menus.",
         "Added draggable player and chart comparison lines, with half-point steps and keyboard controls.",
         "Made green represent results matching the selected Over or Under; switching sides flips chart, legend, and game-log colors together.",
