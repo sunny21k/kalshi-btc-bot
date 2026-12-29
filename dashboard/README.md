@@ -180,9 +180,10 @@ selected matchup; All loads the available career. Season requests use distinct c
 responses reporting another season are rejected. Season changes cancel stale
 requests and clear the selected game details. Charts keep every bar within the available panel width, including Max.
 The SVG uses the measured container width; increasing the game count narrows
-the bars rather than expanding the plot. Up to 50 games, axis labels thin
-out to avoid overlap. Above 50 games, team/date axis labels and crowded value
-labels are hidden; full details remain available through hover, keyboard
+the bars rather than expanding the plot. Team/date labels are sampled according
+to the measured frame width with at least 54px between labeled bar centers;
+there is no game-count cutoff. Value labels also depend on available slot width.
+Full details remain available through hover, keyboard
 focus, the selected-game view, and the game log.
 
 H2H resolves the opponent from the selected player's team and matchup, then
@@ -252,8 +253,12 @@ follow the current theme. No headshot API key or additional subscription is used
 Desktop uses a 256px player browser (240px on smaller desktops), a central
 chart, and a filter drawer. The browser uses larger player names, 36px photos,
 game headers, and search/date controls, with its independent list scrolling retained.
-The compact drawer uses inline labels, 28px segmented controls, year-only
+The compact drawer uses inline labels, 26px segmented controls, year-only
 season buttons plus All, 5/10/20/Max presets, and a +/- custom game count (1–5000).
+Holding either count button makes an immediate single step, pauses for 420ms,
+then accelerates with a capped rate (at most four games per 140ms repeat).
+Release, cancellation, blur, hiding the page, boundaries, and unmount stop repeat
+work. Keyboard activation uses the same hold behavior without duplicate clicks.
 All seasons discovers the player's available NBA seasons from the provider and
 loads them with at most three parallel requests, progress updates, cancellation,
 and an explicit warning if any season fails. Histories keep pre-tipoff bounds,
@@ -269,7 +274,9 @@ scroll internally if needed. Stacked layouts keep their natural height.
 Home/away splits and the game log sit below the chart.
 `content/nbaTeamColors.ts` holds configurable display colors for all 30 teams
 and common ESPN abbreviation aliases. Roster headings, selected player rows,
-photo borders, and opponent labels share these accents; prop outcomes retain
+photo borders, and opponent labels share these accents. The selected player's
+team logo appears next to their photo, with a team-code fallback if missing.
+Prop outcomes retain
 their Over/Under colors.
 Below Location, a thin divider introduces a searchable filter browser. Larger
 All filters / Matchups / Workload / Shots tabs group clickable Minutes, Player
@@ -277,16 +284,23 @@ B2B, Head to head, FGA, and Defense / position tiles. Each available tile opens
 its controls without changing its value. Active values stay marked on tiles,
 including when switching categories or collapsing the drawer. Player B2B filters
 consecutive calendar-date appearances using the complete unfiltered player log,
-not the team's schedule. The FGA minimum uses recorded field-goal attempts and
-is remembered per player/season. It applies alongside Minutes/Location after
-the selected lookback. Missing FGA is excluded only when a minimum is active;
+not the team's schedule. FGA uses two independent range handles in whole attempts,
+remembered per player/season, with both bounds inclusive. Its maximum comes from
+the complete selected history. It applies alongside Minutes/Location after the
+selected lookback. Missing FGA is excluded only when a range restriction is active;
 unavailable controls are disabled. Defense-versus-position ranks are explicitly
 unavailable until an opponent defensive-data source is connected.
 Applied filter tags above the chart show the selected season, sample, comparison
 line, location, H2H, minutes, B2B, and FGA restrictions. Each X removes only its
 filter: season expands to All, game count to Max, ranges to their full extent,
 and optional restrictions to off. Clearing the season preserves active minutes
-and FGA settings while switching the data scope. Reset restores the defaults.
+and both FGA bounds while switching the data scope. Reset restores the defaults.
+Chart changes preserve stable event identities: added bars grow in, removed
+bars fade/shrink out, and remaining bars move into their new positions. Motion
+uses a short bounded Web Animations transition; large logs crossfade as a group
+to limit animation work. Removed snapshots are decorative and cannot intercept
+input or receive focus. Resizing only updates layout, and reduced-motion users
+receive immediate chart updates.
 Filters remain mounted while
 closing, with width, opacity, and slide transitions. Closed controls are inert
 and hidden from assistive technology. Reduced-motion preferences disable the

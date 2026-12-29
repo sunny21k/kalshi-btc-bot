@@ -481,8 +481,8 @@ Searchable group tabs organize expandable filter tiles; applied tags above the
 chart each have an X to remove their restriction. The game rail and page scroll
 independently. Hover or focus a chart bar for
 game dates, opponents, minutes, prop results, scores, and margins; click it to
-keep the details below the chart. Opponent logos and dates appear under each
-bar and in the game log. Missing sportsbook closing lines are labeled rather
+keep the details below the chart. Opponent logos and dates fit the chart's
+available width and remain in the game log. Missing sportsbook closing lines are labeled rather
 than inferred from the editable comparison line. **Marketdesk** at `/trading`
 contains the existing trading landing, `/trading/bots`, `/trading/live`, and
 `/trading/info`. Each area has a distinct logo and name. Old `/bots`, `/live`,
