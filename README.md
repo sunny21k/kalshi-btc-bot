@@ -472,8 +472,9 @@ The root page (`/`) is **Crossline**, a shared home for Sports research and
 Trading. **Baseline** at `/sports` opens a research desk with a player browser,
 central game chart, filters, and game log, starting with NBA betting research.
 The `/sports/nba` workspace loads daily NBA matchups, both team rosters, and
-selected-player game logs from public ESPN feeds. Player and utility icons use
-monochrome silhouettes. Sportsbook odds are not connected; comparison lines
+selected-player game logs from public ESPN feeds. Player photos use the headshot
+URLs returned by the roster feed, with silhouettes for missing or failed images.
+Utility icons use monochrome silhouettes. Sportsbook odds are not connected; comparison lines
 are entered manually. Filters include Last 5/10/20, Max for the selected
 season, current/previous seasons, and H2H against the upcoming opponent.
 Minutes expands from a compact disclosure; the game rail and page scroll

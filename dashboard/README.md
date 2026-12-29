@@ -160,6 +160,9 @@ and player game logs. `api/nba.ts` handles public, credential-free requests,
 The date defaults to New York today, with previous/next-day navigation.
 Each matchup expands into both team rosters; search checks player and team
 names. All supplied players are shown, including reported injury statuses.
+Roster rows and the selected-player header use the headshot URLs supplied by
+ESPN. Only HTTPS ESPN NBA headshots are accepted; absent or failed photos show
+a silhouette. Rows load photos lazily and reserve their dimensions while loading.
 Rosters are not confirmed lineups or a list of players with sportsbook props.
 The first game opens by default; other matchups stay available below it.
 
@@ -242,8 +245,9 @@ retain explicitly synthetic dates and scores. Real player records have no sports
 `lib/nbaGameDetails.ts` owns date, score, quote, and preview placement helpers.
 Example fixtures use NBA logos cached under `public/teams/nba/`. Recorded
 games and schedule cards use validated ESPN CDN logo URLs returned by the
-provider. Sports utility icons and player avatars use `SubjectSilhouette`,
-with filled monochrome SVG shapes that follow the current theme.
+provider. Player photos use `NbaPlayerAvatar`; sports utility icons and missing
+player photos use `SubjectSilhouette`, with filled monochrome SVG shapes that
+follow the current theme. No headshot API key or additional subscription is used.
 
 Desktop uses a player browser, a narrower central chart, and a wider filter
 panel. The chart and filters share one grid row and stretch to the same height;
