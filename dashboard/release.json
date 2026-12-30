@@ -1,12 +1,15 @@
 {
-  "version": "1.5.17",
-  "sourceHash": "8f515d4322a271cccd4589193284db735b79201577c477f7a3e0e991c7d4ae87",
+  "version": "1.5.18",
+  "sourceHash": "f44fbb234c76829367c355811428b1cb2f095fa08e3ad7244672d26a2b1b0cc8",
   "releases": [
     {
-      "version": "1.5.17",
+      "version": "1.5.18",
       "date": "2026-12-30",
       "title": "Dashboard update",
       "changes": [
+        "Added team logos beside player photos and made filter controls smaller.",
+        "Added capped hold-to-repeat acceleration for game counts and two-sided whole-attempt FGA ranges.",
+        "Animated bar entries, exits, and position changes; team/date labels now fit the frame width instead of using a 50-game cutoff. Reduced motion remains supported.",
         "Grouped research filters into searchable All filters, Matchups, Workload, and Shots tabs with expandable filter controls.",
         "Added All seasons with bounded career-history loading and progress, plus editable game counts with +/- controls.",
         "Added applied filter tags above the chart; each X clears its own restriction while preserving the others.",
