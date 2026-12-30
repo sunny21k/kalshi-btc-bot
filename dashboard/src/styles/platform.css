@@ -33,7 +33,6 @@
 .hub-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 65px; padding: 75px 0 58px; align-items: center; }
 .hub-hero h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(43px, 5.1vw, 66px); letter-spacing: -.045em; line-height: 1.09; margin-top: 22px; }
 .hub-hero h1 em { font-weight: 400; }
-.hub-hero h1 em { color: var(--primary); }
 .hub-hero-copy > p { max-width: 345px; margin-top: 23px; color: var(--muted-strong); font-size: 16px; line-height: 1.8; }
 .hub-hero-links { display: flex; align-items: center; flex-wrap: wrap; gap: 23px; margin-top: 28px; }
 .hub-scope { display: block; margin-top: 18px; font-size: 11px; line-height: 1.8; color: var(--muted); }

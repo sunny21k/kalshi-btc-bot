@@ -1,0 +1,33 @@
+import { NBA_METRICS } from '../../content/nbaDemo';
+import { compareResearchLine, RESEARCH_RESULT_LABELS } from '../../lib/nbaResearch';
+import type { NbaGame, NbaMetric } from '../../types/sports';
+
+type Props = { name: string; games: NbaGame[]; metric: NbaMetric; line: number | null; selectedGame: NbaGame | null; onSelectGame: (game: number) => void };
+
+export function NbaGameLog({ name, games, metric, line, selectedGame, onSelectGame }: Props) {
+  return (
+    <section className="nba-log nba-desk-panel">
+      <header className="nba-panel-heading"><h2>Example game log</h2><small>{games.length} games · newest first</small></header>
+      <div className="nba-log-scroll" role="region" aria-label="Example game statistics" tabIndex={0}>
+        <table>
+          <caption className="sr-only">{name} example game log</caption>
+          <thead><tr><th>Game</th><th>Location</th><th>MIN</th>{NBA_METRICS.map(item => <th key={item.id} className={metric === item.id ? 'nba-current-stat' : ''}>{item.short}</th>)}<th>Compared with line</th></tr></thead>
+          <tbody>
+            {games.slice().reverse().map(game => {
+              const result = compareResearchLine(game[metric], line);
+              return (
+                <tr key={game.game} className={`nba-result-${result}`} data-selected={selectedGame?.game === game.game}>
+                  <th><button type="button" aria-pressed={selectedGame?.game === game.game} onClick={() => onSelectGame(game.game)}>Game {game.game}</button></th>
+                  <td>{game.location === 'home' ? 'Home' : 'Away'}</td><td>{game.minutes}</td>
+                  {NBA_METRICS.map(item => <td key={item.id} className={metric === item.id ? 'nba-current-stat' : ''}>{game[item.id]}</td>)}
+                  <td className="nba-line-result"><span className="nba-result-label">{RESEARCH_RESULT_LABELS[result]}</span></td>
+                </tr>
+              );
+            })}
+            {!games.length && <tr><td colSpan={8}>No example games match. Try lowering the minutes filter or changing location.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}

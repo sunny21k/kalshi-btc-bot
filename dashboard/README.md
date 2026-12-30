@@ -13,8 +13,8 @@ src/
   components/
     bots/                  Workspace, controls, health, risk notes
     home/                  Shared research hub, area selector, demo graphics
-    sports/                Courtline landing, NBA research and game-log chart
-    trading/               Tickline landing and existing trading entry points
+    sports/                Baseline NBA desk, player browser, filters, chart, game log
+    trading/               Marketdesk landing and existing trading entry points
     info/                  Product guide, searchable FAQ, releases
     layout/                Page links, header, bot sidebar, footer
     performance/           Lazy-loaded chart, calendar, daily trade tab, statistics
@@ -139,9 +139,9 @@ area has its own name, native vector logo, context navigation, title, and favico
 | Area | Route | Purpose |
 | --- | --- | --- |
 | Crossline | `/` | Shared home and area selection |
-| Courtline | `/sports` | Sports research landing, starting with NBA betting |
+| Baseline | `/sports` | Sports research desk, starting with NBA betting |
 | NBA research | `/sports/nba` | L5/L10 game logs, example lines, minutes/location filters |
-| Tickline | `/trading` | Trading research and bot landing |
+| Marketdesk | `/trading` | Trading research and bot landing |
 | Bots | `/trading/bots` | Existing paper and live bot workspace |
 | Live market | `/trading/live` | Existing BTC monitor |
 | Trading help | `/trading/info` | Bot guide, FAQ, and release history |
@@ -159,7 +159,17 @@ integration is connected. `content/nbaDemo.ts` owns the example profiles;
 below, and on-line outcomes are separate. Empty filters and invalid lines stay
 empty rather than becoming zero-valued results. Other sports can be added under
 `/sports` without changing the trading workspace. Visiting Sports, the shared
-home, or either landing does not poll the bot API or start trading.
+home, or the trading landing does not poll the bot API or start trading.
+
+`/sports` opens the research desk directly; `/sports/nba` opens the same NBA
+workspace with its own page title. `NbaResearchPage` owns the selected profile,
+stat, comparison line, filters, and selected game. `NbaPlayerBrowser`,
+`NbaPlayerSummary`, `NbaFilters`, `NbaStatChart`, and `NbaGameLog` render the
+individual sections. Chart bars and game-log buttons select the same game;
+bars support Enter and Space. Over/under percentages describe the filtered
+example games, including on-line results in the displayed sample count.
+Desktop uses a player browser, central chart, and filter sidebar. At narrower
+widths, filters move above the chart and the player list scrolls horizontally.
 Help also works while the bot API is unavailable. Link directly to questions
 with `/trading/info/faq` or release history with `/trading/info/updates`. The quiet version link
 in the footer opens that history. Internal links use browser history without
@@ -223,8 +233,11 @@ overs/profit and red for unders/loss. NBA charts, value labels, and game-log
 results share the same comparison; exact-line results use amber. A blank line
 leaves the chart neutral instead of marking games as unders. Brand accent,
 tint, and foreground tokens live alongside the shared palette in `theme.css`.
+Split headings inherit their parent text color in both themes. The NBA desk
+uses neutral charcoal/white surfaces; brand accents stay on navigation and
+controls, with green/red reserved for result comparisons.
 
-The Tickline landing uses a native trading-interface hero, the trading brand
+The Marketdesk landing uses a native trading-interface hero, the trading brand
 mark, and three local interactive examples in
 `components/home/`: market playback, entry-price checks, and a dated ledger.
 Examples are labeled, use no real account data, and make no API requests.

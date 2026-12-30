@@ -92,6 +92,7 @@
 }
 
 body { font-family: var(--font-label); -webkit-font-smoothing: antialiased; }
+h1 em, h2 em, h3 em, h4 em, h5 em, h6 em { color: inherit; }
 ::selection { background: var(--primary-bg); color: var(--text); }
 button, input, select { font: inherit; }
 button { touch-action: manipulation; }

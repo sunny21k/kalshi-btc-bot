@@ -9,7 +9,6 @@
 .home-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-top: 28px; }
 .home-primary-link { display: inline-flex; align-items: center; justify-content: center; gap: 18px; min-height: 39px; padding: 9px 14px; border: 1px solid var(--area-accent); border-radius: 3px; color: var(--area-on-accent); background: var(--area-accent); font-size: 13px; font-weight: 500; }
 .home-primary-link:hover { background: var(--area-wash); border-color: var(--area-border); color: var(--area-accent); }
-.home-hero h1 em { color: var(--area-accent); }
 .home-secondary-link, .home-text-link { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text); }
 .home-text-link { margin-top: 24px; }
 .home-primary-link:focus-visible, .home-secondary-link:focus-visible, .home-text-link:focus-visible, .home-page input:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }

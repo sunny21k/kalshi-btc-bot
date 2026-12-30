@@ -52,14 +52,14 @@ test('hub and sports research pages are independent of account or trading API re
   const fetch = context.mock.method(globalThis, 'fetch', () => { throw Error('Research pages must not contact trading APIs'); });
   const home = render(LandingPage);
   assert.match(home, /Research the game/);
-  assert.match(home, /Enter Courtline/);
-  assert.match(home, /Enter Tickline/);
+  assert.match(home, /Enter Baseline/);
+  assert.match(home, /Enter Marketdesk/);
   assert.match(home, /live NBA stats and odds are not connected yet/i);
   const sports = render(SportsLandingPage);
   assert.match(sports, /SPORTS RESEARCH/);
   assert.match(sports, /NBA betting/);
   assert.match(sports, /href="\/sports\/nba"/);
-  assert.match(sports, /Fictional profile/);
+  assert.match(sports, /FICTIONAL PROFILE/);
   assert.doesNotMatch(sports, />Start<|>Place bet<|>Buy<|>Sell</);
   assert.equal(fetch.mock.calls.length, 0);
 });
@@ -117,7 +117,7 @@ test('NBA table result labels and chart legend use the same comparison as the pl
   const html = render(NbaResearchPage);
   assert.match(html, /nba-over-count[^>]*>[^<]*<i[^>]*nba-legend-above[^>]*><\/i>Over line:/);
   assert.match(html, /nba-under-count[^>]*>[^<]*<i[^>]*nba-legend-below[^>]*><\/i>Under line:/);
-  const rows = [...html.matchAll(/<tr class="nba-result-(above|below|push)">(.*?)<\/tr>/g)];
+  const rows = [...html.matchAll(/<tr class="nba-result-(above|below|push)"[^>]*>(.*?)<\/tr>/g)];
   assert.equal(rows.length, 10);
   for (const [, result, row] of rows) {
     const label = { above: 'Over', below: 'Under', push: 'On the line' }[result];
@@ -135,7 +135,7 @@ test('direct sports and unknown pages cannot expose bot controls before backend 
     Object.defineProperty(globalThis,'window',{ configurable:true, value:{location:{pathname:path}} });
     const html=render(App);
     assert.doesNotMatch(html,/Waiting for the bot server|Loading bot dashboard|Update results/);
-    assert.match(html, path === '/sports/nfl' ? /This page does not exist/ : /Courtline/);
+    assert.match(html, path === '/sports/nfl' ? /This page does not exist/ : /Baseline/);
   }
   assert.equal(fetch.mock.calls.length,0);
 });

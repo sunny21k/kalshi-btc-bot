@@ -30,7 +30,7 @@ export function DashboardHeader({ theme, onToggleTheme, sync, syncRequestPending
     { page: 'info', href: '/trading/info', label: 'Info & FAQ' },
   ] : [];
   return <header className={`surface-header platform-header platform-header-${area}`}>
-    <div className={`platform-topbar ${activePage === 'live' || activePage === 'nba' ? 'platform-topbar-wide' : ''}`}>
+    <div className={`platform-topbar ${activePage === 'live' || area === 'sports' ? 'platform-topbar-wide' : ''}`}>
       <AppLink href={brand.href} aria-label={`${brand.name} home`} className="app-brand platform-wordmark"><BrandMark brand={area} size={29}/><span>{brand.name}</span></AppLink>
       <nav className="platform-domain-nav" aria-label="Research areas"><AppLink href="/" aria-current={activePage === 'home' ? 'page' : undefined}>Home</AppLink><AppLink href="/sports" aria-current={activePage === 'sports' ? 'page' : area === 'sports' ? 'true' : undefined}>Sports research</AppLink><AppLink href="/trading" aria-current={activePage === 'trading' ? 'page' : area === 'trading' ? 'true' : undefined}>Trading</AppLink></nav>
       <div className="platform-header-tools">

@@ -77,7 +77,7 @@ test('direct help navigation works before dashboard data loads and does not trig
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: () => 'dark' } });
   try {
     const html = render(App);
-    assert.match(html, /Get to know Tickline/);
+    assert.match(html, /Get to know Marketdesk/);
     assert.match(html, /id="info\/updates"/);
     assert.doesNotMatch(html, /Connecting to the dashboard|Loading dashboard/);
     assert.equal(fetch.mock.calls.length, 0);
