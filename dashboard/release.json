@@ -1,12 +1,15 @@
 {
-  "version": "1.5.16",
-  "sourceHash": "c546571f596fc5f69d682792d6f46e8a4d795123cb7079dd4bcf3c66f004b639",
+  "version": "1.5.17",
+  "sourceHash": "8f515d4322a271cccd4589193284db735b79201577c477f7a3e0e991c7d4ae87",
   "releases": [
     {
-      "version": "1.5.16",
+      "version": "1.5.17",
       "date": "2026-12-30",
       "title": "Dashboard update",
       "changes": [
+        "Grouped research filters into searchable All filters, Matchups, Workload, and Shots tabs with expandable filter controls.",
+        "Added All seasons with bounded career-history loading and progress, plus editable game counts with +/- controls.",
+        "Added applied filter tags above the chart; each X clears its own restriction while preserving the others.",
         "Matched Filters to the chart height and restored clear line entry: type a value or use + to start the draggable comparison line.",
         "Added shared team colors, roster dividers, and matched / total game counts.",
         "Added player-appearance B2B and minimum-FGA filters below Location, with recorded FGA in game details. Defense-versus-position data stays explicitly unavailable.",
