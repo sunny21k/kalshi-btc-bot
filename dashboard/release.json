@@ -1,12 +1,15 @@
 {
-  "version": "1.5.18",
-  "sourceHash": "f44fbb234c76829367c355811428b1cb2f095fa08e3ad7244672d26a2b1b0cc8",
+  "version": "1.5.19",
+  "sourceHash": "ebdb1dd728e8cc58478379701475d918f18325d3e51ea32665b04241ea3ceddd",
   "releases": [
     {
-      "version": "1.5.18",
+      "version": "1.5.19",
       "date": "2026-12-30",
       "title": "Dashboard update",
       "changes": [
+        "Made filter tiles fit three per row, enlarged player photos, and moved team logos into the team label.",
+        "Made hit-rate percentages and game counts more prominent, and removed comparison lines from Applied tags.",
+        "Capped all player game samples, including Max and held count controls, at 200.",
         "Added team logos beside player photos and made filter controls smaller.",
         "Added capped hold-to-repeat acceleration for game counts and two-sided whole-attempt FGA ranges.",
         "Animated bar entries, exits, and position changes; team/date labels now fit the frame width instead of using a 50-game cutoff. Reduced motion remains supported.",
