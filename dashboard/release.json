@@ -1,12 +1,14 @@
 {
-  "version": "1.5.10",
-  "sourceHash": "9ad91c73b07b0882dd3c297e94f20058598079e4c66f6d0b849bef956adf72f9",
+  "version": "1.5.11",
+  "sourceHash": "bd46cdbf65094bb076894f6a8ea9746a5645bd327096813657231e32608cb712",
   "releases": [
     {
-      "version": "1.5.10",
+      "version": "1.5.11",
       "date": "2026-12-30",
       "title": "Dashboard update",
       "changes": [
+        "Replaced the Position filter with dated NBA matchups, expandable team rosters, player search, and silhouette sports icons.",
+        "Connected public ESPN schedules, complete roster responses, and player game logs. Manual comparison lines stay blank until entered; no sample stats or sportsbook quotes are substituted.",
         "Redesigned NBA game previews as smaller cursor-following stat cards, with edge-aware placement and anchored keyboard/touch previews.",
         "Refined sports surfaces, filter controls, player rows, and table spacing in both themes while keeping chart dimensions and half-step controls.",
         "Added game previews on chart hover and keyboard focus, with prop results, opponents, dates, minutes, scores, and team win/loss margins.",
