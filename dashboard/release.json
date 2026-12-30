@@ -1,12 +1,14 @@
 {
-  "version": "1.5.11",
-  "sourceHash": "bd46cdbf65094bb076894f6a8ea9746a5645bd327096813657231e32608cb712",
+  "version": "1.5.12",
+  "sourceHash": "258ef062366f606d44fbc07d4c17e75ab0358cee2b4cf5266653c7daa7d6bf15",
   "releases": [
     {
-      "version": "1.5.11",
+      "version": "1.5.12",
       "date": "2026-12-30",
       "title": "Dashboard update",
       "changes": [
+        "Added Last 20 and Max, current/previous seasons, and H2H against the selected matchup’s opponent. Max retains all available games in the chosen season.",
+        "Redesigned filters with an animated Minutes disclosure and fixed the game rail to scroll independently within the viewport while retaining normal page scrolling.",
         "Replaced the Position filter with dated NBA matchups, expandable team rosters, player search, and silhouette sports icons.",
         "Connected public ESPN schedules, complete roster responses, and player game logs. Manual comparison lines stay blank until entered; no sample stats or sportsbook quotes are substituted.",
         "Redesigned NBA game previews as smaller cursor-following stat cards, with edge-aware placement and anchored keyboard/touch previews.",
