@@ -1,7 +1,16 @@
 {
-  "version": "1.5.7",
-  "sourceHash": "07b2c1a6721cf8ebcd8b79c6d14d3d804091381c1cfeb3a2fea5fdf3eda847af",
+  "version": "1.5.8",
+  "sourceHash": "9a124138e69f1cf9aad1d96d3bd654f35304189f50daec51a90c67e98e86d151",
   "releases": [
+    {
+      "version": "1.5.8",
+      "date": "2026-12-30",
+      "title": "Dashboard update",
+      "changes": [
+        "Applied consistent moderate rounding to panels, controls, menus, tables, and popups across Sports, Trading, and the home pages.",
+        "Smoothed hover, selection, and page transitions while keeping numeric updates and drag movement immediate."
+      ]
+    },
     {
       "version": "1.5.7",
       "date": "2026-12-29",
