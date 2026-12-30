@@ -1,12 +1,14 @@
 {
-  "version": "1.5.9",
-  "sourceHash": "24b6904a11839412ba98900dcd71884fcae29b3b0467ef9d52198caffdeda812",
+  "version": "1.5.10",
+  "sourceHash": "9ad91c73b07b0882dd3c297e94f20058598079e4c66f6d0b849bef956adf72f9",
   "releases": [
     {
-      "version": "1.5.9",
+      "version": "1.5.10",
       "date": "2026-12-30",
       "title": "Dashboard update",
       "changes": [
+        "Redesigned NBA game previews as smaller cursor-following stat cards, with edge-aware placement and anchored keyboard/touch previews.",
+        "Refined sports surfaces, filter controls, player rows, and table spacing in both themes while keeping chart dimensions and half-step controls.",
         "Added game previews on chart hover and keyboard focus, with prop results, opponents, dates, minutes, scores, and team win/loss margins.",
         "Added opponent logos and dates below NBA bars, expanded game logs, and a selected-game detail view. Missing sportsbook closing lines stay explicit.",
         "Applied consistent moderate rounding to panels, controls, menus, tables, and popups across Sports, Trading, and the home pages.",
