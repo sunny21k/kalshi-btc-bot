@@ -1,12 +1,13 @@
 {
-  "version": "1.5.13",
-  "sourceHash": "f8a7cfc3ed0da875ea7fa2340080b81d4db02bba7339e3f9b4cb44eb3c3e4424",
+  "version": "1.5.14",
+  "sourceHash": "2f6670b4eb81b818a95dcfd2db816e76001520bd5ab23955a607bc82a2d24878",
   "releases": [
     {
-      "version": "1.5.13",
+      "version": "1.5.14",
       "date": "2026-12-30",
       "title": "Dashboard update",
       "changes": [
+        "Added ESPN player photos to NBA rosters and player headers, with silhouettes for missing or failed images.",
         "Restored the taller NBA game rail and removed reserved scrollbar spacing while keeping its independent scrolling.",
         "Kept every Max bar inside the chart width. Logs above 50 games use compact axis labels, with complete opponent/date details available on hover and keyboard focus.",
         "Added Last 20 and Max, current/previous seasons, and H2H against the selected matchup’s opponent. Max retains all available games in the chosen season.",
