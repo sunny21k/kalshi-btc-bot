@@ -10,6 +10,7 @@ const { DashboardHeader } = await loadModule('../../src/components/layout/Dashbo
 const { LandingPage } = await loadModule('../../src/components/home/LandingPage.tsx');
 const { SportsLandingPage } = await loadModule('../../src/components/sports/SportsLandingPage.tsx');
 const { NbaResearchPage } = await loadModule('../../src/components/sports/NbaResearchPage.tsx');
+const { NbaStatChart } = await loadModule('../../src/components/sports/NbaStatChart.tsx');
 const { NBA_DEMO_PROFILES } = await loadModule('../../src/content/nbaDemo.ts');
 const { researchGames, researchSummary, parseResearchLine } = await loadModule('../../src/lib/nbaResearch.ts');
 const { App } = await loadModule('../../src/App.tsx');
@@ -96,6 +97,32 @@ test('empty filters and blank/invalid lines never invent zero averages or compar
   assert.equal(empty.averageMinutes, null);
   assert.equal(empty.above, null);
   assert.equal(empty.count, 0);
+});
+
+test('NBA bars distinguish overs, unders and exact-line results and stay neutral without a line', () => {
+  const games = NBA_DEMO_PROFILES[0].games.slice(-5);
+  const compared = render(NbaStatChart, { games, metric: 'points', line: 26 });
+  assert.equal((compared.match(/class="nba-bar-above"/g) ?? []).length, 3);
+  assert.equal((compared.match(/class="nba-bar-below"/g) ?? []).length, 1);
+  assert.equal((compared.match(/class="nba-bar-push"/g) ?? []).length, 1);
+  assert.match(compared, /Over \(26\)/);
+  assert.match(compared, /Under \(26\)/);
+  assert.match(compared, /On the line \(26\)/);
+  const neutral = render(NbaStatChart, { games, metric: 'points', line: null });
+  assert.equal((neutral.match(/class="nba-bar-neutral"/g) ?? []).length, games.length);
+  assert.doesNotMatch(neutral, /nba-bar-above|nba-bar-below|nba-bar-push|EXAMPLE LINE/);
+});
+
+test('NBA table result labels and chart legend use the same comparison as the plotted game', () => {
+  const html = render(NbaResearchPage);
+  assert.match(html, /nba-over-count[^>]*>[^<]*<i[^>]*nba-legend-above[^>]*><\/i>Over line:/);
+  assert.match(html, /nba-under-count[^>]*>[^<]*<i[^>]*nba-legend-below[^>]*><\/i>Under line:/);
+  const rows = [...html.matchAll(/<tr class="nba-result-(above|below|push)">(.*?)<\/tr>/g)];
+  assert.equal(rows.length, 10);
+  for (const [, result, row] of rows) {
+    const label = { above: 'Over', below: 'Under', push: 'On the line' }[result];
+    assert.ok(row.includes(`<span class="nba-result-label">${label}</span>`));
+  }
 });
 
 test('direct sports and unknown pages cannot expose bot controls before backend data loads', context => {

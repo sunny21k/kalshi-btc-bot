@@ -1,12 +1,14 @@
 {
-  "version": "1.5.0",
-  "sourceHash": "f76b03e856c6a67803e11a890b45f9d6b943a2d265bbcbe2d9ce5f713462f65d",
+  "version": "1.5.1",
+  "sourceHash": "b23a62a4ccd17802c5c522a5109c3ed953ffa978d6487c630d6327fb822b7ac7",
   "releases": [
     {
-      "version": "1.5.0",
+      "version": "1.5.1",
       "date": "2026-12-29",
       "title": "Dashboard update",
       "changes": [
+        "Replaced the muted palette with clearer blue, copper, and teal accents across light and dark themes.",
+        "Made NBA overs green and unders red in charts, legends, and game logs; exact-line results use amber and missing lines remain neutral.",
         "Introduced Crossline as the shared home for separate sports research and trading areas.",
         "Added Courtline sports research, starting with an NBA example workspace for game logs, minutes, and prop-line comparisons.",
         "Moved the existing trading pages under Tickline with separate branding and navigation; old bot links still work.",

@@ -478,8 +478,9 @@ and `/info/*` links still work. The shared and sports pages do not load bot
 statistics or send commands. Both themes use stronger text
 contrast, larger labels, and clearer table spacing. The landing page pairs a
 system serif with compact workspace tables. The workspace uses matte charcoal
-and warm off-white surfaces, with monospace prices and P/L. Green and red
-indicate market movement and outcomes.
+and crisp white surfaces, with blue, copper, and teal area accents and monospace
+prices and P/L. Green and red indicate market movement, outcomes, and sports
+results over or under the comparison line.
 
 The header includes an **Info & FAQ** page with a bot guide, searchable
 questions, and release history. A subtle footer link shows the version.

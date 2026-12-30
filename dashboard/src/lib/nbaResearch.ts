@@ -1,5 +1,14 @@
 import type { NbaGame, NbaMetric } from '../types/sports';
 
+export function compareResearchLine(value: number, line: number | null) {
+  if (line === null) return 'neutral';
+  return value > line ? 'above' : value < line ? 'below' : 'push';
+}
+
+export const RESEARCH_RESULT_LABELS = {
+  above: 'Over', below: 'Under', push: 'On the line', neutral: 'Enter a line',
+} as const;
+
 export function parseResearchLine(value: string): number | null {
   if (!value.trim()) return null;
   const number = Number(value);

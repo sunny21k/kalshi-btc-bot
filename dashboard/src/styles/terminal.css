@@ -33,11 +33,19 @@ input[type='number'] {
 .header-dashboard-link { border-radius: 3px; }
 :root[data-theme='dark'] .header-dashboard-link { color: var(--app-bg); }
 .performance-view-tabs button, .settings-tabs button { border-radius: 0; }
-.live-room-frame, :root[data-theme='dark'] .live-room-frame { --room-no: var(--primary); }
-.room-yes-text, .room-no-text { color: var(--text); }
-.room-bid-line { stroke: var(--chart-line); }
-.room-quote-legend > i:first-child { background: var(--chart-line); }
-.room-marker-yes { color: var(--chart-line); }
+.live-room-frame, :root[data-theme='dark'] .live-room-frame { --room-no: var(--trading-accent); }
+.room-yes-text { color: var(--chart-positive); }
+.room-no-text { color: var(--room-no); }
+.room-bid-line { stroke: var(--chart-positive); }
+.room-ask-line { stroke: var(--room-no); }
+.room-quote-legend > i:first-child { background: var(--chart-positive); }
+.room-quote-legend > i:last-of-type { background: var(--room-no); }
+.room-marker-yes { color: var(--chart-positive); }
+.tab-button[aria-current='true'] { background: var(--primary-bg); border-left-color: var(--primary); }
+.tab-button[aria-current='true'] .bot-nav-title { color: var(--primary); }
+.bot-settings-action { background: var(--primary-bg); border-color: var(--primary-border); }
+.bot-control-action .bot-details-trigger > svg { color: var(--trading-accent); }
+.performance-ranges button[aria-pressed='true'], .performance-modes button[aria-pressed='true'] { background: var(--primary-bg); border-color: var(--primary-border); color: var(--primary); box-shadow: none; }
 .performance-day:focus-visible, .home-preview-tabs button:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: -2px;

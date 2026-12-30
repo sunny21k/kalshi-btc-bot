@@ -217,6 +217,13 @@ table columns in both themes. `terminal.css` applies monospace numeric styling
 and compact, flat surfaces. `home.css` owns the responsive editorial landing
 page and its sample rule table. System font stacks avoid external font requests.
 
+The shared home uses blue accents, Sports uses copper, and Trading uses teal.
+Both themes keep neutral surfaces and visible semantic colors: green for
+overs/profit and red for unders/loss. NBA charts, value labels, and game-log
+results share the same comparison; exact-line results use amber. A blank line
+leaves the chart neutral instead of marking games as unders. Brand accent,
+tint, and foreground tokens live alongside the shared palette in `theme.css`.
+
 The Tickline landing uses a native trading-interface hero, the trading brand
 mark, and three local interactive examples in
 `components/home/`: market playback, entry-price checks, and a dated ledger.

@@ -7,8 +7,9 @@
 .home-page h1 em, .home-page h2 em { font-weight: 400; }
 .home-hero-copy > p { max-width: 340px; margin-top: 24px; color: var(--muted-strong); font-size: 16px; line-height: 1.8; }
 .home-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-top: 28px; }
-.home-primary-link { display: inline-flex; align-items: center; justify-content: center; gap: 18px; min-height: 39px; padding: 9px 14px; border: 1px solid var(--text); border-radius: 3px; color: var(--panel-bg); background: var(--text); font-size: 13px; font-weight: 500; }
-.home-primary-link:hover { background: var(--section); border-color: var(--section); }
+.home-primary-link { display: inline-flex; align-items: center; justify-content: center; gap: 18px; min-height: 39px; padding: 9px 14px; border: 1px solid var(--area-accent); border-radius: 3px; color: var(--area-on-accent); background: var(--area-accent); font-size: 13px; font-weight: 500; }
+.home-primary-link:hover { background: var(--area-wash); border-color: var(--area-border); color: var(--area-accent); }
+.home-hero h1 em { color: var(--area-accent); }
 .home-secondary-link, .home-text-link { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text); }
 .home-text-link { margin-top: 24px; }
 .home-primary-link:focus-visible, .home-secondary-link:focus-visible, .home-text-link:focus-visible, .home-page input:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
@@ -130,7 +131,7 @@
 .home-mini-weekdays { padding-bottom: 8px; color: var(--muted); text-align: center; font-size: 10px; }
 .home-mini-days button { position: relative; display: grid; place-items: center; min-height: 29px; border: 1px solid var(--border); border-radius: 2px; font-size: 11px; font-family: var(--font-mono); }
 .home-mini-days button:disabled { opacity: .45; border-color: transparent; }
-.home-mini-days button[aria-pressed='true'] { color: var(--panel-bg); background: var(--text); border-color: var(--text); }
+.home-mini-days button[aria-pressed='true'] { color: var(--primary); background: var(--primary-bg); border-color: var(--primary-border); }
 .home-mini-days i { position: absolute; height: 2px; width: 2px; background: currentColor; bottom: 3px; }
 .home-mini-calendar > p { margin-top: 13px; color: var(--muted); font-size: 10px; }
 .home-ledger-trades { min-width: 0; padding: 25px 25px 15px; }
