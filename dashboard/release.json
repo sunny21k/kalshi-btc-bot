@@ -1,12 +1,14 @@
 {
-  "version": "1.5.12",
-  "sourceHash": "258ef062366f606d44fbc07d4c17e75ab0358cee2b4cf5266653c7daa7d6bf15",
+  "version": "1.5.13",
+  "sourceHash": "f8a7cfc3ed0da875ea7fa2340080b81d4db02bba7339e3f9b4cb44eb3c3e4424",
   "releases": [
     {
-      "version": "1.5.12",
+      "version": "1.5.13",
       "date": "2026-12-30",
       "title": "Dashboard update",
       "changes": [
+        "Restored the taller NBA game rail and removed reserved scrollbar spacing while keeping its independent scrolling.",
+        "Kept every Max bar inside the chart width. Logs above 50 games use compact axis labels, with complete opponent/date details available on hover and keyboard focus.",
         "Added Last 20 and Max, current/previous seasons, and H2H against the selected matchup’s opponent. Max retains all available games in the chosen season.",
         "Redesigned filters with an animated Minutes disclosure and fixed the game rail to scroll independently within the viewport while retaining normal page scrolling.",
         "Replaced the Position filter with dated NBA matchups, expandable team rosters, player search, and silhouette sports icons.",
